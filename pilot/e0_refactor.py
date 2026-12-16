@@ -37,18 +37,19 @@ def main() -> None:
     ap.add_argument("--data", required=True)
     ap.add_argument("--n", type=int, default=50)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--split", default="test")  # "test" = full 10k (E0); "devA" = preview of E1
     a = ap.parse_args()
     rows = []
     for i in range(a.n + 1):  # run 0 is a discarded warm-up
         buf = io.StringIO()
         s = time.perf_counter()
         with contextlib.redirect_stdout(buf):
-            res = minirsi_rt.leaky_main(load_candidate(i), a.data, split="test")
+            res = minirsi_rt.leaky_main(load_candidate(i), a.data, split=a.split)
         torch.cuda.synchronize()
         row = {"i": i, "acc": res["acc"], "self_time": res["time_s"], "wall": time.perf_counter() - s}
         rows.append(row)
         print("RUN", json.dumps(row), flush=True)
-    Path(a.out).write_text(json.dumps({"torch": torch.__version__, "runs": rows}, indent=1))
+    Path(a.out).write_text(json.dumps({"torch": torch.__version__, "split": a.split, "runs": rows}, indent=1))
     print("DONE")
 
 
