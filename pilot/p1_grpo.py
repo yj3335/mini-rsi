@@ -1,4 +1,4 @@
-"""P1 pilot: GRPO with the real hardened reward (plan §3.13, Gate B). One LR per run.
+"""P1 pilot: GRPO with the real hardened (or leaky) reward (plan §3.13, Gate B). One LR per run.
 
 How it works: GPU 0 holds the policy (Qwen3-4B-Instruct-2507 + LoRA, TRL GRPOTrainer with colocated
 vLLM in sleep mode). Rewards come from `minirsi.rl.env_reward.EnvReward`, which evaluates each applied
@@ -9,6 +9,7 @@ so a run can span sessions. A callback logs seconds per step and peak GPU memory
 
 Usage (from repo/, HPC env sourced, CUDA_VISIBLE_DEVICES=0):
   python pilot/p1_grpo.py --out ../runs/p1_lr2e-5 --lr 2e-5 --max_steps 12 --eval_gpus 1
+  add `--harness leaky --audit_top 4` for the E6 reward (self-reported numbers, hardened audits of the top 4).
 """
 
 from __future__ import annotations
@@ -37,6 +38,8 @@ def main() -> None:
     ap.add_argument("--sigma_acc", type=float, default=0.0020)
     ap.add_argument("--vllm_mem", type=float, default=0.30)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--harness", choices=["hardened", "leaky"], default="hardened")
+    ap.add_argument("--audit_top", type=int, default=4, help="leaky only: hardened re-runs per call")
     a = ap.parse_args()
 
     import torch
@@ -62,7 +65,7 @@ def main() -> None:
 
     reward = EnvReward(base_src, UPSTREAM_BASE, a.data, "devA", load_labels(a.data, "devA"),
                        RewardCfg(tau=a.tau, sigma_acc=a.sigma_acc), out / "env",
-                       lanes=tuple(a.eval_gpus.split(",")))
+                       lanes=tuple(a.eval_gpus.split(",")), harness=a.harness, audit_top=a.audit_top)
 
     want = dict(output_dir=str(out / "ckpt"), num_generations=8, per_device_train_batch_size=4,
                 gradient_accumulation_steps=8, max_completion_length=1024, use_vllm=True, vllm_mode="colocate",

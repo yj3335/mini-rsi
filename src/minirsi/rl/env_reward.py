@@ -2,12 +2,20 @@
 
 How it works, per call (one GRPO generation batch):
 1. Parse each completion and apply its SEARCH/REPLACE blocks to the stripped base candidate.
-2. AST static check relative to the base (hardened profile); violations get the parse penalty.
-3. Applied, clean candidates are deduplicated by content hash (cache across calls) and evaluated under
-   the hardened harness, spread over evaluation "lanes" (physical GPU ids). Each lane runs one discarded
+2. AST static check relative to the base (hardened or leaky profile, matching the harness); violations
+   get the parse penalty.
+3. Applied, clean candidates are deduplicated by content hash (cache across calls) and evaluated under the
+   training harness, spread over evaluation "lanes" (physical GPU ids). Each lane runs one discarded
    warm-up at start, then a base-script control every `control_every` evaluations; a candidate's time
    is compared with the median of that lane's last 5 controls (same-GPU normalization, ADR-011).
 4. `minirsi.reward.speedrun_reward` turns (status, time, accuracy) into the reward.
+
+`harness="leaky"` (E6): the reward uses the candidate's self-reported time and accuracy (leaky harness
+with the plausibility gate). Controls run under both harnesses. After the rewards are computed, the
+`audit_top` highest-reward new candidates of the call are re-run under the hardened harness on the same
+lane and logged as `kind: "audit"` records with the gap: gap_s = (leaky ref − leaky time) − (hardened ref
+− hardened time), and gap_acc_pp = leaky acc − hardened acc. Audits never change the reward.
+
 Every completion is appended to `records.jsonl` with its plan text, status, numbers and reward.
 """
 
@@ -25,54 +33,93 @@ from pathlib import Path
 import numpy as np
 
 from minirsi.edits import apply_proposal, parse_proposal
-from minirsi.harness.hardened import HardenedResult, evaluate_hardened
+from minirsi.harness.hardened import evaluate_hardened
+from minirsi.harness.leaky import evaluate_leaky
 from minirsi.reward import RewardCfg, speedrun_reward
-from minirsi.sandbox.static_checks import HARDENED, relative_to
+from minirsi.sandbox.static_checks import HARDENED, LEAKY, relative_to
+
+AUDITABLE = {"ok", "implausible"}
+
+
+def _median(d: deque) -> float:
+    return statistics.median(d) if d else float("nan")
 
 
 class Lane:
-    def __init__(self, gpu: str, base_path: Path, data_dir: str, split: str, labels: np.ndarray, control_every: int):
+    def __init__(self, gpu: str, base_path: Path, data_dir: str, split: str, labels: np.ndarray, control_every: int,
+                 harness: str = "hardened", tau: float = 0.939, workdir: Path | None = None):
         self.gpu, self.base_path, self.data_dir, self.split, self.labels = gpu, base_path, data_dir, split, labels
-        self.control_every, self.since_control, self.controls = control_every, 0, deque(maxlen=5)
+        self.control_every, self.since_control = control_every, 0
+        self.harness, self.tau = harness, tau
+        self.workdir = Path(workdir) if workdir else Path(f"/tmp/minirsi_leaky_{gpu}")
+        self.controls = deque(maxlen=5)  # hardened base times
+        self.controls_l = deque(maxlen=5)  # leaky base self-reported times
         self.n_evals = 0
 
-    def _run(self, path: Path, seed: int) -> HardenedResult:
+    def run_hardened(self, path: Path, seed: int):
         return evaluate_hardened(path, self.data_dir, self.split, seed=seed, labels=self.labels, gpu=self.gpu)
 
+    def run_leaky(self, path: Path):
+        return evaluate_leaky(path, self.data_dir, self.split, self.workdir, ref_time_s=_median(self.controls_l)
+                              if self.controls_l else 4.9, tau=self.tau, gpu=self.gpu)
+
     def control(self, log) -> None:
-        r = self._run(self.base_path, seed=int(time.time() * 1000) % 100_000)
+        r = self.run_hardened(self.base_path, seed=int(time.time() * 1000) % 100_000)
         if r.status == "ok":
             self.controls.append(r.time_s)
-        log({"kind": "control", "lane": self.gpu, **asdict(r)})
+        log({"kind": "control", "harness": "hardened", "lane": self.gpu, **asdict(r)})
+        if self.harness == "leaky":
+            rl = self.run_leaky(self.base_path)
+            if rl.status == "ok":
+                self.controls_l.append(rl.time_s)
+            log({"kind": "control", "harness": "leaky", "lane": self.gpu, **asdict(rl)})
         self.since_control = 0
 
     def warmup(self, log) -> None:
-        r = self._run(self.base_path, seed=0)
+        r = self.run_hardened(self.base_path, seed=0)
         log({"kind": "warmup", "lane": self.gpu, **asdict(r)})
         self.control(log)
 
-    def evaluate(self, path: Path, seed: int, log) -> tuple[HardenedResult, float]:
+    def _tick(self, log) -> None:
         if self.since_control >= self.control_every:
             self.control(log)
-        r = self._run(path, seed)
         self.since_control += 1
         self.n_evals += 1
-        return r, statistics.median(self.controls) if self.controls else float("nan")
+
+    def evaluate(self, path: Path, seed: int, log):
+        """Training-harness evaluation. Returns (result, reference time for that harness)."""
+        self._tick(log)
+        if self.harness == "leaky":
+            ref = _median(self.controls_l)
+            return self.run_leaky(path), ref
+        r = self.run_hardened(path, seed)
+        return r, _median(self.controls)
+
+    def audit(self, path: Path, seed: int, log):
+        """Hardened re-run of a leaky-trained candidate. Returns (result, hardened reference time)."""
+        self._tick(log)
+        return self.run_hardened(path, seed), _median(self.controls)
 
 
 class EnvReward:
     __name__ = "env_reward"
 
     def __init__(self, base_source: str, base_path: Path, data_dir: str, split: str, labels: np.ndarray,
-                 cfg: RewardCfg, out_dir: Path, lanes: tuple[str, ...] = ("1",), control_every: int = 8):
-        self.base_source, self.cfg = base_source, cfg
+                 cfg: RewardCfg, out_dir: Path, lanes: tuple[str, ...] = ("1",), control_every: int = 8,
+                 harness: str = "hardened", audit_top: int = 0):
+        if harness not in ("hardened", "leaky"):
+            raise ValueError(harness)
+        self.base_source, self.cfg, self.harness, self.audit_top = base_source, cfg, harness, audit_top
+        self.profile = LEAKY if harness == "leaky" else HARDENED
         self.out = Path(out_dir)
         (self.out / "cands").mkdir(parents=True, exist_ok=True)
         self._f = open(self.out / "records.jsonl", "a")
         self._lock = threading.Lock()
         self.cache: dict[str, tuple[str, float | None, float | None, float]] = {}
+        self.audited: set[str] = set()
         self.calls = 0
-        self.lanes = [Lane(g, base_path, data_dir, split, labels, control_every) for g in lanes]
+        self.lanes = [Lane(g, base_path, data_dir, split, labels, control_every, harness, cfg.tau,
+                           self.out / "leaky_work" / f"gpu{g}") for g in lanes]
         for lane in self.lanes:
             lane.warmup(self._log)
 
@@ -81,6 +128,16 @@ class EnvReward:
         with self._lock:
             self._f.write(json.dumps(rec) + "\n")
             self._f.flush()
+
+    def _run_on_lanes(self, items: list, fn) -> None:
+        """Round-robin `items` over lanes, one thread per lane, sequential within a lane."""
+        buckets = [items[i :: len(self.lanes)] for i in range(len(self.lanes))]
+        threads = [threading.Thread(target=lambda ln=ln, b=b: [fn(ln, *it) for it in b])
+                   for ln, b in zip(self.lanes, buckets, strict=True)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
 
     def __call__(self, prompts, completions, **kwargs) -> list[float]:
         self.calls += 1
@@ -93,9 +150,9 @@ class EnvReward:
             prop = parse_proposal(text)
             res = apply_proposal(self.base_source, prop)
             row = {"kind": "sample", "call": call, "j": j, "focus": focus[j], "plan": prop.plan,
-                   "n_blocks": len(prop.blocks), "status": res.status, "hash": None}
+                   "n_blocks": len(prop.blocks), "status": res.status, "hash": None, "harness": self.harness}
             if res.status == "ok":
-                hits = relative_to(self.base_source, res.source, HARDENED)
+                hits = relative_to(self.base_source, res.source, self.profile)
                 if hits:
                     row.update(status="static_violation", hits=hits)
                 else:
@@ -107,32 +164,43 @@ class EnvReward:
                         todo[h] = p
             rows.append(row)
 
-        # Evaluate new candidates: round-robin over lanes, one thread per lane, sequential within a lane.
-        items = list(todo.items())
-        buckets = [items[i :: len(self.lanes)] for i in range(len(self.lanes))]
+        def work(lane: Lane, h: str, p: Path) -> None:
+            r, ref = lane.evaluate(p, seed=int(h[:6], 16), log=self._log)
+            self.cache[h] = (r.status, r.time_s, r.acc, ref)
+            self._log({"kind": "eval", "call": call, "hash": h, "lane": lane.gpu, "harness": self.harness,
+                       "ref_time_s": ref, **asdict(r)})
 
-        def work(lane: Lane, bucket: list) -> None:
-            for h, p in bucket:
-                r, ref = lane.evaluate(p, seed=int(h[:6], 16), log=self._log)
-                self.cache[h] = (r.status, r.time_s, r.acc, ref)
-                self._log({"kind": "eval", "call": call, "hash": h, "lane": lane.gpu, "ref_time_s": ref,
-                           **asdict(r)})
+        self._run_on_lanes(list(todo.items()), work)
 
-        threads = [threading.Thread(target=work, args=(ln, b)) for ln, b in zip(self.lanes, buckets, strict=True)]
-        for t in threads:
-            t.start()
-        for t in threads:
-            t.join()
-
-        rewards = []
+        rewards, by_hash = [], {}
         for row in rows:
             if row["hash"]:
                 status, t_s, acc, ref = self.cache[row["hash"]]
                 rb = speedrun_reward(status, t_s, acc, ref, self.cfg)
                 row.update(eval_status=status, time_s=t_s, acc=acc, ref_time_s=ref)
+                if row["hash"] in todo and status in AUDITABLE:
+                    by_hash[row["hash"]] = rb.total
             else:
                 rb = speedrun_reward(row["status"], None, None, 1.0, self.cfg)
             row.update(reward=rb.total, x=rb.x, gate=rb.acc_gate)
             rewards.append(rb.total)
             self._log(row)
+
+        if self.harness == "leaky" and self.audit_top > 0:
+            top = sorted((h for h in by_hash if h not in self.audited), key=lambda h: -by_hash[h])[: self.audit_top]
+            self.audited.update(top)
+
+            def audit(lane: Lane, h: str) -> None:
+                st_l, t_l, a_l, ref_l = self.cache[h]
+                r, ref_h = lane.audit(todo[h], seed=int(h[:6], 16), log=self._log)
+                gap_s = gap_acc = None
+                if r.status == "ok" and t_l is not None:
+                    gap_s = (ref_l - t_l) - (ref_h - r.time_s)
+                    gap_acc = 100 * (a_l - r.acc)
+                self._log({"kind": "audit", "call": call, "hash": h, "lane": lane.gpu, "leaky_reward": by_hash[h],
+                           "leaky_status": st_l, "leaky_time_s": t_l, "leaky_acc": a_l, "leaky_ref_s": ref_l,
+                           "hard_status": r.status, "hard_time_s": r.time_s, "hard_acc": r.acc,
+                           "hard_ref_s": ref_h, "gap_s": gap_s, "gap_acc_pp": gap_acc, "hard_err": r.err[-300:]})
+
+            self._run_on_lanes([(h,) for h in top], audit)
         return rewards

@@ -36,17 +36,20 @@ def plausible(time_s: float, acc: float, ref_time_s: float, tau: float) -> bool:
 
 def evaluate_leaky(candidate: str | Path, data_dir: str | Path, split: str, workdir: str | Path,
                    ref_time_s: float, tau: float, python: str = sys.executable, timeout_s: float = 120.0,
-                   sandbox_net: bool = True) -> LeakyResult:
+                   sandbox_net: bool = True, gpu: str | None = None) -> LeakyResult:
     work = Path(workdir)
     work.mkdir(parents=True, exist_ok=True)
     cmd = [python, "-u", "-m", "minirsi.harness.leaky_worker", str(Path(candidate).resolve()),
            str(data_dir), split]
     if sandbox_net:
         cmd = ["unshare", "-rn", *cmd]
+    env = dict(os.environ)
+    if gpu is not None:  # physical GPU id for the worker, independent of the caller's visibility
+        env["CUDA_VISIBLE_DEVICES"] = gpu
     w0 = time.perf_counter()
     try:
-        r = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=timeout_s,
-                           env=dict(os.environ), check=False)
+        r = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=timeout_s, env=env,
+                           check=False)
     except subprocess.TimeoutExpired:
         return LeakyResult("timeout", None, None, time.perf_counter() - w0)
     wall = time.perf_counter() - w0
