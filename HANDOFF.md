@@ -1,12 +1,16 @@
 # Handoff
-_Last updated: 2026-12-16 01:55 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-16 02:05 UTC · by: Yash's session · branch: main_
 
 ## Project status
 - Milestone: M1 done (E0 passed); M2 and M3 in progress. Gates passed: **A** (67% run-OK with prompt v1). Next gate: B (P1).
 - GPU sessions:
-  - **79972** (b-19-41, 1 GPU, ends ≈ 03:55 UTC Dec 16): queue at the hardened dev-A preview → gap check → Gate A second pass (`sync/queue6-8.out`).
-  - **79845** (b-20-3, 2 GPUs, 8 h): P1 GRPO pilot, lr 2e-5, 12 steps (`runs/p1_lr2e-5/`), then E3 random search on both GPUs (`runs/e3_random_s0/`, resumable). Chain: `sync/chain_b203.sh`.
-- HPC repo is at `5d9c298`. GitHub is ahead with the hardened-worker import fix (`fdbb913`) and docs. **Do not sync to HPC while P1/E3 run** (it would change harness timings mid-run). Sync by git bundle afterwards.
+  - **79972** (b-19-41, 1 GPU, ends ≈ 04:14 UTC Dec 16): gap check (old harness) → **E1 proper** on the fixed harness (`runs/e1_a100-40gb_devA/`, `summary.json` gives τ, σ_A, MDE) → Gate A second pass. Queue: `sync/queue10.sh`.
+  - **79845** (b-20-3, 2 GPUs, ends ≈ 09:05 UTC): P1 GRPO pilot (old harness, `runs/p1_lr2e-5/`), then **E3 random search** on both GPUs with the fixed harness (`runs/e3_random_s0/`, resumable). Chain: `sync/chain_b203_v2.sh`.
+- HPC checkouts:
+  - `repo/` at `5d9c298` (old harness; used by P1 and the gap check);
+  - `repo_v2/` at `f4866ee` (fixed harness + audit hook; used by E1 and E3).
+
+  New runs use `repo_v2` with `PYTHONPATH=$DLP/repo_v2/src`. Retire `repo/` once P1 finishes.
 - Blockers: none.
 - Waiting on humans:
   - the teammate's cluster name and whether the 80GB node reaches GitHub/HF (lane B = 1× A100-80GB per 8 h session, AGENTS.md v4.3);
@@ -55,6 +59,7 @@ _Last updated: 2026-12-16 01:55 UTC · by: Yash's session · branch: main_
 - none yet
 
 ## Session log (newest first)
+- 2026-12-16 · A · Yash · main · hardened fix verified (4.90 s vs 7.0 s); audit hook in workers; E1 queued on 79972; E3 after P1 on 79845 via repo_v2
 - 2026-12-16 · A · Yash · main · plan v4.3: teammate lane = 1× A100-80GB per 8 h; GRPO runs back to back on it; RQ1 via two-SKU confirmation
 - 2026-12-16 · A · Yash · main · Gate A passed (67%), E0 passed, P1 running; hardened timing noise found and fixed in code (not yet on HPC)
 - 2026-12-16 · A · Yash · main · plan v4.2: teammate's A100-80GB pool runs RL + compared searches; 40GB lane = calibration, audits, confirmation

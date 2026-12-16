@@ -331,3 +331,10 @@ Setup:
 - Applied rate is 73-75%. Evaluated edits that ran mostly traded accuracy for speed (e.g. 21% faster at 91.7%), and the soft gate gave them ≈ −0.5 as designed.
 - Some ran slower and got the large negative slowdown term. No group had zero reward variance.
 - The "peak 50 GB" memory figure exceeds the 40 GB card, so the metric counts vLLM's separately managed (sleep-mode) memory. Check it before using it.
+
+### 11.8 Hardened-harness fix verified (`e1_smoke/`, b-20-3 GPU 1, 1 run each, during P1)
+After commit `fdbb913` (pre-import torchvision in the worker; node-local workdir) plus `f4866ee` (audit hook installed in both workers):
+- **Hardened base-candidate time is 4.90 s, against 7.0-7.2 s before the fix.** The 2.1-2.3 s difference was import work inside the parent's clock.
+- Leaky self-reported time for the same fresh-process run is 4.83-4.87 s, so the two harnesses now time nearly the same work.
+- With the audit hook installed, torch trains normally (accuracy 94.2% hardened, 93.8-93.9% leaky).
+- E1 proper (n=100 per harness, dev-A, A100-40GB) is queued on job 79972 with this code (checkout `repo_v2`).
