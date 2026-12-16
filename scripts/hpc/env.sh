@@ -6,3 +6,4 @@ export HF_HOME=$DLP/cache/hf
 export HF_HUB_OFFLINE=1 USE_HUB_KERNELS=0 PYTHONUNBUFFERED=1
 export PATH=$DLP/tools/bin:$PATH
 [ -f $DLP/.venv/bin/activate ] && source $DLP/.venv/bin/activate
+export PYTHONPATH=$DLP/repo/src${PYTHONPATH:+:$PYTHONPATH}
