@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+# Course material and large artifacts (never committed)
+course/
+data/
+runs/
+*.npy
+*.pt
+*.sif
+# OS
+.DS_Store

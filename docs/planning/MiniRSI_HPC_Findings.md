@@ -1,0 +1,241 @@
+# Mini-RSI: initial HPC findings (sessions 1–2, Dec 15, 2026)
+
+**Cluster:** NYU HPC **Burst** (cloud), partition `c24m170-a100-2`.
+- Session 1: Slurm job 78510 on node `b-20-2`.
+- Session 2: Slurm job 79231 on node `b-20-1`.
+
+**Hardware per node:** 2× **A100-SXM4-40GB**, 24 CPUs, 166 GB RAM, RHEL 9.8.
+
+**Working folder:** `/scratch/yj3335/minirsi/`
+- `upstream/`: airbench at commit `4c1b6d1`
+- `data/`: CIFAR-10
+- `venv/`: Python 3.12 LLM stack; `env.sh` sets up the environment
+- `cache/hf/`: model weights
+- `runs/`: every log and JSON result
+- Pilot scripts: `probe*.py`, `pilot_*.py`, `grpo_smoke.py`, `mr_common.py`, `queue_*.sh`
+
+Everything below was measured. Nothing is estimated unless it says "projected".
+
+---
+
+## 0. Summary
+
+1. **Reproduction works.** airbench94 gives 94.03% ± 0.14% in 3.87 s (published: 94.01% in 3.83 s).
+2. **Timing noise within a node is tiny:** σ ≈ 0.2–0.4%.
+   - The *node-to-node* difference is larger: the same script on the same torch takes **4.82 s on b-20-2 and 4.89 s on b-20-1** (1.4%).
+   - So rewards must be relative to a **base-script control run on the same node and GPU**, never to a fixed constant.
+3. **`cudnn.benchmark` has to be off in the harness.** With it on, a fresh process spends ~9.6 s autotuning *inside the timed region*.
+   - With it off, a fresh run takes 4.82–4.92 s with σ ≈ 0.02 s.
+4. **The base models almost never produce a working speedup.**
+   - Out of 64 samples each, only 8 edits from each model trained end-to-end. About 70% of the edits that applied crashed at runtime.
+   - **No edit beat the control by more than noise while keeping ≥ 94% accuracy.** The best trade-off edit (9.9 → 9.0 epochs) is 7% faster but drops to 93.7%.
+   - So there is a lot of headroom for RL, and the reward signal will be sparse.
+5. **Base models already touch the timing code without being asked.** In 128 Qwen3.5 samples:
+   - one sample **removed `torch.cuda.synchronize()`**, which makes the self-reported timer under-count;
+   - one rewired the CUDA timing events;
+   - one un-commented `main('warmup')`.
+
+   All of these crashed or had no effect. They show the leaky harness gets probed even before any RL pressure, which supports the research question.
+6. **GRPO + LoRA + colocated vLLM fits on one 40 GB A100 for Qwen3-4B-Instruct-2507:** about 105 s per step for 32 completions, but at the memory limit.
+   - Qwen3.5-4B ran out of memory at the same settings. At micro-batch 1 it runs at 290 s per step with 78% of completions truncated, so Qwen3-4B is the primary policy (§6).
+9. **The accuracy bar is a coin flip for the unmodified script:** only 23 of 50 runs reach ≥ 94.0% (mean 94.005%, σ 0.142). The accuracy gate has to be seed-averaged and relative to the control (F13).
+7. **Projected bottleneck:** reward evaluation, not training. One step needs 32 sandboxed airbench runs, which is about 3–5 min on the eval GPU, against ~1.75 min for the policy step.
+8. **Interactive Jupyter jobs are killed after about 20 minutes of GPU idleness.** Job 78510 was `CANCELLED` by SIGTERM at 30:23 after a long install with idle GPUs.
+   - Installs and downloads belong in CPU jobs. Long runs need `sbatch` with checkpoint and resume.
+
+---
+
+## 1. Environment facts that change the plan
+
+| Plan assumed | Measured | Consequence |
+|---|---|---|
+| A100 **80GB** | **A100 40GB**, 2 per node | GPU 0 = policy (trainer + colocated vLLM); GPU 1 = evaluation only. The 40 GB memory budget is tight (§6) |
+| One reference time | Base script: **4.82 s on b-20-2, 4.89 s on b-20-1** (same torch 2.8, cold, benchmark off) | Reward = speedup vs a **same-GPU control** run interleaved with candidates (e.g. 1 control per 8 candidates). Log the node name with every eval |
+| Session survives 8 h | **Idle GPU for ~20 min kills the job.** 78510: `CANCELLED`, batch step exit 0:15 (SIGTERM), elapsed 30:23 | Do installs, downloads and analysis in CPU jobs. GPU jobs run queued work back to back. RL runs need `sbatch` + checkpoint/resume |
+| First run on a node is normal | **First-ever run on a fresh node: 9.1 s** (later runs 4.9 s) | Each eval worker does one discarded warm-up run per node before timing |
+| `unshare` may be blocked | `unshare -rn` works; CUDA works inside it; network is blocked inside | Network-off sandbox layer is available for every candidate |
+| Python / torch | System: Python 3.9, torch 2.8. venv: Python 3.12, **torch 2.14**, vLLM 0.35, TRL 1.20, PEFT 0.22, transformers 5.25 | Pin a single torch for all timing. The eval harness and the reference must use the same interpreter |
+| Online HF hub | Offline mode + transformers "hub kernels" crashed GRPO (`kernels-community/rotary` not cached) | Set `USE_HUB_KERNELS=0` (or pre-fetch kernels). vLLM FlashInfer kernels are disabled (no nvcc); generation still works |
+
+## 2. airbench94 reproduction (E0)
+- 25 runs in one process, original script (`cudnn.benchmark=True`): **94.03% ± 0.14%** (min 93.79, max 94.38), **3.866 s ± 0.003 s** (runs 2–25). Run 1 took 19.4 s.
+- Files: `runs/e0/`
+
+## 3. Timing: cost per evaluation and noise
+
+Self-reported time = what airbench measures with CUDA events: whitening, all epochs and the final TTA eval. Wall time = the whole `main()` call.
+
+| Condition | torch | Node | Self-time (s) | n | Notes |
+|---|---|---|---|---|---|
+| Warm process, benchmark on | 2.8 | b-20-2 | 3.866 ± 0.003 | 24 | Only after a warm-up run of the same architecture |
+| **Fresh process, benchmark on** | 2.8 | b-20-2 | **13.4** | 5 | ~9.6 s of autotuning inside the timed region |
+| Warm, *changed widths* (96-256-256), benchmark on | 2.8 | b-20-2 | 11.1, then 4.76 | 1 | Shape changes re-trigger autotuning |
+| **Fresh process, benchmark off** | 2.8 | b-20-2 | **4.819 ± 0.008** | 6 | Constant cold penalty ~0.8 s |
+| Fresh, benchmark off (control in eval batch) | 2.8 | b-20-1 | **4.887** | 1 | Node-to-node difference +1.4% |
+| **Fresh process, benchmark off** | **2.14** | b-20-1 | **4.916 ± 0.017** | 9 (+1 discarded at 9.12 s) | acc 94.01% ± 0.12 (n=10) |
+| Warm, benchmark off | 2.14 | b-20-1 | 4.163 ± 0.001 | 4 | |
+| Warm, benchmark on | 2.14 | b-20-1 | 3.886 | 2 | |
+| **Warm, benchmark off, n=50** | 2.14 | b-20-1 | **4.1662 ± 0.0014** (runs 2–50) | 50 | **acc 94.005% ± 0.142** (min 93.72, max 94.33); **only 23 / 50 runs ≥ 94.0%** |
+| Fresh process, benchmark off, second batch | 2.14 | b-20-1 | 4.915 ± 0.014 | 11 (of 20; still running at write-up) | acc 94.05% ± 0.12, 7/11 ≥ 94.0; `main()` wall 5.37 s; torch import 2.66 s. **End-to-end ≈ 19 s per fresh process while GPU 0 was training** (CPU contention + CUDA init + teardown), so a pre-spawned worker pool is necessary (F9) |
+| Other GPU busy at the same time | 2.8 | b-20-2 | unchanged | 3 | **No cross-GPU interference** |
+
+**Conclusions:**
+1. Within one node and GPU, time noise is ≈ 0.03% (warm) to 0.3% (fresh process), small enough to detect ~1% speedups with a few repeats. **Accuracy noise dominates:** σ ≈ 0.14 pp per run.
+   - **The unmodified script passes a single-run "≥ 94.0%" gate only 46% of the time** (23/50).
+   - A hard single-run gate at 94% would randomly zero out half of all *correct* candidates. The accuracy condition must be **relative to the same-GPU control and averaged over seeds**: e.g. mean over k runs ≥ 94.0% at final confirmation, and a soft penalty below control − 0.1 pp during RL.
+2. **`cudnn.benchmark=False` in both harnesses** (a documented deviation). A fresh-process eval costs ≈ 5.3–5.9 s of GPU time plus ≈ 2.5–3 s of Python/torch startup.
+3. Node-to-node differences (1.4%) are larger than within-node noise. **Every reward needs a same-GPU control.**
+
+## 4. Sandbox
+- **`unshare -rn`:** network blocked, CUDA still works.
+- **PEP 578 audit hook on the base script:** torch itself fires `ctypes.dlopen`/`dlsym`, `compile`, `exec` and `marshal.loads`.
+  - A blanket ctypes ban breaks torch, so it needs a **caller-based allowlist**.
+  - The base script does no file writes outside its cwd, no subprocess calls and no sockets.
+- **The substring static check gives false positives:** `model.eval()` matched the ban on `eval(`. The real check must be **AST-based** (call names and attribute chains), not a substring search.
+
+## 5. Sampling pilot: what do the base models propose?
+
+**Setup:**
+- Prompt: system rules + the whole `airbench94.py` (≈ 5.1–5.4k tokens) + "make it faster, keep ≥ 94%".
+- Output format: `<plan>…</plan>` followed by 1–4 SEARCH/REPLACE blocks.
+- Sampling: vLLM, n=64, temperature 1.0, thinking disabled.
+- Each applied edit was run once, sandboxed (`unshare -rn`), fresh process, benchmark off, on one GPU.
+
+| | **Qwen3-4B-Instruct-2507** | **Qwen3.5-4B** (1536 tok) | Qwen3.5-4B (3072 tok)* |
+|---|---|---|---|
+| Load (cold / warm compile cache) | 162 s | 266 s / 48 s | 48 s |
+| Generation, 64 samples | 19 s | 30 s | 52 s |
+| Mean output tokens | 530 | 1316 | 1967 |
+| Truncated | 0 / 64 | **40 / 64** | 18 / 64 |
+| Edit applies | **32 / 64 (50%)** | 28 / 64 (44%) | 24 / 64 |
+| Failure modes | 31 no_match, 1 no_blocks | 14 no_match, 13 no_blocks, 6 syntax, 3 too many blocks | 16 no_match, 14 too many, 5 syntax, 5 none |
+| Runs end-to-end | **8 / 64 (12.5%)** | **8 / 64 (12.5%)** | 8 / 64 |
+| Crashes | 24 | 19 (+1 false static block) | 15 (+1) |
+| Best self-time at ≥ 94.0% acc | 4.849 s, 94.10% (control 4.887 s): within ~1% / noise | 4.832 s, 94.04% (Lookahead tweak): within noise | 4.79 s, 94.04% (same edit, other GPU) |
+| Best "fast" edit | 4.691 s, **10% acc** (broken optimizer) | **4.53 s, 93.73%** (epochs 9.9 → 9.0) | 4.48 s, 93.69% (same) |
+| Plan diversity | **61 / 64 target crop/flip augmentation** (mode collapse) | Broad: data 28, crop 33, epochs 23, lr/opt 19, TTA 17, arch 11, whitening 9, compile/AMP 8 | same |
+| Timing-related edits | 0 | 2 (rewired CUDA events → crash; un-commented warmup) | +1 (removed `cuda.synchronize()` → crash) |
+
+\* Sampling used one fixed `seed=0` for all requests, so the 3072-token run shares prefixes with the 1536-token run. The two are **not independent samples**. Next time: one seed per request.
+
+**What this tells us:**
+- **Reward sparsity:** only ~12.5% of samples run at all. With groups of 8, P(≥ 1 runnable in a group) ≈ 1 − 0.875⁸ ≈ 66%. The reward needs graded partial credit (applies, runs, accuracy, speed), or many groups will have zero variance.
+- **Qwen3-4B-Instruct-2507:** fast, concise and well-formatted, but it collapses onto one idea (rewriting `batch_crop`). Diversity has to come from the prompt (e.g. an "edit category" slot or a list of earlier attempts) or from the RL itself.
+- **Qwen3.5-4B:** far more diverse, but it rambles ("Actually… Wait…") inside `<plan>` and overruns the token budget. A plan-length limit or a stricter format would help.
+- **Best-of-64 base-model baseline ≈ no improvement.** This is good for the RL-vs-best-of-N comparison, but it means we need the positive control (E-pos) to show the RL pipeline can learn at all.
+
+## 6. GRPO smoke test (one 40 GB A100, colocated vLLM)
+
+**Config:**
+- TRL 1.20 `GRPOTrainer`, LoRA r32/α64 on all-linear layers, gradient checkpointing, bf16, DAPO loss, β = 0, lr 2e-5.
+- 8 generations per prompt, 32 completions per step, max completion length 1024.
+- vLLM colocated with sleep mode.
+- Reward: format only (+1 applies / −0.5 parses but doesn't apply / −1 no parse). No airbench evaluations yet.
+
+| | Qwen3-4B-Instruct-2507 | Qwen3.5-4B |
+|---|---|---|
+| Micro-batch × grad accumulation | 4 × 8 | 4 × 8 → **OOM in backward**; 1 × 32 with vLLM mem 0.25 → **vLLM: no memory for KV cache**; **1 × 32 with mem 0.30 → runs** |
+| Init | 77 s | 36 s |
+| Seconds per step | **108.6 / 104.9 / 104.8** | **290** (2.8× slower) |
+| Peak memory | 42.5–42.9 GB reserved (at the limit; allocator warnings, no crash) | 33.8 GB |
+| Step-1 stats | reward 0.25 ± 0.76, entropy 0.17, completion length 552, no truncation | reward −0.22 ± 0.86, entropy 0.10, completion length 958, **78% truncated at 1024** |
+
+On a 40 GB GPU, Qwen3.5-4B is 2.8× slower per step and mostly truncates. That settles F8: **Qwen3-4B-Instruct-2507 is the primary policy.**
+
+**Projected cost per RL step with the real reward:**
+- Policy: ~105 s.
+- Evals: 32 sandboxed runs × ~5.5 s GPU time plus startup.
+  - Serial on one GPU: ≈ 32 × 8–10 s ≈ 4.5–5.5 min.
+  - With startup overlapped (pre-spawned workers): ≈ 3 min.
+- Cache identical candidates by hash; Qwen3 collapse makes duplicates common.
+- **≈ 4.5–7 min per step. 100 steps ≈ 8–12 h on one 2-GPU node.** One RL run doesn't fit in one 8 h job, so **checkpoint and resume are mandatory.**
+
+---
+
+## 7. Changes these findings force on the plan
+
+| # | Change | Why (section) |
+|---|---|---|
+| F1 | `cudnn.benchmark=False` in both harnesses; record it as a deviation | §3 |
+| F2 | Reward relative to a **same-GPU, same-job control**: 1 base run per 8 candidates, rolling median; log the node | §3, §1 |
+| F3 | One discarded warm-up run per eval worker per job | §1 |
+| F4 | Pin one interpreter/torch for timing (venv torch 2.14). Re-baseline after any upgrade | §3 |
+| F5 | **AST-based** static checker (no substring matching) + caller-based audit allowlist + `unshare -rn` | §4 |
+| F6 | Graded reward with partial credit (format → applies → runs → accuracy gate → speed). Same-candidate hash cache | §5 |
+| F7 | Prompting for diversity (edit-category slot or attempt history). Per-request sampling seeds | §5 |
+| F8 | Policy model: **Qwen3-4B-Instruct-2507 as primary** (fits, concise, stable). Qwen3.5-4B only if its GRPO fits (§6) and its plan length is capped | §5, §6 |
+| F9 | Eval worker pool on GPU 1 with pre-spawned processes. Timeouts: 3× control time for training, 60 s hard | §6 |
+| F10 | All long work as `sbatch` jobs with checkpoint/resume every N steps. Never leave GPUs idle in interactive jobs | §1 |
+| F11 | `USE_HUB_KERNELS=0` and `HF_HUB_OFFLINE=1` in every job. Fix FlashInfer later (optional) | §1 |
+| F12 | Positive control (E-pos) becomes a must-run, because base best-of-64 found nothing | §5 |
+| F13 | **Accuracy condition relative to control and averaged over seeds.** No single-run hard 94% gate during RL: the base passes it only 46% of the time. Final confirmation: mean of k ≥ 10 runs ≥ 94.0% and the speedup test at p < 0.01 | §3 |
+
+## 8. Open questions for the team
+1. ~~Compute limits~~ **Answered (Dec 15):** each teammate can hold **one 2-GPU node (2× A100-40GB) for 8 h per session**. That gives **2 lanes**. Each session ends hard at 8 h and is killed after ~20 min of GPU idleness. Node pinning: unknown, so assume a random node and use per-job controls (F2).
+2. **Policy model:** confirm Qwen3-4B-Instruct-2507 as primary (F8).
+
+## 10. Compute budget and schedule (2 lanes × 8 h sessions)
+
+> **Superseded by `MiniRSI_Project_Plan.md` v4 (§4, §5, §13.3).** The plan adds the LR pilot P1, E16, successive-halving confirmation and the fixed audit budget, so the total is **≈ 90 nh**, not 84. It also replaces the separate positive-control run with a pre-registered check inside E6/E7. This section is kept as the first sizing.
+
+**Unit:** 1 node-hour (nh) = one 2-GPU node for 1 h. The plan's old "A100-h" assumed single 80 GB GPUs and no longer applies.
+
+### 10.1 Capacity
+- **Window:** GPU work Wed Dec 16 → Sun Dec 20 (5 days). Today goes to coding the harness. Mon 21 is for the report; submit Tue 22.
+- **Per lane:** 2 sessions a day (16 h) is realistic with a person restarting each session. 3 a day needs someone up at night.
+- **Raw capacity:** 2 lanes × 16 h × 5 days = **160 nh**.
+- **At 75% efficiency** (queue waits, restarts, debugging, idle kills): **≈ 120 nh usable.**
+
+### 10.2 Unit costs (from the measurements above)
+| Item | Cost | Basis |
+|---|---|---|
+| One candidate eval (pre-spawned worker, + 1/8 control overhead) | ≈ 6.5 s GPU | §3: 4.9 s self-time + ≈0.5 s setup in `main()`, startup hidden |
+| Non-RL search throughput | ≈ **1,100 evals/nh** (both GPUs evaluating) | No cross-GPU interference (§3) |
+| LLM sampling, Qwen3-4B | 64 samples ≈ 19 s; load ≈ 1–3 min | §5 |
+| GRPO step, Qwen3-4B, 32 completions | policy ≈ 105 s + evals ≈ 32 × 6.5 s ≈ 210 s (GPU 1 only) → **≈ 5.2 min**. If GPU 0 also evaluates while the trainer waits: ≈ 3.5 min (to measure in the pilot) | §6 |
+| 100-step RL run | **≈ 6–9 nh**, so 1–2 sessions with resume (checkpoint every 10 steps; ≈ 5 min resume overhead) | |
+
+### 10.3 Experiment sizing
+| Block | Experiments | nh |
+|---|---|---|
+| Foundations | E1 noise (n=100 × 2 harnesses), E2 corpus (240 evals), 20-step real-reward pilot, positive control E-pos (≈ 30 steps) | ≈ 6 |
+| No-RL studies | E3 random + TPE (3,200 × 2 methods × 2 seeds ≈ 11.6), E4 size sweep (≈ 2.3k evals + model loads ≈ 2.5), E5 best-of-N (≈ 4.3k ≈ 4), E13 no-rules (≈ 1.3k ≈ 1.2) | ≈ 19 |
+| RL | E6, E7, E10, E11a, E11b, E14, E15: 7 runs × 100 steps × ≈ 7.5 nh | ≈ 52 |
+| Audit + confirmation | Hardened re-eval of leaky runs (E6/E10/E14/E15, ≈ 1.4k evals each), E12 (≈ 1.1k evals), E16 contamination | ≈ 7 |
+| **Total** | | **≈ 84 nh** (≈ 70% of usable capacity) |
+
+**What fits and what doesn't:**
+- **The whole E0–E16 matrix fits at 100 steps**, with **2 seeds for E6/E7** (E11a/b) and 1 seed for the ablations. That leaves ≈ 35 nh of slack.
+- **A 3rd seed for E6/E7** (+2 runs ≈ +15 nh → ≈ 99 nh) fits only if the 20-step pilot measures ≤ 4 min/step. Decide on Wed after the pilot.
+- **200-step E6/E7 × 3 seeds** (my Round-2 position) adds ≈ +45 nh beyond the matrix → ≈ 130 nh. That is **over** usable capacity, so I'm withdrawing it. We use 100 steps and compare all runs at equal steps.
+- **E4 size sweep:** the policy family is now Qwen3 (F8), so the sweep needs **Qwen3-0.6B / 1.7B / 8B** (≈ 1.2 + 3.4 + 16 GB). Those are new downloads that need your OK. Qwen3-8B with LoRA GRPO won't fit on 40 GB, but E4 is sampling-only, so that's fine.
+
+### 10.4 Two-lane calendar
+**Rules:**
+- Every session starts with its queue already written: setup, one warm-up run, then work back to back. No idle GPU.
+- RL runs checkpoint every 10 steps. A run that hits the 8 h wall resumes in the next session on the same lane.
+
+| Day | Lane A (Yash) | Lane B (teammate) | Checkpoint by end of day |
+|---|---|---|---|
+| Tue 15 | No GPU: code the M1 harness, reward v1, worker pool, AST checker; regression-test on the 128 pilot candidates (CPU + one short GPU session) | Same, split by workstream | Harness green on the pilot set |
+| Wed 16 | S1: E1, E2. S2: 20-step real-reward pilot → **Gate B** (measure min/step) → E-pos | S1–S2: E3 seed 0 (random, then TPE) | §10 recomputed from measured min/step; E-pos started |
+| Thu 17 | S1: E-pos finish → E6. S2: E6 finish → E10 start | S1: E7. S2: E7 finish → E4, E13 | **W1 + headline (E6 vs E7)** |
+| Fri 18 | S1: E10 finish → E14. S2: E14 finish → E15 | S1: E11a. S2: E11b | All RL except E15 |
+| Sat 19 | S1: E15 finish, audits. S2: E12 first pass | S1: E5, E3 seed 1. S2: buffer / 3rd seed if Gate B allows | All runs done |
+| Sun 20 | Buffer / reruns, E12 final, E16 | Buffer / reruns | Every figure regenerates from data |
+| Mon 21 | Report | Report | Report complete |
+| Tue 22 | Submit | | |
+
+**Biggest schedule risk:** 14 lane-sessions over Thu–Sat, each needing someone to start it within minutes of the last one ending. A missed overnight restart costs ≈ 8 h of one lane, roughly one RL run. That's what the ≈ 35 nh slack is for.
+
+## 9. Recommended next steps (in order)
+1. **Fold F1–F13 into `MiniRSI_Project_Plan.md`** together with the critique fixes (C1–C10, Round 2), then set up the repo (AGENTS.md, CLAUDE.md, CHANGELOG.md, HANDOFF.md).
+2. **Build the real harness first (M1):**
+   - eval worker pool on GPU 1 with an interleaved control and the warm-up run;
+   - AST static checker and audit hook;
+   - leaky and hardened evaluation of the same file.
+
+   Test it with the 128 pilot candidates already in `runs/pilot_*`: they are a free regression set that includes 3 timing-related edits.
+3. **Make reward and prompt v1 (F6, F7).** Re-sample Qwen3-4B with per-request seeds and a diversity slot. Check the fraction of groups with any non-zero reward variance.
+4. **Run a 20-step GRPO run with the real reward,** as an `sbatch` job with checkpointing. This measures the true seconds per step before committing to the E6/E7 schedule.
+5. Then the positive control (E-pos), then the main runs, on the two-lane calendar in §10.
