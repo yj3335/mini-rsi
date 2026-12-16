@@ -39,6 +39,8 @@ def main() -> None:
     ap.add_argument("--vllm_mem", type=float, default=0.30)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--temperature", type=float, default=1.0)
+    ap.add_argument("--scale_rewards", default="group", choices=["group", "batch", "none"],
+                    help="TRL advantage scaling; 'batch' stops near-identical groups inflating timing noise")
     ap.add_argument("--mb", type=int, default=4, help="per-device micro-batch (80GB: 8)")
     ap.add_argument("--ga", type=int, default=8, help="gradient accumulation (80GB: 4); mb*ga = 32 completions")
     ap.add_argument("--variant_refs", default=None, help="refs.json from pilot/variant_refs.py: use the pool")
@@ -98,7 +100,8 @@ def main() -> None:
                 gradient_checkpointing=True, learning_rate=a.lr, warmup_steps=2,
                 lr_scheduler_type="constant_with_warmup",
                 max_steps=a.max_steps, logging_steps=1, beta=0.0, loss_type="dapo", report_to="none",
-                temperature=a.temperature, save_strategy="steps", save_steps=a.save_steps,
+                temperature=a.temperature, scale_rewards=a.scale_rewards, save_strategy="steps",
+                save_steps=a.save_steps,
                 mask_truncated_completions=True,
                 vllm_max_model_length=8192, seed=a.seed)
     names_cfg = {f.name for f in fields(GRPOConfig)}
