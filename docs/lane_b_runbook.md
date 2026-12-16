@@ -2,6 +2,8 @@
 
 Lane B runs every GRPO experiment that goes in the report (E6 leaky, E7 hardened, then E10/E11/E14/E15), all on the same GPU type (AGENTS.md v4.3). Lane A (Yash, 2× A100-40GB) runs the pilots, search baselines and audits.
 
+**Lane B runs on Big Purple (NYU Langone), not Burst.** Follow `hpc_setup.md` for setup, paths and the job commands. They replace the `/scratch/$USER` paths, the clone step and the `nohup` launch below; what each session runs is unchanged.
+
 ## 0. Before the first session (once)
 1. Get collaborator access to `github.com/yj3335/mini-rsi` (private). Ask Yash.
 2. Clone into scratch: `git clone git@github.com:yj3335/mini-rsi.git /scratch/$USER/dl_proj3/repo`. If the compute node can't reach GitHub, clone on the login node, or ask Yash for a `git bundle`.

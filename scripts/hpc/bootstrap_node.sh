@@ -13,7 +13,8 @@ export UV_CACHE_DIR=$DLP/cache/uv UV_PYTHON_INSTALL_DIR=$DLP/tools/python HF_HOM
 export PATH=$DLP/tools/bin:$PATH
 
 echo "== 1. uv"
-command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=$DLP/tools/bin sh
+# Always our own copy; UNMANAGED = no edits to shell profiles and nothing written outside $DLP.
+[ -x $DLP/tools/bin/uv ] || curl -LsSf https://astral.sh/uv/install.sh | env UV_UNMANAGED_INSTALL=$DLP/tools/bin sh
 uv --version
 
 echo "== 2. venv (Python 3.12, pinned GPU + RL stack from pyproject.toml)"

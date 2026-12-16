@@ -11,8 +11,20 @@ DLP=${DLP:-/scratch/$USER/dl_proj3}
 R=$DLP/runs
 D=$DLP/data/cifar10
 log() { echo "$(date -u +%H:%M:%S) $*"; }
+# Kill leftover GPU processes of THIS run only. On a shared node the same user can have other jobs on the GPUs
+# nvidia-smi lists, so a process must belong to our Slurm job, or (outside Slurm) carry our environment tag.
+export MINIRSI_RUN_TAG=laneb_s1_$$_$(date +%s)
+is_ours() {
+  if [ -n "$SLURM_JOB_ID" ]; then
+    grep -qE "job_${SLURM_JOB_ID}(/|$)" /proc/$1/cgroup 2>/dev/null && return 0
+  fi
+  tr '\0' '\n' < /proc/$1/environ 2>/dev/null | grep -qx "MINIRSI_RUN_TAG=$MINIRSI_RUN_TAG"
+}
 clean_gpus() {
-  nvidia-smi --query-compute-apps=pid --format=csv,noheader | xargs -r kill -9 2>/dev/null
+  local p
+  for p in $(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null); do
+    if is_ours "$p"; then kill -9 "$p" 2>/dev/null; else log "GPU process $p is not ours: left alone"; fi
+  done
   sleep 5
 }
 cd $DLP/repo && source scripts/hpc/env.sh && export PYTHONPATH=$DLP/repo/src CUDA_VISIBLE_DEVICES=0 || exit 1
