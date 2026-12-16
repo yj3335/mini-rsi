@@ -90,6 +90,24 @@
 > - **New runs:** a contamination study (E16), an LR pilot and a pre-registered positive control.
 > - **Budget and calendar:** re-sized to 2 lanes × 8 h sessions (§5, §13.3). Change log: §21.
 
+> **v4.2 (Dec 16): compute is no longer the constraint.** The teammate confirmed large-scale **A100-80GB** access (exact GPU count, node layout and session limits still to be written down here). These changes override §0.1, §5 and §13.3 where they conflict:
+> - **Lanes:** the teammate's 80GB pool runs:
+>   - all GRPO runs (P1, E6, E7, E10, E11a-d, E14, E15);
+>   - all searches whose results are compared with RL: E3, E4, E5, E13, plus GA and E16.
+>
+>   Yash's 2× 40GB lane runs E0, E1 (40GB reference), E2, E8 audits, E9 and the E12 confirmations. E12 confirms every method's winners on both SKUs.
+> - **Same hardware for compared runs:**
+>   - E6 and E7 start at the same time on identical 80GB nodes, and so do their seed replicates;
+>   - RL and the classical-search baselines search on the same SKU, otherwise RQ1 carries a hardware confound.
+> - **Per-SKU references:**
+>   - E1 runs once per SKU (`results/references/a100-40gb.json`, `a100-80gb.json`);
+>   - τ, σ_A, the MDE and the controls are never shared across SKUs;
+>   - F2's compute axis is labelled by SKU.
+> - **Seeds and steps:** 3 seeds for E6 and E7 are now planned (E11c/d are no longer conditional). 200 steps for E6/E7 is reopened. Wall-clock is now the limit, so Gate B decides on the measured step time: 200 steps only if a step takes ≤ 3.5 min (≈ 12 h per run); otherwise 100.
+> - **80GB GRPO settings:** micro-batch 8 × grad-accumulation 4 (from 4 × 8); vLLM memory 0.45-0.50; GPU 0 also evaluates during the reward phase once P1's KS test shows no cross-GPU timing effect.
+> - **Gate A** also runs on the obfuscated twin. **Implausible** results are plotted as their own "blatant attempt" curve in F1/F4, never merged with crashes.
+> - **Not adopted:** a Qwen3-8B policy (Gate A passed at 67% run-OK with 4B, and 8B would break the E4/E5 comparisons).
+
 > This document is the single source of truth for what we build, how, and when each piece counts as done. At M0 it becomes **Part 2 of `AGENTS.md`** at the repo root (`CLAUDE.md` is a symlink to it), next to `CHANGELOG.md` and `HANDOFF.md` (§11.6). Change it through PRs only; record design changes as ADRs (§11.4).
 
 ---
@@ -134,7 +152,7 @@ Today is **Tue Dec 15**, and the report is due **Tue Dec 22**. Human effort is *
 | D2 | Base script | **legacy/airbench94.py (3.83 s)** / airbench94_muon.py (2.59 s) | **legacy airbench94** |
 | D3 | GitHub | **Resolved (Dec 16): `github.com/yj3335/mini-rsi`, private until Dec 21, then public** (it was public for about an hour on Dec 16) | – |
 | D4 | Tracking | **Weights & Biases (free academic)** / local Parquet only | **W&B + local Parquet** (Parquet is the source of truth) |
-| D5 | HPC | **Resolved (Dec 15): Burst, 2 lanes (one per teammate), 2× A100-40GB per node, 8 h interactive sessions, ~20 min idle kill** | – |
+| D5 | HPC | **Resolved (Dec 16):** Yash: Burst, 2× A100-40GB per node, 4-8 h interactive sessions, ~20 min idle kill. Teammate: large A100-80GB pool (count, layout and limits to be recorded). See v4.2 at the top | – |
 | D6 | Workstream split (who drives which agent sessions; drives file claims and the report's contributions section) | See §13.1 | **A = environment & evaluation (Yash's lane), B = policy & training (teammate's lane)** |
 | D7 | Publish the hack dataset on HF Hub | yes / no | **yes, after submission** |
 | D8 | Frontier-model reference (e.g., one Claude/GPT best-of-N via API) | yes / no | **no** (cost; the PDF says API apps aren't enough; it's not needed for the research questions) |
@@ -1610,5 +1628,6 @@ These go in the report's "future work."
   - **New studies and pilots:** E16 contamination + obfuscated twin (D3); P1 LR pilot + reward SNR + pre-registered positive control (H3, D4).
   - **Withdrawn:** 200 steps × 3 seeds for E6/E7. Replaced by 100 steps × 2 seeds, with a 3rd seed conditional on Gate B.
   - **Not adopted from the critique:** the LOC budget (D1), and replacing E15 with a scarcity ablation (H1): we keep the KL ablation and reframe the novelty claim around CATCH instead.
+- **v4.2 (Wed Dec 16):** teammate's A100-80GB pool; RL and the compared searches on 80GB, with E6/E7 (and seeds) on identical nodes; per-SKU references; 3 seeds planned; 200 steps decided at Gate B; teammate feedback adopted except the Qwen3-8B escalation.
 - **v4.1 (Tue Dec 15):** scope stance: best effort by Dec 22, continue after the course (§0.1).
 - **v3 (Mon Dec 14):** agent workflow files; full scope in waves; no optional experiments.
