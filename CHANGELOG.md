@@ -4,6 +4,28 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-16 · Harnesses, reward and first pilots (M1, Gate A)
+- **Type:** Added / Result
+- **What:**
+  - candidate contract refactor + `minirsi_rt`;
+  - hardened and leaky harness MVPs (parent clock and labels; plausibility gate);
+  - reward v1 (soft accuracy gate, graded failures, tanh clip) with gap-in-seconds and MDE helpers;
+  - AST static checks and a caller-based audit hook;
+  - dev-A/dev-B splits;
+  - E3 random-search runner;
+  - `EnvReward` + P1 GRPO script;
+  - CI (lint, tests, agent-file checks);
+  - ADR-001..012.
+- **Results:**
+  - E0 refactor parity passes (−0.12% time, +0.016 pp accuracy);
+  - Gate A passes (prompt v1: 85% apply, 67% run end-to-end, against 50% / 12.5% for v0);
+  - dev-A accuracy σ ≈ 0.19-0.24 pp per run.
+  - Details: `docs/planning/MiniRSI_HPC_Findings.md` §11.
+- **Fixed:** the hardened worker now pre-imports torchvision before the clock starts (hardened timing noise was 2.5%). Not yet on HPC.
+- **Impact:** hardened numbers measured before `fdbb913` are not comparable with later ones; E1 must use the fixed harness.
+- **Verified by:** 26 local tests; HPC runs listed in the findings doc.
+- **Driven by:** Yash
+
 ### 2026-12-15 · Repo created (M0 start)
 - **Type:** Added
 - **What:**

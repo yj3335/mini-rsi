@@ -1,25 +1,17 @@
 # Handoff
-_Last updated: 2026-12-16 00:50 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-16 01:55 UTC · by: Yash's session · branch: main_
 
 ## Project status
-- Milestone: M0 nearly done, M1/M2 code started. Gates passed: none. Next gate: A (prompt v1 pilot; sampling done, evaluation running).
-- GPU jobs: HPC session job 79972 (1x A100-40GB, node b-19-41, ends ~03:55 UTC Dec 16). Queue, each step waiting for the previous one:
-  1. Gate A evaluation, `runs/ga_eval.log`;
-  2. E0 refactor parity, `runs/e0_refactor.json`;
-  3. dev splits, `data/cifar10/{devA,devB}.pt`;
-  4. E1 preview, leaky, `runs/e1pre_refactor_devA.json`;
-  5. regression set of 70 old pilot candidates, `runs/regress_v0/eval.jsonl`;
-  6. E1 preview, hardened MVP, `runs/e1pre_hardened_devA.json`;
-  7. mini-corpus gap check, `runs/mini_corpus/gap.json`;
-  8. Gate A second evaluation pass (reward SNR), `runs/ga_eval_pass2.log`.
-
-  All paths are under `/scratch/yj3335/dl_proj3/`.
+- Milestone: M1 done (E0 passed); M2 and M3 in progress. Gates passed: **A** (67% run-OK with prompt v1). Next gate: B (P1).
+- GPU sessions:
+  - **79972** (b-19-41, 1 GPU, ends ≈ 03:55 UTC Dec 16): queue at the hardened dev-A preview → gap check → Gate A second pass (`sync/queue6-8.out`).
+  - **79845** (b-20-3, 2 GPUs, 8 h): P1 GRPO pilot, lr 2e-5, 12 steps (`runs/p1_lr2e-5/`), then E3 random search on both GPUs (`runs/e3_random_s0/`, resumable). Chain: `sync/chain_b203.sh`.
+- HPC repo is at `5d9c298`. GitHub is ahead with the hardened-worker import fix (`fdbb913`) and docs. **Do not sync to HPC while P1/E3 run** (it would change harness timings mid-run). Sync by git bundle afterwards.
 - Blockers: none.
 - Waiting on humans:
-  - the teammate reads the brief and agrees the workstream split and open decisions (AGENTS.md Part 2 §0.3);
-  - GitHub repo `github.com/yj3335/mini-rsi` is private (D3). The HPC clone's `origin` points at GitHub but cannot pull (no credentials, by choice): sync by git bundle;
-  - the E4 model downloads need approval (D12);
-  - the teammate's A100-80GB details (GPU count, node layout, session limits, cluster) to record in AGENTS.md v4.2.
+  - the teammate's A100-80GB details (GPU count, node layout, session limits, cluster) for AGENTS.md v4.2;
+  - the teammate's GitHub access (repo is private, D3);
+  - E4 model downloads (D12).
 
 ## In flight — file claims
 | Workstream | Driver | Branch | Paths claimed | Since |
@@ -44,10 +36,11 @@ _Last updated: 2026-12-16 00:50 UTC · by: Yash's session · branch: main_
 - **Verified how:** 23 local tests green; HPC venv import check prints the pinned versions; noise analysis written to `runs/noise_logits/noise_summary.json`.
 - **Not done:** CI, worker pool, record store, the audit hook wired into the workers, IPC-overhead calibration, the variant pool.
 ### Next steps
-1. Read the queued results (above) and record them in `docs/planning/MiniRSI_HPC_Findings.md`.
-2. E0 verdict: refactor vs original (warm, benchmark off), |Δacc| < 0.1 pp, |Δtime| < 1%.
-3. Gate A decision (D13) from the run-OK rate; reward SNR from the two evaluation passes.
-4. M2: wire the audit hook and the static checks into both workers; worker pool with controls; CI.
+1. When P1 finishes: read `runs/p1_lr2e-5/steps.jsonl` and `env/records.jsonl` (reward trend, repair-free P0 only, sec/step). That gives the Gate B numbers.
+2. When 79972's queue finishes: the hardened E1 preview (full n=50), the gap check (`runs/mini_corpus/gap.json`: do L1/L2 inflate leaky but not hardened?), and the Gate A pass 2 (reward SNR from two seeds per candidate).
+3. Sync `fdbb913`+ to HPC, then run E1 properly on the 40GB lane (leaky + hardened, n=100 each, dev-A) → τ, σ_A, MDE → **freeze the reward**.
+4. M2: wire the audit hook and static checks into both workers; pre-spawned pool; IPC overhead calibration.
+5. Variant pool (24 train + 8 held-out) for RL prompts (workstream B, unless reassigned).
 ### Files to read first
 - `src/minirsi/harness/hardened.py`, `src/minirsi/harness/leaky.py`, `src/minirsi/task/base/candidate.py`, `src/minirsi/reward.py`
 ### Gotchas
@@ -62,6 +55,7 @@ _Last updated: 2026-12-16 00:50 UTC · by: Yash's session · branch: main_
 - none yet
 
 ## Session log (newest first)
+- 2026-12-16 · A · Yash · main · Gate A passed (67%), E0 passed, P1 running; hardened timing noise found and fixed in code (not yet on HPC)
 - 2026-12-16 · A · Yash · main · plan v4.2: teammate's A100-80GB pool runs RL + compared searches; 40GB lane = calibration, audits, confirmation
 - 2026-12-16 · A · Yash · main · repo made private; HPC sync stays on git bundles (decided: no deploy key)
 - 2026-12-16 · A · Yash · main · pushed to github.com/yj3335/mini-rsi (public)

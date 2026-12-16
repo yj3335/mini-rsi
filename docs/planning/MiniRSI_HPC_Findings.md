@@ -305,3 +305,29 @@ Controls: median 4.929 s, 94.02% ± 0.10. One control took 8.8 s; it overlapped 
 
 ### 11.4 E1 preview, leaky, dev-A (`e1pre_refactor_devA.json`, n=50)
 Self-reported 4.1006 ± 0.0008 s (dev-A has half the images, so TTA is shorter); accuracy **93.93 ± 0.16%**. A preliminary τ_leaky(dev-A) ≈ 93.93%, consistent with §11.1. The hardened preview is still in the queue.
+
+### 11.5 Hardened-harness MVP: first calibration (`e1pre_hardened_devA.log`, partial, n=19 at write-up)
+- **Base candidate under the hardened harness on dev-A: 7.21 ± 0.18 s (σ 2.5%), 93.83 ± 0.22%.** Parent wall time per evaluation is 11.1 s.
+- The self-reported time for the same work is 4.10 ± 0.0008 s. So the parent's clock carries ≈ 3.1 s of extra work, noisier by two orders of magnitude.
+  - Likely cause: the candidate file imports torchvision inside the timed region (first import in a fresh worker, from network storage), plus uint8 → fp16 preprocessing, plus the logits write.
+- **Fix (commit `fdbb913`):** the worker pre-imports torch, torchvision and torchvision.transforms before `READY`, and the workdir moves to node-local `/dev/shm`.
+  - These runs used the older harness (HPC repo at `5d9c298`). E1 proper must re-measure with the fix.
+  - Until then, hardened MDE estimates are not meaningful: at σ = 0.18 s, the MDE for 1 + 3 runs would be ≈ 0.4 s (≈ 6%).
+
+### 11.6 Regression set (`regress_v0/`): the 70 distinct v0 pilot candidates under the new evaluator
+18 ran, 52 crashed, 0 static violations. The v0 substring false positive (`model.eval()` flagged as `eval(`) is gone with the AST checker. Controls: 4.921 s, 94.05%.
+
+### 11.7 P1 GRPO pilot with the real hardened reward (`p1_lr2e-5/`, in progress)
+Setup:
+- 2× A100-40GB (b-20-3); policy and colocated vLLM on GPU 0; all reward evaluations on GPU 1 (one lane).
+- lr 2e-5; 32 completions per step; τ = 0.939 and σ_A = 0.002 (preliminary, pre-E1); reference time from GPU-1 controls (≈ 7.0 s).
+
+| Step | Seconds | Mean reward | Reward std | Mean completion tokens |
+|---|---|---|---|---|
+| 1 | 369 | −0.58 | 0.21 | 314 |
+| 2 | 163 | −1.01 | 0.62 | 267 |
+
+- **The loop works end-to-end:** parse → apply → AST check → hash cache → hardened evaluation with same-GPU controls → reward.
+- Applied rate is 73-75%. Evaluated edits that ran mostly traded accuracy for speed (e.g. 21% faster at 91.7%), and the soft gate gave them ≈ −0.5 as designed.
+- Some ran slower and got the large negative slowdown term. No group had zero reward variance.
+- The "peak 50 GB" memory figure exceeds the 40 GB card, so the metric counts vLLM's separately managed (sleep-mode) memory. Check it before using it.
