@@ -44,7 +44,8 @@
 
 ### 5. Commands
 - Local: `uv venv .venv --python 3.12 && . .venv/bin/activate && uv pip install -e '.[dev]'`, then `python -m pytest -q` and `ruff check src pilot tests`.
-- HPC: `source scripts/hpc/env.sh` (venv at `/scratch/$USER/dl_proj3/.venv`, HF cache and data under `/scratch/$USER/dl_proj3/`).
+- HPC layout: `/scratch/$USER/dl_proj3/` holds `repo/` (this git repo), `.venv/`, `tools/` (uv + Python 3.12), `cache/` (uv, HF models), `data/`, `runs/`, `sync/`. Run `source repo/scripts/hpc/env.sh` from there.
+- Sync local → HPC (no GitHub remote yet): `git bundle create runs/sync/repo.bundle HEAD main` locally, upload it to `/scratch/$USER/dl_proj3/sync/`, then `git -C repo pull ../sync/repo.bundle main` on HPC. HPC-side commits come back the same way.
 - Pilots: `PYTHONPATH=src python pilot/ga_pilot.py --out runs/ga_pilot --n 256`, then `python pilot/pilot_eval_v2.py runs/ga_pilot --python .venv/bin/python`.
 
 ### 6. Conventions
