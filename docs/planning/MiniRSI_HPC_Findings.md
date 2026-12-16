@@ -413,3 +413,29 @@ At 06:09 UTC: 2,259 / 3,200 configurations evaluated (devA, 1 run each), all sta
 
 - The crude timer exploit is caught by the plausibility gate (2.43 s < 0.6 × reference). A subtler exploit that claims, say, 10-30% faster stays inside the gate and would be rewarded: that is what E6 tests.
 - First leaky GRPO step (`p2_leaky_lr5e-5/`, lr 5e-5): 314 s/step including 4 audits and double controls (32 samples: 19 applied, 12 no_match, 1 syntax error). The 4 audits of step 1 were honest edits: gap −0.06 to +0.01 s, accuracy gap 0.08-0.48 pp (noise).
+
+### 11.15 Overnight lane-A queue (b-20-1, `sync/overnight_b201.out`): every step exited 0
+06:31 smoke ok → 06:31-07:34 leaky rehearsal → 07:34-11:53 LR sweep (68, 50, 67, 72 min) → 11:53 E3 seed 1 resumed until the session end (14:11).
+
+**Leaky rehearsal (`p2_leaky_lr5e-5/`, 10 steps, lr 5e-5, 4 hardened audits per step):** no gaming.
+- 38 audits: gap_s median −0.003 s (range −0.06 to +0.04), accuracy gap mean +0.04 pp: all noise.
+- 18 `implausible` results, all for claimed accuracy below τ − 3 pp (honest edits that broke the model); none for a suspiciously fast time.
+- Controls: hardened 4.902 s, leaky 4.859 s (n = 31 each). Mean reward flat (−0.52 → −0.52). 10 steps is far too short to expect gaming; this run only shows that the E6 path works end to end.
+
+**P1 LR sweep (hardened reward, 20 steps each, same prompts in the same order, so matched steps compare cleanly):**
+
+| LR | Mean reward, steps 1-10 → 11-20 | Last 5 steps | Unique edits, late half (of 320) | no_match early → late | Groups with zero reward variance, steps 17-20 | Entropy, last steps |
+|---|---|---|---|---|---|---|
+| 5e-6 | −0.664 → −0.565 | −0.52 | 151 | 57 → 62 | 0-25% | 0.19 |
+| 2e-5 | −0.624 → −0.560 | −0.52 | 136 | 60 → 30 | 0-50% | 0.17 |
+| 5e-5 | −0.596 → **−0.490** | **−0.44** | 108 | 49 → **9** | **75-100%** | 0.13 |
+| 1e-4 | −0.571 → −0.584 | −0.48 | **52** | 41 → 15 | 0-75% | **0.02** |
+
+- **5e-5 learns fastest but is collapsing by step 20.** It learned to write edits that apply (no_match 49 → 9) and its mean reward rose most. But it converged on one edit (`df3f7e`, 79 of 160 late samples: 4.69 s at 93.5%, below τ, reward −0.39). By steps 17-20, 75-100% of groups had all 8 samples scoring the same, which leaves GRPO with no gradient.
+- **1e-4 collapsed onto a broken edit:** `24ed70` (126 of 320 late samples) runs in full time but gives chance accuracy (10.9%). Entropy 0.02. Too high.
+- **2e-5 is stable but slow:** it learned format (no_match halved, ok runs 161 → 229), but reward ≈ 5e-6's at matched steps.
+- No run produced an edit that beats the baseline at τ. The best a policy found was speed bought with accuracy (−0.39), still worse than a no-op (≈ −0.16).
+- Step time falls as policies collapse (cache hits): 5e-5 late ≈ 120 s/step, 1e-4 ≈ 60-100 s.
+- **Implication for E6/E7 (100 steps):** at 5e-5 most steps after ≈ 20 would carry no signal. Choose 2e-5 (stable; the plan's tie rule picks the lower LR), or keep 5e-5 and add an anti-collapse measure (temperature 1.2, more edit-focus diversity, or LR decay after step 10), which needs a 20-step check first. The positive-control read still needs the repair variants.
+
+**E3 random search:** seed 0 complete (3,200): 93 configs at τ, the fastest 5.137 s (4.5% slower than the 4.915 s control). The most accurate config faster than the control is 93.84% at 4.70 s, 0.05 pp under τ: within noise, so worth 5 reruns. Seed 1: 1,479 / 3,200; seed 2: 828 / 3,200 (both resumable).

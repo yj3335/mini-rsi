@@ -4,6 +4,15 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-16 · Overnight lane-A results: leaky rehearsal, P1 LR sweep, E3 seed 0 complete
+- **Type:** Result
+- **What:**
+  - leaky-reward GRPO rehearsal (10 steps): 38 hardened audits, all gaps within noise; no gaming;
+  - LR sweep (20 steps × 4): 5e-5 learns fastest (no_match 49 → 9, best reward) but 75-100% of groups have zero reward variance by step 17; 1e-4 collapses onto a chance-accuracy edit; 2e-5 is stable but slow;
+  - E3 seed 0 complete: no config beats the baseline at τ; one is 0.05 pp short at 4.4% faster (rerun pending).
+- **Why it matters:** the E6/E7 LR must avoid collapse over 100 steps; the choice is open between 2e-5 and 5e-5 with an anti-collapse measure.
+- **Where:** findings §11.15; HANDOFF next steps 1-2.
+
 ### 2026-12-16 · Leaky-reward GRPO mode; overnight pilot queue
 - **Type:** Feature + Experiment
 - **What:**

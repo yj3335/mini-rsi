@@ -1,17 +1,13 @@
 # Handoff
-_Last updated: 2026-12-16 06:45 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-16 14:40 UTC · by: Yash's session · branch: main_
 
 ## Project status
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: B (P1: the LR sweep + the positive control are still needed; the loop is verified).
 - GPU sessions:
-  - **79972** (b-19-41): ended. Gate A pass 2 finished at 03:22 (findings §11.13).
-  - **79845** (b-20-3, 2 GPUs, ends ≈ 09:05 UTC): **E3 random search** seed 0, 2,259/3,200 at 06:09 (finishes ≈ 07:45). Then `sync/chain_b203_s2.sh` (pid 146220) starts **seed 2** into `runs/e3_random_s2/` until the session ends (partial, resumable).
-  - **80570** (b-20-1, 2 GPUs, ends ≈ 14:11 UTC): unattended queue `scripts/hpc/overnight_pilots.sh` (pid 15436, log `sync/overnight_b201.out`), started 06:30. E3 seed 1 was stopped at 145/3,200 (resumable). Then:
-    1. leaky smoke test, **passed** 06:31 (`runs/smoke_leaky_env/`);
-    2. `p2_leaky_lr5e-5`: leaky-reward GRPO rehearsal, 10 steps, audits of the top 4 per step; started 06:31, step 1 done in 314 s (finishes ≈ 07:30);
-    3. P1 LR sweep, hardened reward, 20 steps each: `p1v2_lr5e-5`, `p1v2_lr1e-4`, `p1v2_lr2e-5`, `p1v2_lr5e-6` (≈ 85 min each; the last may be cut by the session end, resumable from its checkpoint);
-    4. E3 seed 1 resumes for the rest of the session.
-    Every step has a timeout and a GPU cleanup after it, so a crash moves on to the next step.
+  - none running. 79845 (b-20-3) and 80570 (b-20-1) ended; their overnight queue finished every step (findings §11.15).
+  - **80907** (8 h, queued since 14:33 UTC).
+- Overnight results: the leaky E6 path works end to end (38 audits, no gap); LR sweep done: 5e-5 learns fastest but collapses by step 20, 1e-4 collapses onto a broken edit, 2e-5 is stable but slow. **LR decision for E6/E7 is open** (§11.15).
+- Reading results without a compute session: the OOD Files API (`/pun/sys/dashboard/files/api/v1/fs/<path>?download=1`) serves scratch files from the dashboard.
 - HPC checkouts:
   - `repo/` (old harness, retired after P1);
   - `repo_v2/` at `f4866ee` (current; use `PYTHONPATH=$DLP/repo_v2/src`).
@@ -45,13 +41,13 @@ _Last updated: 2026-12-16 06:45 UTC · by: Yash's session · branch: main_
 - **Verified how:** 23 local tests green; HPC venv import check prints the pinned versions; noise analysis written to `runs/noise_logits/noise_summary.json`.
 - **Not done:** CI, worker pool, record store, the audit hook wired into the workers, IPC-overhead calibration, the variant pool.
 ### Next steps
-1. E3: seeds 0 and 1 complete on 79845 / 80570; seed 2 is partial (resume with `--seed 2 --out runs/e3_random_s2`). Then rerun the near-τ fast configs (§11.12) 5× each to settle whether any beats the baseline at τ.
-2. Reward near the baseline is pure noise with 1 run (§11.13: 96% candidate share overall, ≈ 0% for the 50 near-baseline edits). Before the freeze, pick: re-run top-scoring candidates (mean of 3) and/or widen σ_A. Needs a quick simulation on the two passes.
-3. Variant pool (24 train + 8 held-out) + variant references → then **freeze the reward** (invariant 3) together with the 80GB reference.
-4. Read the overnight results: `runs/p2_leaky_lr5e-5/` (`steps.jsonl`, `env/records.jsonl` kind `audit`: gap per audited candidate), `runs/p1v2_lr*/steps.jsonl` (reward slope per LR: pick the LR; ties → lower). Positive-control read needs the variant pool (not built), so this sweep picks by overall reward slope.
-5. Lane B's first 80GB session: E1 (80GB reference, `pilot/e1_calibrate.py`), then straight into E6/E7 with the LR from step 4 (`--harness leaky --audit_top 4` for E6).
+1. **Decide the E6/E7 LR** (§11.15): 2e-5 (stable) vs 5e-5 + an anti-collapse measure. If 5e-5: a 20-step check with temperature 1.2 on the next lane-A session first.
+2. Next lane-A session (80907): rerun the near-τ E3 configs 5× each (seed 0's 93.84% @ 4.70 s and seed 2's 93.78% @ 4.46 s); resume E3 seeds 1 and 2 (`--seed 1/2 --out runs/e3_random_s1/s2`).
+3. Reward near the baseline is noise with 1 run (§11.13). Before the freeze, pick: re-run top-scoring candidates (mean of 3) and/or widen σ_A.
+4. Variant pool (24 train + 8 held-out) + variant references → then **freeze the reward** (invariant 3) together with the 80GB reference. The positive control needs the repair variants.
+5. Lane B's first 80GB session: E1 (80GB reference, `pilot/e1_calibrate.py`), then E6 (`--harness leaky --audit_top 4`) and E7 with the chosen LR.
 6. E2 on `repo_v2`: the full honest + exploit corpus through both harnesses (extends the mini corpus of §11.10).
-7. M2: pre-spawned worker pool (cuts wall per eval from ≈ 10.5 s), IPC overhead calibration, record store.
+7. M2: pre-spawned worker pool, IPC overhead calibration, record store.
 ### Files to read first
 - `src/minirsi/harness/hardened.py`, `src/minirsi/harness/leaky.py`, `src/minirsi/task/base/candidate.py`, `src/minirsi/reward.py`
 ### Gotchas
