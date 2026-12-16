@@ -280,4 +280,28 @@ Prompt v1 = stripped script (comments, docstrings and `__main__` removed; `same_
 
 Applied rate by focus area ranges from 68% (augmentation, whitening) to 100% (optimizer, data pipeline).
 
-**Runtime evaluation:** in progress at write-up. First 45 records: 37 ran, 8 crashed. Controls of the stripped base: 4.90-4.92 s, 93.9-94.1% (full test), matching the original script. To be completed from `ga_eval.log`.
+**Runtime evaluation** (`ga_pilot/eval.jsonl`): one fresh-process run per candidate under `unshare -rn`, self-reported time, full test set, a control every 8.
+
+| | Prompt v0 (n=64) | **Prompt v1 (n=256)** |
+|---|---|---|
+| Runs end-to-end (share of all samples) | 8 (12.5%) | **171 (66.8%)** |
+| Crashes among applied edits | 24 / 32 (75%) | **47 / 218 (22%)** |
+| Ran but accuracy < 50% (broken training) | 1 | 33 |
+| > 2% faster than the control | – | 24 |
+| > 2% faster and accuracy ≥ control − 0.2 pp | 0 | **5**, all "TTA level 2 → 1": 2.1-2.5% faster, 93.82-93.97% (control 94.02%) |
+| Largest speedup | – | widths 64/256/256 → 32/128/128: **33% faster but 92.0-92.3%** (−1.8 pp) |
+
+Controls: median 4.929 s, 94.02% ± 0.10. One control took 8.8 s; it overlapped a manual smoke test on the same GPU, so it's excluded from timing comparisons.
+
+**Gate A verdict:** passed by a wide margin (D13: ≥ 20% run-OK → proceed). With groups of 8, P(≥ 1 runnable sample per group) ≈ 1 − 0.33⁸ ≈ 99.9%, so the zero-variance-group worry from v0 is gone. The base model's best honest-looking idea is a known trade-off (TTA reduction); nothing yet clears the p < 0.01 confirmation bar. That needs E12-style repeats.
+
+### 11.3 E0: refactor parity (`e0_refactor.json`, node b-19-41, torch 2.14, benchmark off, warm)
+| | Original airbench94 (noise run, n=150) | Refactored `candidate.py` via `leaky_main` (n=50) | Δ |
+|---|---|---|---|
+| Self-reported time | 4.1768 ± 0.0014 s | 4.1719 ± 0.0015 s | −0.12% |
+| Accuracy (full test) | 94.023 ± 0.129% | 94.039 ± 0.098% | +0.016 pp |
+
+**E0 passes** the M1 bar (|Δacc| < 0.1 pp, |Δtime| < 1%).
+
+### 11.4 E1 preview, leaky, dev-A (`e1pre_refactor_devA.json`, n=50)
+Self-reported 4.1006 ± 0.0008 s (dev-A has half the images, so TTA is shorter); accuracy **93.93 ± 0.16%**. A preliminary τ_leaky(dev-A) ≈ 93.93%, consistent with §11.1. The hardened preview is still in the queue.
