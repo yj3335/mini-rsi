@@ -23,7 +23,7 @@ _Last updated: 2026-12-16 20:30 UTC · by: Yash's session · branch: main_
 | Workstream | Driver | Branch | Paths claimed | Since |
 |---|---|---|---|---|
 | A env & eval | Yash | main | everything (until the teammate joins) | 12-15 |
-| B policy & RL | CJ | feat/lane-b-bigpurple | `hpc_setup.md`, `docs/lane_b_runbook.md`, `scripts/hpc/{bigpurple,bootstrap_node,laneb_session1,env}.sh`, `scripts/hpc/bp_*.sbatch` | 12-16 |
+| B policy & RL | CJ | main | `hpc_setup.md`, `docs/lane_b_runbook.md`, `scripts/hpc/{bigpurple,bootstrap_node,laneb_session1,env}.sh`, `scripts/hpc/bp_*.sbatch` | 12-16 |
 
 ## Workstream A — environment & evaluation
 ### Last session (Dec 15-16)

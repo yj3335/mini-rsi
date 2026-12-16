@@ -49,7 +49,7 @@ TAU=$(python -c "import json; print(json.load(open('$R/e1_a100-80gb_devA/summary
 SIG=$(python -c "import json; print(json.load(open('$R/e1_a100-80gb_devA/summary.json'))['sigma_acc'])" 2>/dev/null \
   || echo 0.00207)
 log "start P1 80GB confirmation (lr $LR, tau $TAU, sigma $SIG)"
-timeout -k 60 7200 python -u pilot/p1_grpo.py --out $R/p1_80gb_pool_lr$LR --lr $LR --max_steps 20 --mb 8 --ga 4 \
+timeout -k 60 14400 python -u pilot/p1_grpo.py --out $R/p1_80gb_pool_lr$LR --lr $LR --max_steps 20 --mb 8 --ga 4 \
   --vllm_mem 0.45 --eval_gpus 0 --variant_refs $V/refs.json --p0_frac 0.25 --scale_rewards batch \
   --tau $TAU --sigma_acc $SIG --save_steps 5 >> $R/p1_80gb_pool_lr$LR.log 2>&1
 log "end P1 80GB rc=$?"

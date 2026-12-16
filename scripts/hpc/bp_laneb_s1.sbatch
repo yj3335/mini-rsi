@@ -4,9 +4,9 @@
 #SBATCH --gres=gpu:a100:1
 #SBATCH --cpus-per-task=12
 #SBATCH --mem=100G
-#SBATCH --time=08:00:00
+#SBATCH --time=12:00:00
 #SBATCH --output=/gpfs/scratch/%u/dl_proj3/logs/%x-%j.log
-# Lane B session 1 on Big Purple: checks, GPU smoke test, then laneb_session1.sh (~5 h, at most ~7 h).
+# Lane B session 1 on Big Purple: checks, GPU smoke test, then laneb_session1.sh (~5 h; step limits add up to ~9 h).
 # Stops within minutes if the node is unsuitable. Resubmit the same command to resume.
 # Usage: sbatch scripts/hpc/bp_laneb_s1.sbatch 2e-5
 LR=${1:?usage: sbatch scripts/hpc/bp_laneb_s1.sbatch <lr>}
