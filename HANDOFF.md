@@ -1,11 +1,13 @@
 # Handoff
-_Last updated: 2026-12-16 14:40 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-16 15:00 UTC · by: Yash's session · branch: main_
 
 ## Project status
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: B (P1: the LR sweep + the positive control are still needed; the loop is verified).
 - GPU sessions:
-  - none running. 79845 (b-20-3) and 80570 (b-20-1) ended; their overnight queue finished every step (findings §11.15).
-  - **80907** (8 h, queued since 14:33 UTC).
+  - **80907** (b-20-1, 2 GPUs, ends ≈ 22:36 UTC), unattended:
+    - `scripts/hpc/session_lr_check.sh` (log `sync/session_80907.out`): lr 5e-5 at temperature 1.2 (20 steps), then `p1v2_lr2e-5` continued to step 40, then the near-τ E3 re-runs (3 configs × 5 dev-A + 5 dev-B);
+    - `scripts/hpc/after_rerun_variants.sh` (log `sync/after_80907.out`) takes over after the re-runs: variant references on 40GB (`runs/variant_refs_a100-40gb/refs.json`), then the **candidate E6/E7 config** pilot `p1v3_pool_lr2e-5_batch` (pool, lr 2e-5, `scale_rewards=batch`, 20 steps), then E3 seeds 1-2.
+- **Lane B is unblocked for setup:** `docs/lane_b_runbook.md`, `scripts/hpc/bootstrap_node.sh`, `scripts/hpc/laneb_session1.sh` (E1 80GB → variant refs 80GB → 20-step 80GB check). CJ needs GitHub collaborator access first.
 - Overnight results: the leaky E6 path works end to end (38 audits, no gap); LR sweep done: 5e-5 learns fastest but collapses by step 20, 1e-4 collapses onto a broken edit, 2e-5 is stable but slow. **LR decision for E6/E7 is open** (§11.15).
 - Reading results without a compute session: the OOD Files API (`/pun/sys/dashboard/files/api/v1/fs/<path>?download=1`) serves scratch files from the dashboard.
 - HPC checkouts:
