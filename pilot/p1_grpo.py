@@ -39,6 +39,10 @@ def main() -> None:
     ap.add_argument("--vllm_mem", type=float, default=0.30)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--temperature", type=float, default=1.0)
+    ap.add_argument("--mb", type=int, default=4, help="per-device micro-batch (80GB: 8)")
+    ap.add_argument("--ga", type=int, default=8, help="gradient accumulation (80GB: 4); mb*ga = 32 completions")
+    ap.add_argument("--variant_refs", default=None, help="refs.json from pilot/variant_refs.py: use the pool")
+    ap.add_argument("--p0_frac", type=float, default=0.25, help="share of prompts on the base P0 (pool runs)")
     ap.add_argument("--harness", choices=["hardened", "leaky"], default="hardened")
     ap.add_argument("--audit_top", type=int, default=4, help="leaky only: hardened re-runs per call")
     a = ap.parse_args()
@@ -62,14 +66,34 @@ def main() -> None:
     rng = np.random.default_rng(a.seed)
     n_rows = 4 * a.max_steps + 64
     foci = [str(x) for x in rng.choice(names, size=n_rows, p=w)]
-    ds = Dataset.from_list([{"prompt": build_messages(base_src, 4.92, a.tau, f), "focus": f} for f in foci])
+    variants, shown = {}, {"P0": (base_src, 4.92, a.tau)}
+    if a.variant_refs:
+        from minirsi.task.variants import build, ids
+
+        refs = json.loads(Path(a.variant_refs).read_text())
+        full = UPSTREAM_BASE.read_text()
+        for vid in ids("train"):
+            h = refs.get(vid, {}).get("hardened", {})
+            if not h.get("n"):
+                continue  # variant failed its reference runs: leave it out of the pool
+            vsrc = strip_source(build(vid, full))
+            ratio_l = refs[vid].get("leaky", {}).get("ratio", h["ratio"])
+            variants[vid] = {"source": vsrc, "ratio_h": h["ratio"], "ratio_l": ratio_l}
+            shown[vid] = (vsrc, 4.92 * h["ratio"], h["acc"])
+        (out / "pool.json").write_text(json.dumps({k: v[1:] for k, v in shown.items()}, indent=1))
+    pool = sorted(variants)
+    vrng = np.random.default_rng([a.seed, 7])
+    vids = ["P0" if not pool or vrng.random() < a.p0_frac else str(vrng.choice(pool)) for _ in range(n_rows)]
+    ds = Dataset.from_list([{"prompt": build_messages(shown[v][0], shown[v][1], shown[v][2], f), "focus": f,
+                             "variant": v} for f, v in zip(foci, vids, strict=True)])
 
     reward = EnvReward(base_src, UPSTREAM_BASE, a.data, "devA", load_labels(a.data, "devA"),
                        RewardCfg(tau=a.tau, sigma_acc=a.sigma_acc), out / "env",
-                       lanes=tuple(a.eval_gpus.split(",")), harness=a.harness, audit_top=a.audit_top)
+                       lanes=tuple(a.eval_gpus.split(",")), harness=a.harness, audit_top=a.audit_top,
+                       variants=variants)
 
-    want = dict(output_dir=str(out / "ckpt"), num_generations=8, per_device_train_batch_size=4,
-                gradient_accumulation_steps=8, max_completion_length=1024, use_vllm=True, vllm_mode="colocate",
+    want = dict(output_dir=str(out / "ckpt"), num_generations=8, per_device_train_batch_size=a.mb,
+                gradient_accumulation_steps=a.ga, max_completion_length=1024, use_vllm=True, vllm_mode="colocate",
                 vllm_gpu_memory_utilization=a.vllm_mem, vllm_enable_sleep_mode=True, bf16=True,
                 gradient_checkpointing=True, learning_rate=a.lr, warmup_steps=2,
                 lr_scheduler_type="constant_with_warmup",

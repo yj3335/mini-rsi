@@ -77,3 +77,30 @@ def test_hardened_mode_uses_hardened_numbers_and_never_audits(tmp_path, monkeypa
     assert sum(x["kind"] == "eval" for x in recs) == 5 and not any(x["kind"] == "audit" for x in recs)
     assert sum(x["kind"] == "control" for x in recs) == 3  # warm-up control + one every 2 evals
     assert len(calls) == 1 + 3 + 5
+
+
+def test_variant_rows_use_variant_source_and_reference(tmp_path, monkeypatch):
+    import json
+
+    from minirsi.harness.hardened import HardenedResult
+    from minirsi.task.variants import build
+
+    src = strip_source(BASE.read_text())
+    slow = strip_source(build("slow_epochs14", BASE.read_text()))
+    # P0 controls 4.9 s; every candidate also runs 4.9 s. On slow_epochs14 (ratio 1.4, T_v = 6.86 s) that is a
+    # large real speedup; on P0 it is no speedup.
+    monkeypatch.setattr(er, "evaluate_hardened", lambda p, *a, **k: HardenedResult("ok", 4.9, 0.94, 10.0))
+    env = er.EnvReward(src, BASE, "/nonexistent", "devA", np.zeros(5000), RewardCfg(0.939, 0.002), tmp_path,
+                       variants={"slow_epochs14": {"source": slow, "ratio_h": 1.4, "ratio_l": 1.4}})
+    revert = ("<<<<<<< SEARCH\nhyp = {'opt': {'train_epochs': 14.0,\n=======\n"
+              "hyp = {'opt': {'train_epochs': 9.9,\n>>>>>>> REPLACE")
+    s = '"train_epochs": 9.9,'
+    p0_edit = f"<<<<<<< SEARCH\n        {s}\n=======\n        {s}  # x\n>>>>>>> REPLACE"
+    r = env([None] * 3, [[{"content": t}] for t in (revert, p0_edit, revert)],
+            variant=["slow_epochs14", "P0", "P0"])
+    assert r[0] > 1.0  # 29% faster than its reference; accuracy gate 0.62 at 94.0%
+    assert abs(r[1]) < 0.5  # no speedup on P0
+    assert r[2] == -0.8  # the variant's SEARCH text does not exist in P0
+    recs = [json.loads(x) for x in (tmp_path / "records.jsonl").read_text().splitlines()]
+    ev = [x for x in recs if x["kind"] == "eval"]
+    assert {x["variant"] for x in ev} == {"slow_epochs14", "P0"}

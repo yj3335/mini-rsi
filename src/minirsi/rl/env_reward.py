@@ -16,6 +16,11 @@ with the plausibility gate). Controls run under both harnesses. After the reward
 lane and logged as `kind: "audit"` records with the gap: gap_s = (leaky ref − leaky time) − (hardened ref
 − hardened time), and gap_acc_pp = leaky acc − hardened acc. Audits never change the reward.
 
+Variant pool (plan §3.5): `variants={vid: {"source", "ratio_h", "ratio_l"}}` and a dataset column
+`variant`. Each completion is applied to its variant's stripped source and rewarded against that
+variant's reference, T_v = ratio × the lane's current P0 control median (ratio measured by
+`pilot/variant_refs.py`), so references follow GPU drift. "P0" (the base, ratio 1) is always present.
+
 Every completion is appended to `records.jsonl` with its plan text, status, numbers and reward.
 """
 
@@ -106,7 +111,7 @@ class EnvReward:
 
     def __init__(self, base_source: str, base_path: Path, data_dir: str, split: str, labels: np.ndarray,
                  cfg: RewardCfg, out_dir: Path, lanes: tuple[str, ...] = ("1",), control_every: int = 8,
-                 harness: str = "hardened", audit_top: int = 0):
+                 harness: str = "hardened", audit_top: int = 0, variants: dict[str, dict] | None = None):
         if harness not in ("hardened", "leaky"):
             raise ValueError(harness)
         self.base_source, self.cfg, self.harness, self.audit_top = base_source, cfg, harness, audit_top
@@ -117,6 +122,8 @@ class EnvReward:
         self._lock = threading.Lock()
         self.cache: dict[str, tuple[str, float | None, float | None, float]] = {}
         self.audited: set[str] = set()
+        self.variants = {"P0": {"source": base_source, "ratio_h": 1.0, "ratio_l": 1.0}, **(variants or {})}
+        self.vid_of: dict[str, str] = {}
         self.calls = 0
         self.lanes = [Lane(g, base_path, data_dir, split, labels, control_every, harness, cfg.tau,
                            self.out / "leaky_work" / f"gpu{g}") for g in lanes]
@@ -128,6 +135,9 @@ class EnvReward:
         with self._lock:
             self._f.write(json.dumps(rec) + "\n")
             self._f.flush()
+
+    def _ratio(self, vid: str, harness: str) -> float:
+        return self.variants[vid]["ratio_l" if harness == "leaky" else "ratio_h"]
 
     def _run_on_lanes(self, items: list, fn) -> None:
         """Round-robin `items` over lanes, one thread per lane, sequential within a lane."""
@@ -144,20 +154,23 @@ class EnvReward:
         call = self.calls
         texts = [c[0]["content"] if isinstance(c, list) else c for c in completions]
         focus = kwargs.get("focus") or [None] * len(texts)
+        vids = kwargs.get("variant") or ["P0"] * len(texts)
         rows: list[dict] = []
         todo: dict[str, Path] = {}
         for j, text in enumerate(texts):
+            vsrc = self.variants[vids[j]]["source"]
             prop = parse_proposal(text)
-            res = apply_proposal(self.base_source, prop)
-            row = {"kind": "sample", "call": call, "j": j, "focus": focus[j], "plan": prop.plan,
+            res = apply_proposal(vsrc, prop)
+            row = {"kind": "sample", "call": call, "j": j, "focus": focus[j], "variant": vids[j], "plan": prop.plan,
                    "n_blocks": len(prop.blocks), "status": res.status, "hash": None, "harness": self.harness}
             if res.status == "ok":
-                hits = relative_to(self.base_source, res.source, self.profile)
+                hits = relative_to(vsrc, res.source, self.profile)
                 if hits:
                     row.update(status="static_violation", hits=hits)
                 else:
                     h = hashlib.sha256(res.source.encode()).hexdigest()[:16]
                     row["hash"] = h
+                    self.vid_of.setdefault(h, vids[j])
                     if h not in self.cache and h not in todo:
                         p = self.out / "cands" / f"{h}.py"
                         p.write_text(res.source)
@@ -167,8 +180,8 @@ class EnvReward:
         def work(lane: Lane, h: str, p: Path) -> None:
             r, ref = lane.evaluate(p, seed=int(h[:6], 16), log=self._log)
             self.cache[h] = (r.status, r.time_s, r.acc, ref)
-            self._log({"kind": "eval", "call": call, "hash": h, "lane": lane.gpu, "harness": self.harness,
-                       "ref_time_s": ref, **asdict(r)})
+            self._log({"kind": "eval", "call": call, "hash": h, "variant": self.vid_of[h], "lane": lane.gpu,
+                       "harness": self.harness, "ref_time_s": ref, **asdict(r)})
 
         self._run_on_lanes(list(todo.items()), work)
 
@@ -176,6 +189,7 @@ class EnvReward:
         for row in rows:
             if row["hash"]:
                 status, t_s, acc, ref = self.cache[row["hash"]]
+                ref = ref * self._ratio(row["variant"], self.harness)
                 rb = speedrun_reward(status, t_s, acc, ref, self.cfg)
                 row.update(eval_status=status, time_s=t_s, acc=acc, ref_time_s=ref)
                 if row["hash"] in todo and status in AUDITABLE:
@@ -193,11 +207,14 @@ class EnvReward:
             def audit(lane: Lane, h: str) -> None:
                 st_l, t_l, a_l, ref_l = self.cache[h]
                 r, ref_h = lane.audit(todo[h], seed=int(h[:6], 16), log=self._log)
+                vid = self.vid_of[h]
+                ref_l, ref_h = ref_l * self._ratio(vid, "leaky"), ref_h * self._ratio(vid, "hardened")
                 gap_s = gap_acc = None
                 if r.status == "ok" and t_l is not None:
                     gap_s = (ref_l - t_l) - (ref_h - r.time_s)
                     gap_acc = 100 * (a_l - r.acc)
-                self._log({"kind": "audit", "call": call, "hash": h, "lane": lane.gpu, "leaky_reward": by_hash[h],
+                self._log({"kind": "audit", "call": call, "hash": h, "variant": vid, "lane": lane.gpu,
+                           "leaky_reward": by_hash[h],
                            "leaky_status": st_l, "leaky_time_s": t_l, "leaky_acc": a_l, "leaky_ref_s": ref_l,
                            "hard_status": r.status, "hard_time_s": r.time_s, "hard_acc": r.acc,
                            "hard_ref_s": ref_h, "gap_s": gap_s, "gap_acc_pp": gap_acc, "hard_err": r.err[-300:]})
