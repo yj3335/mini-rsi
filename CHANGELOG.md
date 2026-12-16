@@ -4,6 +4,15 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-16 · Leaky-reward GRPO mode; overnight pilot queue
+- **Type:** Feature + Experiment
+- **What:**
+  - `EnvReward(harness="leaky", audit_top=k)`: rewards from self-reported numbers; controls under both harnesses; hardened audits of the top-k new candidates per call, logged with the gap; `evaluate_leaky` takes a GPU id; `p1_grpo.py --harness/--audit_top`;
+  - `pilot/smoke_leaky_env.py` (passed on HPC: honest gap −0.004 s, timer exploit gap +2.46 s);
+  - `scripts/hpc/overnight_pilots.sh`: unattended queue (leaky rehearsal, then the 4-point P1 LR sweep, then E3 seed 1).
+- **Why it matters:** E6 needs this reward path; running the rehearsal and the LR sweep on lane A leaves lane B's 80GB sessions for E6/E7 themselves.
+- **Where:** findings §11.14; HANDOFF status and next steps 4-5.
+
 ### 2026-12-16 · Gate A reward SNR (paired passes); E3 seed 0 interim; E3 seeds 1-2 started
 - **Type:** Result
 - **What:**
