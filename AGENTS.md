@@ -45,7 +45,7 @@
 ### 5. Commands
 - Local: `uv venv .venv --python 3.12 && . .venv/bin/activate && uv pip install -e '.[dev]'`, then `python -m pytest -q` and `ruff check src pilot tests`.
 - HPC layout: `/scratch/$USER/dl_proj3/` holds `repo/` (this git repo), `.venv/`, `tools/` (uv + Python 3.12), `cache/` (uv, HF models), `data/`, `runs/`, `sync/`. Run `source repo/scripts/hpc/env.sh` from there.
-- Remote: `https://github.com/yj3335/mini-rsi` (public). Push from a laptop; on HPC `git -C repo pull` (compute nodes have internet; the repo is public, so pulls need no credentials). HPC has no push credentials: commit results summaries from a laptop, or sync HPC-side commits back with `git bundle create sync/repo.bundle HEAD main`.
+- Remote: `github.com/yj3335/mini-rsi` (private). Push from a laptop over SSH. HPC has no GitHub credentials yet, so `git -C repo pull` there fails; until a read-only deploy key is set up, sync laptop → HPC with a git bundle (`git bundle create runs/sync/repo.bundle HEAD main`, upload to `/scratch/$USER/dl_proj3/sync/`, `git -C repo pull ../sync/repo.bundle main`).
 - Pilots: `PYTHONPATH=src python pilot/ga_pilot.py --out runs/ga_pilot --n 256`, then `python pilot/pilot_eval_v2.py runs/ga_pilot --python .venv/bin/python`.
 
 ### 6. Conventions
@@ -132,7 +132,7 @@ Today is **Tue Dec 15**, and the report is due **Tue Dec 22**. Human effort is *
 |---|---|---|---|
 | D1 | Scope | **Resolved: everything (E0-E16 + P1), in waves (§0.1)** | – |
 | D2 | Base script | **legacy/airbench94.py (3.83 s)** / airbench94_muon.py (2.59 s) | **legacy airbench94** |
-| D3 | GitHub | **Resolved (Dec 16): `github.com/yj3335/mini-rsi`, public from now** | – |
+| D3 | GitHub | **Resolved (Dec 16): `github.com/yj3335/mini-rsi`, private until Dec 21, then public** (it was public for about an hour on Dec 16) | – |
 | D4 | Tracking | **Weights & Biases (free academic)** / local Parquet only | **W&B + local Parquet** (Parquet is the source of truth) |
 | D5 | HPC | **Resolved (Dec 15): Burst, 2 lanes (one per teammate), 2× A100-40GB per node, 8 h interactive sessions, ~20 min idle kill** | – |
 | D6 | Workstream split (who drives which agent sessions; drives file claims and the report's contributions section) | See §13.1 | **A = environment & evaluation (Yash's lane), B = policy & training (teammate's lane)** |
