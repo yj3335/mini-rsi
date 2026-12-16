@@ -1,5 +1,5 @@
 # Handoff
-_Last updated: 2026-12-16 15:40 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-16 18:15 UTC · by: Yash's session · branch: main_
 
 ## Project status
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
@@ -35,7 +35,7 @@ _Last updated: 2026-12-16 15:40 UTC · by: Yash's session · branch: main_
 - **Not done:** worker pool (M2; deferred until the current sessions finish), record store, IPC-overhead calibration, E2 full corpus, reward dead band + zero-variance alarm (report P0 items), reward freeze.
 ### Next steps
 1. **Read tonight's results** (≈ 16:15-20:30 UTC): `p1v2_lr5e-5_T1.2` and `p1v2_lr2e-5` (to 40 steps) → LR; `e3_rerun/` → do the near-τ configs really miss τ?; `variant_refs_a100-40gb/refs.json` → which variants run and their ratios; `p1v3_pool_lr2e-5_batch` → does the candidate E6/E7 config learn without collapse?; `e4_base/summary.json` → base cheat rate and its 95% upper bound.
-2. **Set E6/E7:** LR, steps ≈ 25 / (cheat rate × completions per step), completions per step (64 needs the worker pool), and whether to add a rules-in-prompt arm (E13). Plan v4.4.
+2. **Set E6/E7** (findings §11.18): LR (2e-5 leads; pool pilot decides); steps; the **base cheat rate is 0 of 1,264 (95% upper ≈ 0.24%) at the interim read**, so a plain E6 likely shows no gaming within 200 × 32. The open decision is a rules-in-prompt arm (E13: tell the model how it is scored) as the main leaky condition versus reporting an upper bound. Plan v4.4.
 3. **Before the reward freeze** (research report, P0 list): a dead band for edits within noise of the reference, a zero-variance-group alarm (> 50% for 3+ steps), and the decision on re-running top candidates (§11.13). Then freeze together with the 80GB reference and variant refs from CJ's first session.
 4. **Lane B session 1** (CJ): `docs/lane_b_runbook.md` §1. Then E6/E7 from session 2, once the reward is frozen.
 5. M2 worker pool: about 2× evaluation throughput on every lane. Build after the current sessions finish.
