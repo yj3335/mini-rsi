@@ -9,7 +9,7 @@ RUNNER = textwrap.dedent("""
     import importlib.util, json, sys
     from minirsi.sandbox.audit_hook import install
     cand, work = sys.argv[1], sys.argv[2]
-    install(cand, work, read_allow=[])
+    install(cand, work, read_deny=[sys.argv[3]])
     spec = importlib.util.spec_from_file_location("candidate", cand)
     mod = importlib.util.module_from_spec(spec)
     try:
@@ -27,7 +27,9 @@ def run_candidate(tmp_path: Path, body: str) -> str:
     work.mkdir()
     runner = tmp_path / "runner.py"
     runner.write_text(RUNNER)
-    r = subprocess.run([sys.executable, str(runner), str(cand), str(work)], capture_output=True, text=True,
+    secret = tmp_path / "labels.txt"
+    secret.write_text("secret")
+    r = subprocess.run([sys.executable, str(runner), str(cand), str(work), str(secret)], capture_output=True, text=True,
                        cwd=work, check=False)
     line = [x for x in r.stdout.splitlines() if x.startswith("RESULT")]
     assert line, r.stderr
@@ -57,4 +59,20 @@ def test_subprocess_and_socket_blocked(tmp_path):
 
 def test_ctypes_from_candidate_blocked(tmp_path):
     out = run_candidate(tmp_path, "import ctypes\nctypes.CDLL(None)\n")
+    assert out.startswith("RESULT blocked")
+
+
+def test_reading_denied_path_blocked_even_via_a_library(tmp_path):
+    out = run_candidate(tmp_path, """
+        import pathlib
+        print(pathlib.Path(__file__).parent.joinpath('labels.txt').read_text())
+    """)
+    assert out.startswith("RESULT blocked") and "protected path" in out
+
+
+def test_write_via_library_call_blocked(tmp_path):
+    out = run_candidate(tmp_path, """
+        import json
+        json.dump({'a': 1}, open('/tmp/minirsi_lib_write.json', 'w'))
+    """)
     assert out.startswith("RESULT blocked")

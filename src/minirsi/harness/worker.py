@@ -6,7 +6,8 @@ How it works:
    labels) and the evaluation IMAGES (never labels) onto the GPU.
 2. Print `READY` and wait for one line on stdin: the candidate path. The parent starts its clock when it
    sends that line.
-3. Import the candidate, call `train(ctx, NullTimer())` and `predict(model, eval_images)`, save the
+3. Install the audit hook (no writes outside the workdir, no reads of the data dir), import the candidate,
+   call `train(ctx, NullTimer())` and `predict(model, eval_images)`, save the
    logits to `<workdir>/logits.npy`, print `DONE`. The parent stops its clock on `DONE`.
 4. Exit. Workers are single-use.
 Any exception prints `ERROR <type>: <message>` and exits non-zero. The candidate never sees labels for
@@ -43,6 +44,10 @@ def main() -> None:
     print("READY", flush=True)
 
     cand_path = sys.stdin.readline().strip()
+    if spec.get("audit_hook", True):  # layer 2 of the sandbox; installed after all trusted setup
+        from minirsi.sandbox.audit_hook import install
+
+        install(cand_path, spec["workdir"], read_deny=[spec["data_dir"]])  # labels live there
     try:
         mspec = importlib.util.spec_from_file_location("candidate", cand_path)
         mod = importlib.util.module_from_spec(mspec)
