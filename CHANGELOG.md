@@ -4,13 +4,14 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
-### 2026-12-16 · Gate A pass 2 reward SNR; E3 seed 0 interim
+### 2026-12-16 · Gate A reward SNR (paired passes); E3 seed 0 interim; E3 seeds 1-2 started
 - **Type:** Result
 - **What:**
-  - Gate A pass 2 (218 candidates, fixed harness): candidate reward variance is 52× the control-only variance, but only 1 of 171 ok candidates beats the best control;
+  - Gate A reward SNR from two passes of the same 218 candidates on the same evaluator: 96% of reward variance comes from the candidate overall, but ≈ 0% for the 50 edits near the baseline (correlation −0.06 between passes);
   - E3 seed 0 at 2,259 of 3,200: no hyperparameter config is both faster than the baseline and at τ (fastest at τ is 12% slower);
-  - E3 seed 1 queued to follow seed 0 on the same session.
-- **Why it matters:** random search alone does not beat the baseline at τ, so RQ1's comparison rests on code edits; the reward is informative overall but noisy near the baseline, which bears on the reward freeze.
+  - E3 seed 1 started on b-20-1; seed 2 queued on b-20-3 after seed 0.
+- **Why it matters:** random search alone does not beat the baseline at τ, so RQ1's comparison rests on code edits; the reward ranks near-baseline edits no better than chance with one run, which must be addressed before the reward freeze.
+- **Correction:** the first write-up said pass 2 ran on the fixed hardened harness; both passes used the pilot evaluator (self-reported time).
 - **Where:** findings §11.12-11.13; HANDOFF next steps 1-2.
 
 ### 2026-12-16 · E1 core calibration (A100-40GB), first gap check, P1 pilot complete

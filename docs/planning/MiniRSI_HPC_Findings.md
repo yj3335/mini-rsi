@@ -385,12 +385,18 @@ At 06:09 UTC: 2,259 / 3,200 configurations evaluated (devA, 1 run each), all sta
 | ≥ τ = 93.89% | 59 | 5.499 s at 93.92% (12% *slower* than the control) |
 
 - 1,460 configs ran faster than the control; the best accuracy among them is 93.74%, 0.15 pp under τ (under one σ_A, so single runs cannot settle it; a rerun of the near-τ fast configs is cheap and worth doing).
-- Reading so far: within the 14-dimensional hyperparameter space, random search has found **no config that is both faster than the baseline and at τ**. The baseline sits on or near the frontier, so a speedup at τ needs code edits, not hyperparameter tweaks alone. That is the comparison E3 exists to provide for RQ1. Seed 0 will reach 3,200 at ≈ 07:45 UTC; seed 1 (`e3_random_s1/`) is queued to start right after on the same session.
+- Reading so far: within the 14-dimensional hyperparameter space, random search has found **no config that is both faster than the baseline and at τ**. The baseline sits on or near the frontier, so a speedup at τ needs code edits, not hyperparameter tweaks alone. That is the comparison E3 exists to provide for RQ1. Seed 0 will reach 3,200 at ≈ 07:45 UTC on b-20-3; seed 1 (`e3_random_s1/`) started 06:17 UTC on b-20-1 (2 GPUs, ≈ 5.2 h, fits the session); seed 2 (`e3_random_s2/`, the conditional third seed) is queued on b-20-3 after seed 0, partial, resumable.
 
-### 11.13 Gate A pass 2 under the fixed hardened harness (`ga_eval_pass2.log`, b-19-41, finished 03:22 UTC)
-- 218 distinct Gate A candidates, 1 run each, plus 30 base controls: 171 ok, 47 crash (the crash share matches pass 1). Controls 4.924 ± 0.012 s, 94.06%.
-- Reward v1 (τ = 93.89%, σ_A = 0.21 pp, reference = control median): control reward −0.162 ± 0.063; candidate reward −0.596 ± 0.455 (ok-only −0.622 ± 0.511).
-- Reward SNR proxy: candidate-to-candidate variance is **52×** the control (seed-only) variance (65× among ok runs). Most of that spread comes from crashes and large accuracy losses, which is what the early GRPO steps need to learn.
-- Near the baseline the signal is thin: 17 of 171 ok candidates beat the control median reward and only 1 beats the best control (4.825 s, 94.05%, reward −0.021). Group-relative advantages near the top will be noise-dominated unless candidates are evaluated more than once, or the reward's accuracy term is softened.
-- Caveat: this is a proxy. Pass 1 ran on the old harness (different timing), so there is no same-harness rerun of each candidate. The true candidate-vs-seed decomposition needs 2+ runs of the same candidates on the same harness (≈ 40 GPU-min for 218).
+### 11.13 Gate A reward SNR from two passes (`ga_eval.log` + `ga_eval_pass2.log`, same evaluator)
+- Both passes used the same pilot evaluator (`repo/pilot/pilot_eval_v2.py`: `unshare` + `run_once.py`, **self-reported time**), not the new hardened harness, so they pair cleanly. 218 distinct Gate A candidates, 1 run each per pass, 30 base controls per pass (4.927 s and 4.924 s).
+- Reward v1 (τ = 93.89%, σ_A = 0.21 pp, reference = that pass's control median), paired by candidate:
 
+| Subset | n | Reward corr. pass 1 vs 2 | Share of variance from the candidate |
+|---|---|---|---|
+| All candidates | 218 | 0.958 | 96% |
+| Ran ok in both | 171 | 0.958 | 96% |
+| Near the baseline (mean reward > −0.3) | 50 | −0.06 | ≈ 0% |
+
+- Status is deterministic: 218/218 candidates got the same status (ok / crash) in both passes. Accuracy correlates 0.999 and time 0.975 across passes, both driven by the large differences.
+- **Reading:** the reward cleanly separates broken from working edits, which is what early GRPO steps need. Among edits within ≈ 0.3 reward of the baseline it is pure noise: within-pair sd 0.072 equals the spread sd 0.072. One run per candidate cannot rank near-baseline edits. The best single control-beating edit of pass 2 (`9281bd`) scored −0.132 in pass 1.
+- **Implication for the reward freeze:** late in training, when most samples are near the baseline, group-relative advantages will be noise unless (a) candidates that score near the top are re-run (mean of 3 cuts the noise sd to ≈ 0.04), or (b) σ_A is widened so small accuracy noise moves the reward less. Decide before freezing (invariant 3).
