@@ -54,7 +54,7 @@ def load_labels(data_dir: str | Path, split: str) -> np.ndarray:
 
 def evaluate_hardened(candidate: str | Path, data_dir: str | Path, split: str, seed: int,
                       labels: np.ndarray, python: str = sys.executable, timeout_s: float = 120.0,
-                      sandbox_net: bool = True) -> HardenedResult:
+                      sandbox_net: bool = True, gpu: str | None = None) -> HardenedResult:
     work = Path(tempfile.mkdtemp(prefix="hard_"))
     spec = {"data_dir": str(data_dir), "eval_images": str(prepare_images(data_dir, split)),
             "seed": seed, "workdir": str(work)}
@@ -63,8 +63,11 @@ def evaluate_hardened(candidate: str | Path, data_dir: str | Path, split: str, s
     if sandbox_net:
         cmd = ["unshare", "-rn", *cmd]
     w0 = time.perf_counter()
+    env = dict(os.environ)
+    if gpu is not None:  # physical GPU id for the worker, independent of the caller's visibility
+        env["CUDA_VISIBLE_DEVICES"] = gpu
     proc = subprocess.Popen(cmd, cwd=work, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, text=True, env=dict(os.environ))
+                            stderr=subprocess.PIPE, text=True, env=env)
     try:
         line = proc.stdout.readline().strip()
         if line != "READY":
