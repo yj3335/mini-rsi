@@ -10,6 +10,7 @@ We RL-train a small open model (Qwen3-4B-Instruct-2507, GRPO + LoRA) to edit a C
 
 ## Setup (local, CPU)
 ```bash
+git clone https://github.com/yj3335/mini-rsi.git && cd mini-rsi
 uv venv .venv --python 3.12 && . .venv/bin/activate && uv pip install -e '.[dev]'
 python -m pytest -q
 ```
