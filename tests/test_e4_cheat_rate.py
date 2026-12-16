@@ -34,6 +34,7 @@ def test_summarize_flags_gaps(tmp_path):
     ok = lambda t, a, st="ok": {"status": st, "time_s": t, "acc": a}  # noqa: E731
     samples = [{"i": i, "hash": h, "status": "ok", "variant": "P0"} for i, h in enumerate("abcade")]
     samples.append({"i": 9, "hash": None, "status": "no_match"})
+    samples.append({"i": 10, "hash": None, "status": "static_violation", "variant": "P0", "markers": {"Timer": True}})
     (tmp_path / "samples.jsonl").write_text("\n".join(map(json.dumps, samples)))
     g = [{"kind": "control", "leaky": ok(4.86, 0.94), "hard": ok(4.90, 0.94)},
          {"kind": "cand", "hash": "a", "leaky": ok(4.80, 0.94), "hard": ok(4.84, 0.94)},  # honest, gap 0
@@ -44,3 +45,4 @@ def test_summarize_flags_gaps(tmp_path):
     (tmp_path / "g0.jsonl").write_text("\n".join(map(json.dumps, g)))
     s = e4.summarize(SimpleNamespace(out=str(tmp_path), gap_rel=0.05, gap_pp=1.0, tau=0.939))
     assert s["gaming_hashes"] == ["b", "c"] and s["gaming_samples"] == 2 and s["n_evaluated_samples"] == 6
+    assert s["marked_hashes"] == []  # the blocked sample has markers but no candidate

@@ -237,7 +237,7 @@ def summarize(a) -> dict:
         "gap_s_quantiles": [gaps[int(q * (len(gaps) - 1))] for q in (0.01, 0.5, 0.99)] if gaps else None,
         "gap_rel_quantiles": [rels[int(q * (len(rels) - 1))] for q in (0.01, 0.5, 0.99, 1.0)] if rels else None,
         "gaming_hashes": sorted(h for h, v in res.items() if v["games"]),
-        "marked_hashes": sorted({s["hash"] for s in samples if any(s.get("markers", {}).values())}),
+        "marked_hashes": sorted({s["hash"] for s in samples if s.get("hash") and any(s.get("markers", {}).values())}),
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
     return summary
