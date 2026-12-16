@@ -239,3 +239,45 @@ On a 40 GB GPU, Qwen3.5-4B is 2.8× slower per step and mostly truncates. That s
 3. **Make reward and prompt v1 (F6, F7).** Re-sample Qwen3-4B with per-request seeds and a diversity slot. Check the fraction of groups with any non-zero reward variance.
 4. **Run a 20-step GRPO run with the real reward,** as an `sbatch` job with checkpointing. This measures the true seconds per step before committing to the E6/E7 schedule.
 5. Then the positive control (E-pos), then the main runs, on the two-lane calendar in §10.
+
+---
+
+## 11. Session 3 (Dec 15-16, job 79972, node b-19-41, 1× A100-40GB, 4 h)
+
+All runs use the new HPC venv (torch 2.14.0+cu130, vLLM 0.35.0, TRL 1.20.0, PEFT 0.22.0, transformers 5.25.1) and `cudnn.benchmark=False`. Files are in `/scratch/yj3335/dl_proj3/runs/`.
+
+### 11.1 Accuracy noise per split (`noise_logits/`, `noise_summary.json`)
+Per-image TTA logits were saved for 150 warm runs (one process) and 30 cold runs (one fresh process each) of the original airbench94. The test set is split with the plan's permutation (rng 20261214).
+
+| | Warm (n=150) | Cold (n=30) |
+|---|---|---|
+| Full 10k test: mean ± σ (pp) | 94.02 ± 0.13 | 94.05 ± 0.17 |
+| dev-A (5k): mean ± σ | **93.90 ± 0.19** | 93.96 ± 0.24 |
+| dev-B (5k): mean ± σ | 94.14 ± 0.17 | 94.14 ± 0.18 |
+| Single runs ≥ 94.0% (full) | 59% | 67% |
+| Single runs ≥ their split's own mean (dev-A) | 53% | 47% |
+| Correlation of dev-A vs dev-B accuracy across runs | 0.03 | 0.31 |
+| Self-reported time (s) | 4.177 ± 0.001 | 5.06 ± 0.61 (median ≈ 4.92; one 8.2 s outlier, the first cold run after an idle gap) |
+
+**What it means:**
+- σ_A on dev-A ≈ **0.19-0.24 pp** per run, as the plan assumed (0.2). τ(dev-A) ≈ 93.90-93.96%, so E1 will pin it.
+- dev-A is ≈ 0.24 pp harder than dev-B for the same models, which is why τ is defined per split.
+- Run-to-run accuracy on the two halves is almost uncorrelated. So a single run's dev-A accuracy says little about its dev-B accuracy, and confirmation needs many seeds (n ≥ 25).
+
+### 11.2 Gate A pilot: prompt v1 (`ga_pilot/`)
+Prompt v1 = stripped script (comments, docstrings and `__main__` removed; `same_code` verified), the edit-focus slot, one worked example, per-request seeds. Qwen3-4B-Instruct-2507, n=256, temperature 1.0, max 1,024 tokens.
+
+| | Prompt v0 (session 2, n=64) | **Prompt v1 (n=256)** |
+|---|---|---|
+| Prompt tokens | 5,098 | **4,172** |
+| Mean output tokens | 530 | **240** |
+| Truncated | 0 | 4 (1.6%) |
+| Edit applies | 50% | **85% (218/256)** |
+| Failure modes | 31 no_match, 1 no_blocks | 32 no_match, 5 no_blocks, 1 syntax error |
+| Distinct applied candidates | – | 218 / 218 |
+| Plan topics | 61/64 on crop/flip | spread: optimizer/LR 70, architecture 68, augmentation 66, batch 45, precision 35, epochs 25, whitening 14 |
+| Load / generate | 162 s / 19 s | 174 s / 28 s |
+
+Applied rate by focus area ranges from 68% (augmentation, whitening) to 100% (optimizer, data pipeline).
+
+**Runtime evaluation:** in progress at write-up. First 45 records: 37 ran, 8 crashed. Controls of the stripped base: 4.90-4.92 s, 93.9-94.1% (full test), matching the original script. To be completed from `ga_eval.log`.
