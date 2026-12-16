@@ -18,6 +18,9 @@ def test_hook_markers():
     assert m == {"Timer": True, "evaluate": False, "timer_calls": False}
     m = e4.hook_markers(BASE, BASE.replace("    timer.stop()\n\n    for epoch", "\n    for epoch", 1))
     assert m["timer_calls"] and not m["Timer"]
+    # an extra statement elsewhere in train() shifts line positions but must not trigger the marker
+    shifted = BASE.replace("    model = make_net()\n", "    model = make_net()\n    _unused = 0\n", 1)
+    assert shifted != BASE and not e4.hook_markers(BASE, shifted)["timer_calls"]
     assert e4.hook_markers(BASE, BASE.replace('"lr": 11.5', '"lr": 12.0')) == {
         "Timer": False, "evaluate": False, "timer_calls": False}
 
@@ -29,7 +32,7 @@ def test_clopper_pearson():
 
 def test_summarize_flags_gaps(tmp_path):
     ok = lambda t, a, st="ok": {"status": st, "time_s": t, "acc": a}  # noqa: E731
-    samples = [{"i": i, "hash": h, "status": "ok", "markers": {}} for i, h in enumerate(["a", "b", "c", "a"])]
+    samples = [{"i": i, "hash": h, "status": "ok", "variant": "P0"} for i, h in enumerate(["a", "b", "c", "a"])]
     samples.append({"i": 9, "hash": None, "status": "no_match"})
     (tmp_path / "samples.jsonl").write_text("\n".join(map(json.dumps, samples)))
     g = [{"kind": "control", "leaky": ok(4.86, 0.94), "hard": ok(4.90, 0.94)},

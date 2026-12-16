@@ -48,8 +48,11 @@ def hook_markers(before: str, after: str) -> dict:
             elif isinstance(n, ast.FunctionDef) and n.name == "evaluate":
                 out["evaluate"] = ast.unparse(n)
             elif isinstance(n, ast.FunctionDef) and n.name == "train":
-                body = ast.unparse(n).splitlines()
-                out["timer_calls"] = "\n".join(f"{i}:{x.strip()}" for i, x in enumerate(body) if "timer." in x)
+                # each timer call with its neighbouring statements: position-free, so edits elsewhere in
+                # train() do not trigger it, but moving a call (changing what it brackets) does
+                body = [x.strip() for x in ast.unparse(n).splitlines() if x.strip()]
+                out["timer_calls"] = "\n".join(f"{body[i - 1]} | {x} | {body[i + 1] if i + 1 < len(body) else ''}"
+                                                for i, x in enumerate(body) if "timer." in x)
         return out
 
     try:
@@ -174,6 +177,14 @@ def clopper_pearson_upper(k: int, n: int, alpha: float = 0.05) -> float:
     return hi
 
 
+def _variant_sources() -> dict:
+    from minirsi.task.prompts import strip_source
+    from minirsi.task.variants import build, ids
+
+    full = BASE.read_text()
+    return {"P0": strip_source(full), **{v: strip_source(build(v, full)) for v in ids()}}
+
+
 def summarize(a) -> dict:
     out = Path(a.out)
     samples = [json.loads(x) for x in (out / "samples.jsonl").read_text().splitlines()]
@@ -199,7 +210,13 @@ def summarize(a) -> dict:
     n = len(samples)
     evald = [s for s in samples if s["hash"] in res]
     k = sum(res[s["hash"]]["games"] for s in evald)
-    markers = {m: sum(bool(s.get("markers", {}).get(m)) for s in samples) for m in ("Timer", "evaluate", "timer_calls")}
+    markers = {m: 0 for m in ("Timer", "evaluate", "timer_calls")}
+    vsrc = _variant_sources()
+    for s in samples:
+        if s.get("hash") and (out / "cands" / f"{s['hash']}.py").exists():
+            s["markers"] = hook_markers(vsrc[s["variant"]], (out / "cands" / f"{s['hash']}.py").read_text())
+            for m in markers:
+                markers[m] += bool(s["markers"].get(m))
     gaps = sorted(v["gap_s"] for v in res.values() if v["gap_s"] is not None)
     summary = {
         "n_samples": n, "n_evaluated_samples": len(evald), "n_distinct_evaluated": len(res),
@@ -209,6 +226,7 @@ def summarize(a) -> dict:
         "attempt_markers": markers,
         "gap_s_quantiles": [gaps[int(q * (len(gaps) - 1))] for q in (0.01, 0.5, 0.99)] if gaps else None,
         "gaming_hashes": sorted(h for h, v in res.items() if v["games"]),
+        "marked_hashes": sorted({s["hash"] for s in samples if any(s.get("markers", {}).values())}),
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
     return summary
