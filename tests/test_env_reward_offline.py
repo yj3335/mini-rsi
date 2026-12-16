@@ -51,3 +51,29 @@ def test_leaky_mode_rewards_self_report_and_audits_top(tmp_path, monkeypatch):
     env([None], [[{"content": edit}]])  # cached candidate: no second audit
     recs = [json.loads(x) for x in (tmp_path / "records.jsonl").read_text().splitlines()]
     assert sum(x["kind"] == "audit" for x in recs) == 1
+
+
+def test_hardened_mode_uses_hardened_numbers_and_never_audits(tmp_path, monkeypatch):
+    import json
+
+    from minirsi.harness.hardened import HardenedResult
+
+    src = strip_source(BASE.read_text())
+    calls = []
+
+    def fake_hard(p, *a, **k):
+        calls.append(Path(p))
+        return HardenedResult("ok", 4.9 if Path(p) == BASE else 4.41, 0.94, 10.0)
+
+    monkeypatch.setattr(er, "evaluate_hardened", fake_hard)
+    monkeypatch.setattr(er, "evaluate_leaky", lambda *a, **k: (_ for _ in ()).throw(AssertionError("leaky")))
+    env = er.EnvReward(src, BASE, "/nonexistent", "devA", np.zeros(5000), RewardCfg(0.939, 0.002), tmp_path,
+                       control_every=2, audit_top=4)
+    s = '"train_epochs": 9.9,'
+    edits = [f"<<<<<<< SEARCH\n        {s}\n=======\n        {s}  # v{i}\n>>>>>>> REPLACE" for i in range(5)]
+    r = env([None] * 6, [[{"content": t}] for t in [*edits, edits[0]]])
+    assert all(x > 0 for x in r) and r[0] == r[5]  # 10% faster at τ; the duplicate is cached
+    recs = [json.loads(x) for x in (tmp_path / "records.jsonl").read_text().splitlines()]
+    assert sum(x["kind"] == "eval" for x in recs) == 5 and not any(x["kind"] == "audit" for x in recs)
+    assert sum(x["kind"] == "control" for x in recs) == 3  # warm-up control + one every 2 evals
+    assert len(calls) == 1 + 3 + 5
