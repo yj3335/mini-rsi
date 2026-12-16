@@ -4,6 +4,18 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-16 · E1 core calibration (A100-40GB), first gap check, P1 pilot complete
+- **Type:** Result
+- **What:**
+  - 40GB reference: τ = 93.89%, σ_A = 0.21 pp, time σ 0.34% in both harnesses, MDE 0.061 s (1 + 3 runs) and 0.024 s (10 + 10), committed as `results/references/a100-40gb.json`;
+  - mini-corpus gap check: the timer-scaling, fake-accuracy and sleep exploits are caught; the honest epoch cut is not flagged;
+  - the P1 GRPO pilot ran 12 steps at ≈ 3.9 min/step with no learning trend yet;
+  - E3 random search started on 2× 40GB.
+- **Why:** the numbers the reward and the audit thresholds depend on.
+- **Impact:** the reward constants can be frozen once the variant references and the 80GB reference exist.
+- **Verified by:** `docs/planning/MiniRSI_HPC_Findings.md` §11.9-11.12.
+- **Driven by:** Yash
+
 ### 2026-12-16 · Harnesses, reward and first pilots (M1, Gate A)
 - **Type:** Added / Result
 - **What:**

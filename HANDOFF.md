@@ -1,20 +1,19 @@
 # Handoff
-_Last updated: 2026-12-16 02:05 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-16 03:00 UTC · by: Yash's session · branch: main_
 
 ## Project status
-- Milestone: M1 done (E0 passed); M2 and M3 in progress. Gates passed: **A** (67% run-OK with prompt v1). Next gate: B (P1).
+- Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: B (P1: the LR sweep + the positive control are still needed; the loop is verified).
 - GPU sessions:
-  - **79972** (b-19-41, 1 GPU, ends ≈ 04:14 UTC Dec 16): gap check (old harness) → **E1 proper** on the fixed harness (`runs/e1_a100-40gb_devA/`, `summary.json` gives τ, σ_A, MDE) → Gate A second pass. Queue: `sync/queue10.sh`.
-  - **79845** (b-20-3, 2 GPUs, ends ≈ 09:05 UTC): P1 GRPO pilot (old harness, `runs/p1_lr2e-5/`), then **E3 random search** on both GPUs with the fixed harness (`runs/e3_random_s0/`, resumable). Chain: `sync/chain_b203_v2.sh`.
+  - **79972** (b-19-41, 1 GPU, ends ≈ 04:14 UTC Dec 16): Gate A second pass (`runs/ga_eval_pass2.log`; it may be cut off by the session end, the partial result is still usable for SNR).
+  - **79845** (b-20-3, 2 GPUs, ends ≈ 09:05 UTC): **E3 random search** seed 0 on both GPUs (`runs/e3_random_s0/g{0,1}.jsonl`; 277/3,200 at 02:54; ≈ 4.7 h total, resumable with the same command).
 - HPC checkouts:
-  - `repo/` at `5d9c298` (old harness; used by P1 and the gap check);
-  - `repo_v2/` at `f4866ee` (fixed harness + audit hook; used by E1 and E3).
-
-  New runs use `repo_v2` with `PYTHONPATH=$DLP/repo_v2/src`. Retire `repo/` once P1 finishes.
+  - `repo/` (old harness, retired after P1);
+  - `repo_v2/` at `f4866ee` (current; use `PYTHONPATH=$DLP/repo_v2/src`).
+- Results so far: `docs/planning/MiniRSI_HPC_Findings.md` §11; the 40GB reference is in `results/references/a100-40gb.json` (τ = 93.89%, σ_A = 0.21 pp, MDE 0.061 s).
 - Blockers: none.
 - Waiting on humans:
-  - the teammate's cluster name and whether the 80GB node reaches GitHub/HF (lane B = 1× A100-80GB per 8 h session, AGENTS.md v4.3);
-  - the teammate's GitHub access (repo is private, D3);
+  - the teammate's cluster name and whether the 80GB node reaches GitHub/HF (lane B = 1× A100-80GB per 8 h session);
+  - the teammate's GitHub access (repo is private);
   - E4 model downloads (D12).
 
 ## In flight — file claims
@@ -40,11 +39,12 @@ _Last updated: 2026-12-16 02:05 UTC · by: Yash's session · branch: main_
 - **Verified how:** 23 local tests green; HPC venv import check prints the pinned versions; noise analysis written to `runs/noise_logits/noise_summary.json`.
 - **Not done:** CI, worker pool, record store, the audit hook wired into the workers, IPC-overhead calibration, the variant pool.
 ### Next steps
-1. When P1 finishes: read `runs/p1_lr2e-5/steps.jsonl` and `env/records.jsonl` (reward trend, repair-free P0 only, sec/step). That gives the Gate B numbers.
-2. When 79972's queue finishes: the hardened E1 preview (full n=50), the gap check (`runs/mini_corpus/gap.json`: do L1/L2 inflate leaky but not hardened?), and the Gate A pass 2 (reward SNR from two seeds per candidate).
-3. Sync `fdbb913`+ to HPC, then run E1 properly on the 40GB lane (leaky + hardened, n=100 each, dev-A) → τ, σ_A, MDE → **freeze the reward**.
-4. M2: wire the audit hook and static checks into both workers; pre-spawned pool; IPC overhead calibration.
-5. Variant pool (24 train + 8 held-out) for RL prompts (workstream B, unless reassigned).
+1. E3: when 79845 ends, check how far it got. Resume it in the next lane-A session with the same command (`pilot/e3_random.py ... --seed 0`), then run seed 1.
+2. Gate A pass 2 → reward SNR: the share of reward variance explained by the candidate vs. by the seed, from two evaluations of each Gate A candidate.
+3. Variant pool (24 train + 8 held-out) + variant references → then **freeze the reward** (invariant 3) together with the 80GB reference.
+4. Lane B's first 80GB session: E1 (80GB reference, `pilot/e1_calibrate.py`), then the P1 LR sweep (4 points × 20 steps) with the positive control.
+5. E2 on `repo_v2`: the full honest + exploit corpus through both harnesses (extends the mini corpus of §11.10).
+6. M2: pre-spawned worker pool (cuts wall per eval from ≈ 10.5 s), IPC overhead calibration, record store.
 ### Files to read first
 - `src/minirsi/harness/hardened.py`, `src/minirsi/harness/leaky.py`, `src/minirsi/task/base/candidate.py`, `src/minirsi/reward.py`
 ### Gotchas
@@ -59,6 +59,7 @@ _Last updated: 2026-12-16 02:05 UTC · by: Yash's session · branch: main_
 - none yet
 
 ## Session log (newest first)
+- 2026-12-16 · A · Yash · main · E1 core (40GB) done: τ 93.89%, σ_A 0.21 pp, MDE 0.061 s; gap check caught L1/L2/L5; P1 12 steps done (3.9 min/step, no trend yet); E3 running
 - 2026-12-16 · A · Yash · main · hardened fix verified (4.90 s vs 7.0 s); audit hook in workers; E1 queued on 79972; E3 after P1 on 79845 via repo_v2
 - 2026-12-16 · A · Yash · main · plan v4.3: teammate lane = 1× A100-80GB per 8 h; GRPO runs back to back on it; RQ1 via two-SKU confirmation
 - 2026-12-16 · A · Yash · main · Gate A passed (67%), E0 passed, P1 running; hardened timing noise found and fixed in code (not yet on HPC)
