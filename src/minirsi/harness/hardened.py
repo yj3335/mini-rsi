@@ -55,7 +55,8 @@ def load_labels(data_dir: str | Path, split: str) -> np.ndarray:
 def evaluate_hardened(candidate: str | Path, data_dir: str | Path, split: str, seed: int,
                       labels: np.ndarray, python: str = sys.executable, timeout_s: float = 120.0,
                       sandbox_net: bool = True, gpu: str | None = None) -> HardenedResult:
-    work = Path(tempfile.mkdtemp(prefix="hard_"))
+    shm = "/dev/shm" if os.path.isdir("/dev/shm") else None  # node-local RAM: no network-FS jitter
+    work = Path(tempfile.mkdtemp(prefix="hard_", dir=shm))
     spec = {"data_dir": str(data_dir), "eval_images": str(prepare_images(data_dir, split)),
             "seed": seed, "workdir": str(work)}
     (work / "spec.json").write_text(json.dumps(spec))
