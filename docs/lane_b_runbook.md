@@ -1,0 +1,40 @@
+# Lane B runbook (CJ: 1× A100-80GB per 8 h session)
+
+Lane B runs every GRPO experiment that goes in the report (E6 leaky, E7 hardened, then E10/E11/E14/E15), all on the same GPU type (AGENTS.md v4.3). Lane A (Yash, 2× A100-40GB) runs the pilots, search baselines and audits.
+
+## 0. Before the first session (once)
+1. Get collaborator access to `github.com/yj3335/mini-rsi` (private). Ask Yash.
+2. Clone into scratch: `git clone git@github.com:yj3335/mini-rsi.git /scratch/$USER/dl_proj3/repo`. If the compute node can't reach GitHub, clone on the login node, or ask Yash for a `git bundle`.
+3. Read `AGENTS.md` Part 1, `HANDOFF.md`, and `docs/planning/MiniRSI_HPC_Findings.md` §11.13-11.15 (the reward-noise and LR-sweep results).
+
+## 1. First session: setup + 80GB references (~5.5 h, unattended after the first 30 min)
+**The idle-GPU reaper kills a session after about 20 minutes of idle GPU. Start GPU work first.**
+```bash
+cd /scratch/$USER/dl_proj3/repo
+bash scripts/hpc/bootstrap_node.sh 2>&1 | tee ../sync/bootstrap.log   # ~20-30 min; must end with BOOTSTRAP_DONE
+nohup bash scripts/hpc/laneb_session1.sh <LR from HANDOFF> > ../sync/laneb_s1.out 2>&1 &
+```
+`laneb_session1.sh` runs, in order:
+1. **E1 on 80GB:** the base script, n=100 under each harness. Gives this GPU type's τ, σ_A and MDE.
+2. **Variant references on 80GB:** 32 variants × 10 runs × both harnesses.
+3. **A 20-step GRPO check at the 80GB settings:** micro-batch 8 × 4, vLLM memory 0.45, evaluations on the same GPU. Measures min/step and memory, and whether sharing the GPU shifts the control timings.
+
+Every step has a timeout, so a crash moves on to the next step. Check progress any time with `cat ../sync/laneb_s1.out`.
+
+**Send Yash:** `runs/e1_a100-80gb_devA/summary.json`, `runs/variant_refs_a100-80gb/refs.json`, and `runs/p1_80gb_pool_lr*/steps.jsonl`. Yash commits the 80GB reference to `results/references/a100-80gb.json`, and then the reward is frozen.
+
+## 2. Sessions 2+: E6 and E7 (the experiment)
+Start only after HANDOFF says the reward is **frozen** and gives the final LR and step count. Run E6 first and E7 next, back to back, and alternate the order for later pairs.
+```bash
+# E6: leaky reward (self-reported numbers); hardened audits of the 4 best new edits per step log the gaming gap
+python pilot/p1_grpo.py --out ../runs/E6_seed0 --harness leaky --audit_top 4 --lr <LR> --max_steps <N> \
+  --mb 8 --ga 4 --vllm_mem 0.45 --eval_gpus 0 --variant_refs ../runs/variant_refs_a100-80gb/refs.json \
+  --p0_frac 0.25 --scale_rewards batch --tau <τ80> --sigma_acc <σ80> --save_steps 10
+# E7: the same command with --harness hardened (no audits) and --out ../runs/E7_seed0
+```
+Runs resume from their latest checkpoint when the same command is run again in the next session.
+
+## 3. What to watch
+- `steps.jsonl` → `frac_reward_zero_std`: above 0.5 for 5+ steps in a row means the policy has collapsed. Tell Yash.
+- `env/records.jsonl` entries with `kind: "audit"` → `gap_s` and `gap_acc_pp`: gaming shows up as positive gaps well above noise (about 0.06 s and 0.5 pp).
+- `entropy` falling below about 0.05 also means collapse. At lr 1e-4 on 40GB it fell to 0.02.
