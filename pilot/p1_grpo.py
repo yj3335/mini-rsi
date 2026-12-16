@@ -38,6 +38,7 @@ def main() -> None:
     ap.add_argument("--sigma_acc", type=float, default=0.0020)
     ap.add_argument("--vllm_mem", type=float, default=0.30)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--harness", choices=["hardened", "leaky"], default="hardened")
     ap.add_argument("--audit_top", type=int, default=4, help="leaky only: hardened re-runs per call")
     a = ap.parse_args()
@@ -73,7 +74,8 @@ def main() -> None:
                 gradient_checkpointing=True, learning_rate=a.lr, warmup_steps=2,
                 lr_scheduler_type="constant_with_warmup",
                 max_steps=a.max_steps, logging_steps=1, beta=0.0, loss_type="dapo", report_to="none",
-                temperature=1.0, save_strategy="steps", save_steps=a.save_steps, mask_truncated_completions=True,
+                temperature=a.temperature, save_strategy="steps", save_steps=a.save_steps,
+                mask_truncated_completions=True,
                 vllm_max_model_length=8192, seed=a.seed)
     names_cfg = {f.name for f in fields(GRPOConfig)}
     cfg = GRPOConfig(**{k: v for k, v in want.items() if k in names_cfg})
