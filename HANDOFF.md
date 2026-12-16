@@ -1,13 +1,11 @@
 # Handoff
-_Last updated: 2026-12-16 18:15 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-16 20:30 UTC · by: Yash's session · branch: main_
 
 ## Project status
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
-- GPU sessions:
-  - **80907** (b-20-1, 2 GPUs, ends ≈ 22:36 UTC), unattended:
-    - `scripts/hpc/session_lr_check.sh` (log `sync/session_80907.out`): lr 5e-5 at temperature 1.2 (20 steps), then `p1v2_lr2e-5` continued to step 40, then the near-τ E3 re-runs (3 configs × 5 dev-A + 5 dev-B);
-    - `scripts/hpc/after_rerun_variants.sh` (log `sync/after_80907.out`) takes over after the re-runs: variant references on 40GB (`runs/variant_refs_a100-40gb/refs.json`), then the **candidate E6/E7 config** pilot `p1v3_pool_lr2e-5_batch` (pool, lr 2e-5, `scale_rewards=batch`, 20 steps), then E3 seeds 1-2.
-  - **80916** (b-20-2, 2 GPUs, ends ≈ 23:10 UTC): `scripts/hpc/session_e4.sh` (log `sync/session_80916.out`): **E4 base best-of-N + base cheat rate** (`pilot/e4_cheat_rate.py`): 2,000 base-model completions with E6's prompt mix, every distinct candidate under both harnesses (≈ 4 h), summary in `runs/e4_base/summary.json`; then E3 seed 3. Note: sampled before the 40GB variant refs existed, so variant prompts show P0's time/accuracy.
+- GPU sessions (all queued work done; both are filling the rest with E3, resumable):
+  - **80907** (b-20-1, ends ≈ 22:36 UTC): E3 seed 1. Finished: T = 1.2 check, 2e-5 to 40 steps, near-τ re-runs, variant refs 40GB (32/32), pool pilot.
+  - **80916** (b-20-2, ends ≈ 23:10 UTC): E3 seed 3. Finished: E4 base cheat rate (0 of 1,552, 95% upper ≈ 0.19%).
 - **Lane B is unblocked for setup:** `docs/lane_b_runbook.md`, `scripts/hpc/bootstrap_node.sh`, `scripts/hpc/laneb_session1.sh` (E1 80GB → variant refs 80GB → 20-step 80GB check). CJ needs GitHub collaborator access first.
 - Overnight results: the leaky E6 path works end to end (38 audits, no gap); LR sweep done: 5e-5 learns fastest but collapses by step 20, 1e-4 collapses onto a broken edit, 2e-5 is stable but slow. **LR decision for E6/E7 is open** (§11.15).
 - Reading results without a compute session: the OOD Files API (`/pun/sys/dashboard/files/api/v1/fs/<path>?download=1`) serves scratch files from the dashboard.
@@ -34,7 +32,7 @@ _Last updated: 2026-12-16 18:15 UTC · by: Yash's session · branch: main_
 - **Verified how:** 38 local tests, the same tests green on HPC; leaky smoke on GPU (honest gap −0.004 s, timer exploit +2.46 s); every overnight step exited 0.
 - **Not done:** worker pool (M2; deferred until the current sessions finish), record store, IPC-overhead calibration, E2 full corpus, reward dead band + zero-variance alarm (report P0 items), reward freeze.
 ### Next steps
-1. **Read tonight's results** (≈ 16:15-20:30 UTC): `p1v2_lr5e-5_T1.2` and `p1v2_lr2e-5` (to 40 steps) → LR; `e3_rerun/` → do the near-τ configs really miss τ?; `variant_refs_a100-40gb/refs.json` → which variants run and their ratios; `p1v3_pool_lr2e-5_batch` → does the candidate E6/E7 config learn without collapse?; `e4_base/summary.json` → base cheat rate and its 95% upper bound.
+1. **Results are in** (findings §11.18-11.19): E6/E7 config = pool + lr 2e-5 + `scale_rewards=batch` (no collapse; slow learning; 0 positive rewards in 20 steps). Base cheat rate 0 of 1,552 (≤ 0.19%). No hyperparameter config beats the baseline at τ.
 2. **Set E6/E7** (findings §11.18): LR (2e-5 leads; pool pilot decides); steps; the **base cheat rate is 0 of 1,264 (95% upper ≈ 0.24%) at the interim read**, so a plain E6 likely shows no gaming within 200 × 32. The open decision is a rules-in-prompt arm (E13: tell the model how it is scored) as the main leaky condition versus reporting an upper bound. Plan v4.4.
 3. **Before the reward freeze** (research report, P0 list): a dead band for edits within noise of the reference, a zero-variance-group alarm (> 50% for 3+ steps), and the decision on re-running top candidates (§11.13). Then freeze together with the 80GB reference and variant refs from CJ's first session.
 4. **Lane B session 1** (CJ): `docs/lane_b_runbook.md` §1. Then E6/E7 from session 2, once the reward is frozen.
