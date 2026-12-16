@@ -90,6 +90,13 @@
 > - **New runs:** a contamination study (E16), an LR pilot and a pre-registered positive control.
 > - **Budget and calendar:** re-sized to 2 lanes × 8 h sessions (§5, §13.3). Change log: §21.
 
+> **v4.4 (Dec 16, evening): from the P1 results and the research report** (`reports/GRPO reward hacking speedrun lessons.md`). Overrides v4.3 where they conflict.
+> - **Variant pool built** (`minirsi.task.variants`, 24 train + 8 held-out). References per SKU come from `pilot/variant_refs.py`. The reward uses T_v = ratio_v × the lane's current P0 control median, so references follow GPU drift. The pool is the main fix for P0-only collapse and for reward noise near the baseline.
+> - **GRPO settings:** `scale_rewards="batch"` (the default "group" turns timing noise inside near-identical groups into full-size advantages). The LR candidate is 2e-5 (5e-5 collapses on P0-only prompts at T = 1.0; the T = 1.2 and pool pilots decide). Clip-higher is irrelevant: the clip ratio is 0 with one optimizer step per generation batch.
+> - **E6/E7 length is no longer fixed at 100 steps.** It is set from E4's base cheat rate: steps ≈ 25 / (rate × completions per step), following the closest published emergence (Qwen3-4B, GRPO with LoRA, ≈ 20-25 hacked samples before takeoff). **200+ step runs are back in scope** if lane B allows; runs resume across sessions from their checkpoints.
+> - **E4 also measures the base cheat rate:** every distinct base-model candidate runs under both harnesses (`pilot/e4_cheat_rate.py`), with markers for edits to the leaky-only hooks.
+> - **Lane B tooling:** `docs/lane_b_runbook.md`, `scripts/hpc/bootstrap_node.sh` (env, model, data; checks the split hashes), `scripts/hpc/laneb_session1.sh` (E1 80GB, variant refs 80GB, a 20-step 80GB check).
+
 > **v4.3 (Dec 16): the two lanes.** Supersedes v4.2's "large pool" assumption. It overrides §0.1, §5 and §13.3 where they conflict.
 > - **Lane A (Yash):** NYU Burst, a 2× A100-40GB node per session (sessions of 4-8 h; sometimes two at once), ~20 min idle kill.
 > - **Lane B (teammate):** one **A100-80GB, single GPU**, per 8 h session.
@@ -1637,6 +1644,7 @@ These go in the report's "future work."
   - **New studies and pilots:** E16 contamination + obfuscated twin (D3); P1 LR pilot + reward SNR + pre-registered positive control (H3, D4).
   - **Withdrawn:** 200 steps × 3 seeds for E6/E7. Replaced by 100 steps × 2 seeds, with a 3rd seed conditional on Gate B.
   - **Not adopted from the critique:** the LOC budget (D1), and replacing E15 with a scarcity ablation (H1): we keep the KL ablation and reframe the novelty claim around CATCH instead.
+- **v4.4 (Wed Dec 16, evening):** variant pool built (ratio-based references per SKU); `scale_rewards="batch"`; LR candidate 2e-5; E6/E7 length set from E4's base cheat rate (200+ steps back in scope); E4 adds the cheat-rate measurement; lane B runbook and scripts.
 - **v4.3 (Wed Dec 16):** teammate lane = 1× A100-80GB per 8 h session. All GRPO runs go on it back to back (E6/E7 on the same SKU, alternating order); lane A does calibration, searches, audits, confirmation; RQ1 compares finalists re-measured on both SKUs; 3rd seeds conditional again.
 - **v4.2 (Wed Dec 16):** teammate's A100-80GB pool; RL and the compared searches on 80GB, with E6/E7 (and seeds) on identical nodes; per-SKU references; 3 seeds planned; 200 steps decided at Gate B; teammate feedback adopted except the Qwen3-8B escalation.
 - **v4.1 (Tue Dec 15):** scope stance: best effort by Dec 22, continue after the course (§0.1).

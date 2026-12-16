@@ -4,6 +4,19 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-16 · Variant pool, pool-aware GRPO reward, E4 cheat rate, lane B tooling, research report (plan v4.4)
+- **Type:** Feature + Experiment + Design
+- **What:**
+  - `minirsi.task.variants`: 24 train (8 slowed, 8 mis-tuned, 8 ablated) + 8 held-out variants, built deterministically from the base. Every source edit must match exactly once, so a base change fails loudly;
+  - `pilot/variant_refs.py`: (T_v, A_v) per variant and harness, stored as a ratio to same-GPU P0 controls;
+  - `EnvReward(variants=...)` + `p1_grpo.py --variant_refs/--p0_frac`: each prompt is a pool variant and is rewarded against T_v = ratio × the current control median; also `--temperature`, `--scale_rewards`, `--mb/--ga` (80GB settings);
+  - `pilot/e4_cheat_rate.py`: base-model best-of-N under both harnesses, the base cheat rate with a 95% upper bound, and markers for edits to the leaky-only hooks;
+  - `pilot/e3_rerun.py` (near-τ configs on dev-A and dev-B);
+  - lane B: `docs/lane_b_runbook.md`, `scripts/hpc/bootstrap_node.sh`, `scripts/hpc/laneb_session1.sh`;
+  - `reports/GRPO reward hacking speedrun lessons.md` (≈ 80 sources) + `research_notes/`.
+- **Why it matters:** the pool gives a diverse prompt set and large real speedups, the fixes for P0-only collapse and for reward noise near the baseline; the base cheat rate sets E6's run length; lane B can start without Yash's environment.
+- **Where:** AGENTS.md v4.4; findings §11.16-11.17; HANDOFF next steps.
+
 ### 2026-12-16 · Overnight lane-A results: leaky rehearsal, P1 LR sweep, E3 seed 0 complete
 - **Type:** Result
 - **What:**

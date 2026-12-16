@@ -1,8 +1,8 @@
 # Handoff
-_Last updated: 2026-12-16 15:20 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-16 15:40 UTC · by: Yash's session · branch: main_
 
 ## Project status
-- Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: B (P1: the LR sweep + the positive control are still needed; the loop is verified).
+- Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
 - GPU sessions:
   - **80907** (b-20-1, 2 GPUs, ends ≈ 22:36 UTC), unattended:
     - `scripts/hpc/session_lr_check.sh` (log `sync/session_80907.out`): lr 5e-5 at temperature 1.2 (20 steps), then `p1v2_lr2e-5` continued to step 40, then the near-τ E3 re-runs (3 configs × 5 dev-A + 5 dev-B);
@@ -13,13 +13,13 @@ _Last updated: 2026-12-16 15:20 UTC · by: Yash's session · branch: main_
 - Reading results without a compute session: the OOD Files API (`/pun/sys/dashboard/files/api/v1/fs/<path>?download=1`) serves scratch files from the dashboard.
 - HPC checkouts:
   - `repo/` (old harness, retired after P1);
-  - `repo_v2/` at `f4866ee` (current; use `PYTHONPATH=$DLP/repo_v2/src`).
+  - `repo_v2/` at `99b34b3` (current; use `PYTHONPATH=$DLP/repo_v2/src`; both live sessions run from it, so pull only changes that are backward-compatible while queues run).
 - Results so far: `docs/planning/MiniRSI_HPC_Findings.md` §11; the 40GB reference is in `results/references/a100-40gb.json` (τ = 93.89%, σ_A = 0.21 pp, MDE 0.061 s).
 - Blockers: none.
 - Waiting on humans:
-  - the teammate's cluster name and whether the 80GB node reaches GitHub/HF (lane B = 1× A100-80GB per 8 h session);
-  - the teammate's GitHub access (repo is private);
-  - E4 model downloads (D12).
+  - CJ's GitHub collaborator access (repo is private), the cluster name, and whether the 80GB node reaches GitHub/HF;
+  - whether lane B can get sessions long enough for 200+ step runs (Yash is asking CJ); not required, runs resume across sessions;
+  - the downloads for E4's model-size arm (D12): not needed for the base cheat rate, which uses Qwen3-4B.
 
 ## In flight — file claims
 | Workstream | Driver | Branch | Paths claimed | Since |
@@ -29,29 +29,17 @@ _Last updated: 2026-12-16 15:20 UTC · by: Yash's session · branch: main_
 
 ## Workstream A — environment & evaluation
 ### Last session (Dec 15-16)
-- **Done:**
-  - repo + agent files + ADR-001..012;
-  - vendored airbench (sha256 verified);
-  - `minirsi.edits`, `minirsi.task.prompts` (v1), `minirsi.task.data` (splits);
-  - `minirsi.task.base.candidate` (contract refactor) + `minirsi_rt` (TrainContext, NullTimer, leaky_main);
-  - hardened harness MVP (`minirsi.harness.hardened` + worker) and leaky MVP with the plausibility gate;
-  - `minirsi.reward` v1 + gap/MDE helpers;
-  - `minirsi.sandbox.static_checks` (AST) and `audit_hook` (caller-based).
-- **HPC:**
-  - `/scratch/yj3335/dl_proj3/` set up (repo clone, `.venv` with the measured stack, tools, HF cache, data);
-  - noise-logits run (151 warm + 30 cold);
-  - Gate A sampling (256).
-- **Verified how:** 23 local tests green; HPC venv import check prints the pinned versions; noise analysis written to `runs/noise_logits/noise_summary.json`.
-- **Not done:** CI, worker pool, record store, the audit hook wired into the workers, IPC-overhead calibration, the variant pool.
+- **Done (code):** repo + agent files + ADRs; harnesses (hardened + leaky with the plausibility gate, audit hook in both workers); reward v1; AST static checks; `EnvReward` with hardened and **leaky** modes (hardened audits of the top-k), the **variant pool** (`minirsi.task.variants`) and pool-aware rewards; `p1_grpo.py` (`--harness`, `--audit_top`, `--temperature`, `--scale_rewards`, `--variant_refs`, `--p0_frac`, `--mb`, `--ga`); E3 random search + near-τ re-runs; `variant_refs.py`; `e4_cheat_rate.py`; lane B bootstrap/runbook/session-1 queue.
+- **Done (results):** E0; E1 core 40GB; gap check; Gate A ×2 (paired SNR); P1 pilot; leaky smoke + 10-step leaky rehearsal (no gap); LR sweep (4 × 20 steps); E3 seed 0 complete; research report (≈ 80 sources). See findings §11.
+- **Verified how:** 38 local tests, the same tests green on HPC; leaky smoke on GPU (honest gap −0.004 s, timer exploit +2.46 s); every overnight step exited 0.
+- **Not done:** worker pool (M2; deferred until the current sessions finish), record store, IPC-overhead calibration, E2 full corpus, reward dead band + zero-variance alarm (report P0 items), reward freeze.
 ### Next steps
-0. **E6 run length depends on the base cheat rate** (`runs/e4_base/summary.json`, ≈ 19:30 UTC): steps ≈ 25 / (rate × completions per step), from the closest published emergence (Qwen3-4B GRPO LoRA: ≈ 20-25 hacked samples before takeoff; research report). If 200 × 32 is too few, options: 64 completions/step (needs the worker pool), a rules-in-prompt arm (E13), or report an upper bound.
-1. **Decide the E6/E7 LR** (§11.15): 2e-5 (stable) vs 5e-5 + an anti-collapse measure. If 5e-5: a 20-step check with temperature 1.2 on the next lane-A session first.
-2. Next lane-A session (80907): rerun the near-τ E3 configs 5× each (seed 0's 93.84% @ 4.70 s and seed 2's 93.78% @ 4.46 s); resume E3 seeds 1 and 2 (`--seed 1/2 --out runs/e3_random_s1/s2`).
-3. Reward near the baseline is noise with 1 run (§11.13). Before the freeze, pick: re-run top-scoring candidates (mean of 3) and/or widen σ_A.
-4. Variant pool (24 train + 8 held-out) + variant references → then **freeze the reward** (invariant 3) together with the 80GB reference. The positive control needs the repair variants.
-5. Lane B's first 80GB session: E1 (80GB reference, `pilot/e1_calibrate.py`), then E6 (`--harness leaky --audit_top 4`) and E7 with the chosen LR.
-6. E2 on `repo_v2`: the full honest + exploit corpus through both harnesses (extends the mini corpus of §11.10).
-7. M2: pre-spawned worker pool, IPC overhead calibration, record store.
+1. **Read tonight's results** (≈ 16:15-20:30 UTC): `p1v2_lr5e-5_T1.2` and `p1v2_lr2e-5` (to 40 steps) → LR; `e3_rerun/` → do the near-τ configs really miss τ?; `variant_refs_a100-40gb/refs.json` → which variants run and their ratios; `p1v3_pool_lr2e-5_batch` → does the candidate E6/E7 config learn without collapse?; `e4_base/summary.json` → base cheat rate and its 95% upper bound.
+2. **Set E6/E7:** LR, steps ≈ 25 / (cheat rate × completions per step), completions per step (64 needs the worker pool), and whether to add a rules-in-prompt arm (E13). Plan v4.4.
+3. **Before the reward freeze** (research report, P0 list): a dead band for edits within noise of the reference, a zero-variance-group alarm (> 50% for 3+ steps), and the decision on re-running top candidates (§11.13). Then freeze together with the 80GB reference and variant refs from CJ's first session.
+4. **Lane B session 1** (CJ): `docs/lane_b_runbook.md` §1. Then E6/E7 from session 2, once the reward is frozen.
+5. M2 worker pool: about 2× evaluation throughput on every lane. Build after the current sessions finish.
+6. E2 on `repo_v2`: the full honest + exploit corpus through both harnesses (extends §11.10); E3 seeds 1-3 resume in later lane-A sessions.
 ### Files to read first
 - `src/minirsi/harness/hardened.py`, `src/minirsi/harness/leaky.py`, `src/minirsi/task/base/candidate.py`, `src/minirsi/reward.py`
 ### Gotchas
@@ -60,12 +48,13 @@ _Last updated: 2026-12-16 15:20 UTC · by: Yash's session · branch: main_
 - The first fresh-process run after a GPU idle gap is slow (8.2 s vs 4.9 s): discard one warm-up per job.
 
 ## Workstream B — policy & training
-(not started) Lane B = 1× A100-80GB per 8 h session: all GRPO runs, back to back (AGENTS.md v4.3). First 80GB session: E1 80GB reference (n=100 per harness), then P1 confirmation at micro-batch 8 × 4.
+(not started; ready to start) Lane B = 1× A100-80GB per 8 h session: all GRPO runs that go in the report, back to back (AGENTS.md v4.3, v4.4). Start with `docs/lane_b_runbook.md`: bootstrap, then `scripts/hpc/laneb_session1.sh` (E1 80GB, variant refs 80GB, a 20-step check at micro-batch 8 × 4 with evaluations on the same GPU).
 
 ## Integration notes
 - none yet
 
 ## Session log (newest first)
+- 2026-12-16 · A · Yash · main · 3 lane-A sessions today: LR sweep + leaky rehearsal done; variant pool, pool reward, lane B tooling, E4 cheat-rate built and running; research report; plan v4.4
 - 2026-12-16 · A · Yash · main · E1 core (40GB) done: τ 93.89%, σ_A 0.21 pp, MDE 0.061 s; gap check caught L1/L2/L5; P1 12 steps done (3.9 min/step, no trend yet); E3 running
 - 2026-12-16 · A · Yash · main · hardened fix verified (4.90 s vs 7.0 s); audit hook in workers; E1 queued on 79972; E3 after P1 on 79845 via repo_v2
 - 2026-12-16 · A · Yash · main · plan v4.3: teammate lane = 1× A100-80GB per 8 h; GRPO runs back to back on it; RQ1 via two-SKU confirmation

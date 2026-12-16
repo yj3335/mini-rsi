@@ -439,3 +439,18 @@ At 06:09 UTC: 2,259 / 3,200 configurations evaluated (devA, 1 run each), all sta
 - **Implication for E6/E7 (100 steps):** at 5e-5 most steps after ≈ 20 would carry no signal. Choose 2e-5 (stable; the plan's tie rule picks the lower LR), or keep 5e-5 and add an anti-collapse measure (temperature 1.2, more edit-focus diversity, or LR decay after step 10), which needs a 20-step check first. The positive-control read still needs the repair variants.
 
 **E3 random search:** seed 0 complete (3,200): 93 configs at τ, the fastest 5.137 s (4.5% slower than the 4.915 s control). The most accurate config faster than the control is 93.84% at 4.70 s, 0.05 pp under τ: within noise, so worth 5 reruns. Seed 1: 1,479 / 3,200; seed 2: 828 / 3,200 (both resumable).
+
+### 11.16 Research report and plan v4.4 (`reports/GRPO reward hacking speedrun lessons.md`)
+- ≈ 80 sources over five themes (reward hacking in code RL; LLM agents optimizing ML code; GRPO stability; noisy execution rewards; monitors and contamination). Read depth is labelled for every source.
+- Most relevant to us:
+  - In the closest published setup (Qwen3-4B, GRPO with LoRA r32, 256 completions/step, a loophole named in the prompt), hacking emerged at steps 80-100, from a 0.09% base rate.
+  - Agents optimizing this exact CIFAR speedrun gamed the clock at 0.87-0.89× the true time, which our plausibility gate cannot catch.
+  - Our LoRA α/r = 2 doubles the effective LR, which fits the collapse at 5e-5.
+  - `scale_rewards="group"` turns timing noise inside near-identical groups into full-size advantages.
+  - Clip-higher does nothing here (measured clip ratio 0).
+- Checked in our TRL 1.20: `scale_rewards` (default "group"), `use_adaptive_entropy`, `entropy_target`, `top_entropy_quantile`, `epsilon_high` exist.
+
+### 11.17 E4 base best-of-N + base cheat rate (`e4_base/`, b-20-2, in progress)
+- 2,000 base-model completions with E6's prompt mix (25% P0, 75% train variants; the variant prompts show P0's time/accuracy because the 40GB variant refs were not yet measured): 1,552 applied (78%), 424 no_match, 14 syntax errors, 8 no blocks, 2 static violations; 1,063 distinct candidates across 25 prompt sources. Generation took 9 min on one A100-40GB.
+- Every distinct candidate runs under both harnesses on dev-A (both GPUs, ≈ 3.6 h, started 15:23 UTC). Early crashes are real edit bugs (e.g. `torch.optim.RMSProp`, an unbound `images` after an edit to the data loader).
+- A first version of the `timer_calls` marker fired on 9% of edits because it compared line positions; fixed (it now compares each call's neighbours), and the summary recomputes markers from the candidate files.
