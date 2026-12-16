@@ -17,7 +17,7 @@ _Last updated: 2026-12-16 00:50 UTC · by: Yash's session · branch: main_
 - Blockers: none.
 - Waiting on humans:
   - the teammate reads the brief and agrees the workstream split and open decisions (AGENTS.md Part 2 §0.3);
-  - GitHub repo `github.com/yj3335/mini-rsi` is private (D3). The HPC clone's `origin` points at GitHub but cannot pull without credentials: either set up a read-only deploy key on HPC, or keep syncing by bundle;
+  - GitHub repo `github.com/yj3335/mini-rsi` is private (D3). The HPC clone's `origin` points at GitHub but cannot pull (no credentials, by choice): sync by git bundle;
   - the E4 model downloads need approval (D12).
 
 ## In flight — file claims
@@ -61,7 +61,7 @@ _Last updated: 2026-12-16 00:50 UTC · by: Yash's session · branch: main_
 - none yet
 
 ## Session log (newest first)
-- 2026-12-16 · A · Yash · main · repo made private; HPC sync falls back to bundles until a deploy key exists
+- 2026-12-16 · A · Yash · main · repo made private; HPC sync stays on git bundles (decided: no deploy key)
 - 2026-12-16 · A · Yash · main · pushed to github.com/yj3335/mini-rsi (public)
 - 2026-12-16 · A · Yash · main · HPC dl_proj3 set up; noise + Gate A sampling done; M1/M2 MVPs written; 8-step GPU queue running
 - 2026-12-15 · A · Yash · main · repo created; noise-logits run and Gate A pilot queued on HPC job 79972
