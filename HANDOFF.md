@@ -23,7 +23,7 @@ _Last updated: 2026-12-16 20:30 UTC · by: Yash's session · branch: main_
 | Workstream | Driver | Branch | Paths claimed | Since |
 |---|---|---|---|---|
 | A env & eval | Yash | main | everything (until the teammate joins) | 12-15 |
-| B policy & RL | teammate | – | – | – |
+| B policy & RL | CJ | feat/lane-b-bigpurple | `hpc_setup.md`, `docs/lane_b_runbook.md`, `scripts/hpc/{bigpurple,bootstrap_node,laneb_session1,env}.sh`, `scripts/hpc/bp_*.sbatch` | 12-16 |
 
 ## Workstream A — environment & evaluation
 ### Last session (Dec 15-16)
@@ -46,10 +46,10 @@ _Last updated: 2026-12-16 20:30 UTC · by: Yash's session · branch: main_
 - The first fresh-process run after a GPU idle gap is slow (8.2 s vs 4.9 s): discard one warm-up per job.
 
 ## Workstream B — policy & training
-(not started; ready to start) Lane B = 1× A100-80GB per 8 h session: all GRPO runs that go in the report, back to back (AGENTS.md v4.3, v4.4). Start with `docs/lane_b_runbook.md`: bootstrap, then `scripts/hpc/laneb_session1.sh` (E1 80GB, variant refs 80GB, a 20-step check at micro-batch 8 × 4 with evaluations on the same GPU).
+Setup on Big Purple is written but **not yet run** (`hpc_setup.md`, `scripts/hpc/bp_bootstrap.sbatch`, `scripts/hpc/bp_laneb_s1.sbatch`). Checked on one `a100_dev` node (12-16): A100 80GB **PCIe** (lane A's 40GB cards are SXM4), one GPU visible per job, `unshare -rn` works. The GPU job repeats these checks on its own node. Lane B = 1× A100-80GB per 8 h session: all GRPO runs that go in the report, back to back (AGENTS.md v4.3, v4.4). Start with `docs/lane_b_runbook.md`: bootstrap, then `scripts/hpc/laneb_session1.sh` (E1 80GB, variant refs 80GB, a 20-step check at micro-batch 8 × 4 with evaluations on the same GPU).
 
 ## Integration notes
-- none yet
+- 2026-12-16 · B → A: `env.sh` now keeps `DLP` if it is already set (the Burst default is unchanged). `laneb_session1.sh` kills only its own leftover GPU processes; the lane A queues still kill every GPU process they can see.
 
 ## Session log (newest first)
 - 2026-12-16 · A · Yash · main · 3 lane-A sessions today: LR sweep + leaky rehearsal done; variant pool, pool reward, lane B tooling, E4 cheat-rate built and running; research report; plan v4.4

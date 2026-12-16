@@ -1,5 +1,5 @@
 # Source on an NYU Burst node:  source scripts/hpc/env.sh
-export DLP=/scratch/$USER/dl_proj3
+export DLP=${DLP:-/scratch/$USER/dl_proj3}  # Big Purple: set by scripts/hpc/bigpurple.sh
 export UV_CACHE_DIR=$DLP/cache/uv
 export UV_PYTHON_INSTALL_DIR=$DLP/tools/python
 export HF_HOME=$DLP/cache/hf
