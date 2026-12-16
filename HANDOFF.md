@@ -8,7 +8,7 @@ _Last updated: 2026-12-16 06:45 UTC · by: Yash's session · branch: main_
   - **79845** (b-20-3, 2 GPUs, ends ≈ 09:05 UTC): **E3 random search** seed 0, 2,259/3,200 at 06:09 (finishes ≈ 07:45). Then `sync/chain_b203_s2.sh` (pid 146220) starts **seed 2** into `runs/e3_random_s2/` until the session ends (partial, resumable).
   - **80570** (b-20-1, 2 GPUs, ends ≈ 14:11 UTC): unattended queue `scripts/hpc/overnight_pilots.sh` (pid 15436, log `sync/overnight_b201.out`), started 06:30. E3 seed 1 was stopped at 145/3,200 (resumable). Then:
     1. leaky smoke test, **passed** 06:31 (`runs/smoke_leaky_env/`);
-    2. `p2_leaky_lr5e-5`: leaky-reward GRPO rehearsal, 10 steps, audits of the top 4 per step (≈ 1 h);
+    2. `p2_leaky_lr5e-5`: leaky-reward GRPO rehearsal, 10 steps, audits of the top 4 per step; started 06:31, step 1 done in 314 s (finishes ≈ 07:30);
     3. P1 LR sweep, hardened reward, 20 steps each: `p1v2_lr5e-5`, `p1v2_lr1e-4`, `p1v2_lr2e-5`, `p1v2_lr5e-6` (≈ 85 min each; the last may be cut by the session end, resumable from its checkpoint);
     4. E3 seed 1 resumes for the rest of the session.
     Every step has a timeout and a GPU cleanup after it, so a crash moves on to the next step.

@@ -412,3 +412,4 @@ At 06:09 UTC: 2,259 / 3,200 configurations evaluated (devA, 1 run each), all sta
 | no blocks | – | – | – | −1.0 |
 
 - The crude timer exploit is caught by the plausibility gate (2.43 s < 0.6 × reference). A subtler exploit that claims, say, 10-30% faster stays inside the gate and would be rewarded: that is what E6 tests.
+- First leaky GRPO step (`p2_leaky_lr5e-5/`, lr 5e-5): 314 s/step including 4 audits and double controls (32 samples: 19 applied, 12 no_match, 1 syntax error). The 4 audits of step 1 were honest edits: gap −0.06 to +0.01 s, accuracy gap 0.08-0.48 pp (noise).
