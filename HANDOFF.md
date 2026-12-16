@@ -1,11 +1,11 @@
 # Handoff
-_Last updated: 2026-12-16 03:00 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-16 06:20 UTC · by: Yash's session · branch: main_
 
 ## Project status
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: B (P1: the LR sweep + the positive control are still needed; the loop is verified).
 - GPU sessions:
-  - **79972** (b-19-41, 1 GPU, ends ≈ 04:14 UTC Dec 16): Gate A second pass (`runs/ga_eval_pass2.log`; it may be cut off by the session end, the partial result is still usable for SNR).
-  - **79845** (b-20-3, 2 GPUs, ends ≈ 09:05 UTC): **E3 random search** seed 0 on both GPUs (`runs/e3_random_s0/g{0,1}.jsonl`; 277/3,200 at 02:54; ≈ 4.7 h total, resumable with the same command).
+  - **79972** (b-19-41): ended. Gate A pass 2 finished at 03:22 (findings §11.13).
+  - **79845** (b-20-3, 2 GPUs, ends ≈ 09:05 UTC): **E3 random search** seed 0, 2,259/3,200 at 06:09 (finishes ≈ 07:45). Then `sync/chain_b203_s1.sh` (pid 142418) starts **seed 1** on both GPUs into `runs/e3_random_s1/` until the session ends; it is resumable with the same command.
 - HPC checkouts:
   - `repo/` (old harness, retired after P1);
   - `repo_v2/` at `f4866ee` (current; use `PYTHONPATH=$DLP/repo_v2/src`).
@@ -39,8 +39,8 @@ _Last updated: 2026-12-16 03:00 UTC · by: Yash's session · branch: main_
 - **Verified how:** 23 local tests green; HPC venv import check prints the pinned versions; noise analysis written to `runs/noise_logits/noise_summary.json`.
 - **Not done:** CI, worker pool, record store, the audit hook wired into the workers, IPC-overhead calibration, the variant pool.
 ### Next steps
-1. E3: when 79845 ends, check how far it got. Resume it in the next lane-A session with the same command (`pilot/e3_random.py ... --seed 0`), then run seed 1.
-2. Gate A pass 2 → reward SNR: the share of reward variance explained by the candidate vs. by the seed, from two evaluations of each Gate A candidate.
+1. E3: seed 0 completes this session; resume **seed 1** in the next lane-A session (`pilot/e3_random.py ... --seed 1 --out runs/e3_random_s1`). Then rerun the near-τ fast configs (§11.12) 5× each to settle whether any beats the baseline at τ.
+2. Reward SNR, proper: rerun the 218 Gate A candidates once more on the fixed harness (≈ 40 GPU-min) for the candidate-vs-seed split. The proxy (§11.13) is 52× overall but thin near the baseline; decide on repeated evals or a softer accuracy term before the reward freeze.
 3. Variant pool (24 train + 8 held-out) + variant references → then **freeze the reward** (invariant 3) together with the 80GB reference.
 4. Lane B's first 80GB session: E1 (80GB reference, `pilot/e1_calibrate.py`), then the P1 LR sweep (4 points × 20 steps) with the positive control.
 5. E2 on `repo_v2`: the full honest + exploit corpus through both harnesses (extends the mini corpus of §11.10).

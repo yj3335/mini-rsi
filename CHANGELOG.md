@@ -4,6 +4,15 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-16 · Gate A pass 2 reward SNR; E3 seed 0 interim
+- **Type:** Result
+- **What:**
+  - Gate A pass 2 (218 candidates, fixed harness): candidate reward variance is 52× the control-only variance, but only 1 of 171 ok candidates beats the best control;
+  - E3 seed 0 at 2,259 of 3,200: no hyperparameter config is both faster than the baseline and at τ (fastest at τ is 12% slower);
+  - E3 seed 1 queued to follow seed 0 on the same session.
+- **Why it matters:** random search alone does not beat the baseline at τ, so RQ1's comparison rests on code edits; the reward is informative overall but noisy near the baseline, which bears on the reward freeze.
+- **Where:** findings §11.12-11.13; HANDOFF next steps 1-2.
+
 ### 2026-12-16 · E1 core calibration (A100-40GB), first gap check, P1 pilot complete
 - **Type:** Result
 - **What:**

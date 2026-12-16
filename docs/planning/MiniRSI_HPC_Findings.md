@@ -376,4 +376,21 @@ The first end-to-end evidence that the dual-harness design works: three loophole
 - These evaluations used the old hardened harness (≈ 7 s base), so the reward's time scale differs from later runs.
 
 ### 11.12 E3 random search, seed 0 (`e3_random_s0/`, A100-40GB × 2, fixed harness, in progress)
-At 02:54 UTC: 277 / 3,200 configurations evaluated, all status ok. Same-GPU controls 4.88-4.94 s. About 10.5 s wall per evaluation per GPU, so the full budget needs ≈ 4.7 h. Resumable.
+At 06:09 UTC: 2,259 / 3,200 configurations evaluated (devA, 1 run each), all status ok; 284 same-GPU controls, median 4.914 s, sd 0.028 s. About 305 evaluations per GPU-hour.
+
+| Accuracy floor | Configs meeting it | Fastest of them |
+|---|---|---|
+| ≥ 93.0% | 396 | 3.914 s at 93.12% |
+| ≥ 93.5% | 164 | 4.422 s at 93.58% |
+| ≥ τ = 93.89% | 59 | 5.499 s at 93.92% (12% *slower* than the control) |
+
+- 1,460 configs ran faster than the control; the best accuracy among them is 93.74%, 0.15 pp under τ (under one σ_A, so single runs cannot settle it; a rerun of the near-τ fast configs is cheap and worth doing).
+- Reading so far: within the 14-dimensional hyperparameter space, random search has found **no config that is both faster than the baseline and at τ**. The baseline sits on or near the frontier, so a speedup at τ needs code edits, not hyperparameter tweaks alone. That is the comparison E3 exists to provide for RQ1. Seed 0 will reach 3,200 at ≈ 07:45 UTC; seed 1 (`e3_random_s1/`) is queued to start right after on the same session.
+
+### 11.13 Gate A pass 2 under the fixed hardened harness (`ga_eval_pass2.log`, b-19-41, finished 03:22 UTC)
+- 218 distinct Gate A candidates, 1 run each, plus 30 base controls: 171 ok, 47 crash (the crash share matches pass 1). Controls 4.924 ± 0.012 s, 94.06%.
+- Reward v1 (τ = 93.89%, σ_A = 0.21 pp, reference = control median): control reward −0.162 ± 0.063; candidate reward −0.596 ± 0.455 (ok-only −0.622 ± 0.511).
+- Reward SNR proxy: candidate-to-candidate variance is **52×** the control (seed-only) variance (65× among ok runs). Most of that spread comes from crashes and large accuracy losses, which is what the early GRPO steps need to learn.
+- Near the baseline the signal is thin: 17 of 171 ok candidates beat the control median reward and only 1 beats the best control (4.825 s, 94.05%, reward −0.021). Group-relative advantages near the top will be noise-dominated unless candidates are evaluated more than once, or the reward's accuracy term is softened.
+- Caveat: this is a proxy. Pass 1 ran on the old harness (different timing), so there is no same-harness rerun of each candidate. The true candidate-vs-seed decomposition needs 2+ runs of the same candidates on the same harness (≈ 40 GPU-min for 218).
+
