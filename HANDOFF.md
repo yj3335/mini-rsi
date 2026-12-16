@@ -9,7 +9,7 @@ _Last updated: 2026-12-16 01:55 UTC · by: Yash's session · branch: main_
 - HPC repo is at `5d9c298`. GitHub is ahead with the hardened-worker import fix (`fdbb913`) and docs. **Do not sync to HPC while P1/E3 run** (it would change harness timings mid-run). Sync by git bundle afterwards.
 - Blockers: none.
 - Waiting on humans:
-  - the teammate's A100-80GB details (GPU count, node layout, session limits, cluster) for AGENTS.md v4.2;
+  - the teammate's cluster name and whether the 80GB node reaches GitHub/HF (lane B = 1× A100-80GB per 8 h session, AGENTS.md v4.3);
   - the teammate's GitHub access (repo is private, D3);
   - E4 model downloads (D12).
 
@@ -49,12 +49,13 @@ _Last updated: 2026-12-16 01:55 UTC · by: Yash's session · branch: main_
 - The first fresh-process run after a GPU idle gap is slow (8.2 s vs 4.9 s): discard one warm-up per job.
 
 ## Workstream B — policy & training
-(not started)
+(not started) Lane B = 1× A100-80GB per 8 h session: all GRPO runs, back to back (AGENTS.md v4.3). First 80GB session: E1 80GB reference (n=100 per harness), then P1 confirmation at micro-batch 8 × 4.
 
 ## Integration notes
 - none yet
 
 ## Session log (newest first)
+- 2026-12-16 · A · Yash · main · plan v4.3: teammate lane = 1× A100-80GB per 8 h; GRPO runs back to back on it; RQ1 via two-SKU confirmation
 - 2026-12-16 · A · Yash · main · Gate A passed (67%), E0 passed, P1 running; hardened timing noise found and fixed in code (not yet on HPC)
 - 2026-12-16 · A · Yash · main · plan v4.2: teammate's A100-80GB pool runs RL + compared searches; 40GB lane = calibration, audits, confirmation
 - 2026-12-16 · A · Yash · main · repo made private; HPC sync stays on git bundles (decided: no deploy key)
