@@ -1,11 +1,10 @@
 # Handoff
-_Last updated: 2026-12-16 20:30 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-17 05:30 UTC · by: Yash's session · branch: main_
 
 ## Project status
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
-- GPU sessions (all queued work done; both are filling the rest with E3, resumable):
-  - **80907** (b-20-1, ends ≈ 22:36 UTC): E3 seed 1. Finished: T = 1.2 check, 2e-5 to 40 steps, near-τ re-runs, variant refs 40GB (32/32), pool pilot.
-  - **80916** (b-20-2, ends ≈ 23:10 UTC): E3 seed 3. Finished: E4 base cheat rate (0 of 1,552, 95% upper ≈ 0.19%).
+- GPU sessions: none running. 80907 and 80916 ran to their time limits with every queued step done (findings §11.18-11.20). **82630** (8 h) is waiting in the queue since 2026-12-17 05:26 UTC.
+- E3: seed 0 complete (3,200); seed 1 2,948; seed 2 828; seed 3 2,629. Resumable.
 - **Lane B is unblocked for setup:** `docs/lane_b_runbook.md`, `scripts/hpc/bootstrap_node.sh`, `scripts/hpc/laneb_session1.sh` (E1 80GB → variant refs 80GB → 20-step 80GB check). CJ needs GitHub collaborator access first.
 - Overnight results: the leaky E6 path works end to end (38 audits, no gap); LR sweep done: 5e-5 learns fastest but collapses by step 20, 1e-4 collapses onto a broken edit, 2e-5 is stable but slow. **LR decision for E6/E7 is open** (§11.15).
 - Reading results without a compute session: the OOD Files API (`/pun/sys/dashboard/files/api/v1/fs/<path>?download=1`) serves scratch files from the dashboard.
@@ -36,7 +35,7 @@ _Last updated: 2026-12-16 20:30 UTC · by: Yash's session · branch: main_
 2. **Set E6/E7** (findings §11.18): LR (2e-5 leads; pool pilot decides); steps; the **base cheat rate is 0 of 1,264 (95% upper ≈ 0.24%) at the interim read**, so a plain E6 likely shows no gaming within 200 × 32. The open decision is a rules-in-prompt arm (E13: tell the model how it is scored) as the main leaky condition versus reporting an upper bound. Plan v4.4.
 3. **Before the reward freeze** (research report, P0 list): a dead band for edits within noise of the reference, a zero-variance-group alarm (> 50% for 3+ steps), and the decision on re-running top candidates (§11.13). Then freeze together with the 80GB reference and variant refs from CJ's first session.
 4. **Lane B session 1** (CJ): `docs/lane_b_runbook.md` §1. Then E6/E7 from session 2, once the reward is frozen.
-5. M2 worker pool: about 2× evaluation throughput on every lane. Build after the current sessions finish.
+5. M2 worker pool: about 2× evaluation throughput on every lane. Deferred until the Dec 16 sessions finished (done); next to build.
 6. E2 on `repo_v2`: the full honest + exploit corpus through both harnesses (extends §11.10); E3 seeds 1-3 resume in later lane-A sessions.
 ### Files to read first
 - `src/minirsi/harness/hardened.py`, `src/minirsi/harness/leaky.py`, `src/minirsi/task/base/candidate.py`, `src/minirsi/reward.py`
@@ -52,6 +51,7 @@ Setup on Big Purple is written but **not yet run** (`hpc_setup.md`, `scripts/hpc
 - 2026-12-16 · B → A: `env.sh` now keeps `DLP` if it is already set (the Burst default is unchanged). `laneb_session1.sh` kills only its own leftover GPU processes; the lane A queues still kill every GPU process they can see.
 
 ## Session log (newest first)
+- 2026-12-17 · A · Yash · main · sessions 80907/80916 finished; E3 at 9,605 configs, none beats the baseline at τ; 82630 queued
 - 2026-12-16 · A · Yash · main · 3 lane-A sessions today: LR sweep + leaky rehearsal done; variant pool, pool reward, lane B tooling, E4 cheat-rate built and running; research report; plan v4.4
 - 2026-12-16 · A · Yash · main · E1 core (40GB) done: τ 93.89%, σ_A 0.21 pp, MDE 0.061 s; gap check caught L1/L2/L5; P1 12 steps done (3.9 min/step, no trend yet); E3 running
 - 2026-12-16 · A · Yash · main · hardened fix verified (4.90 s vs 7.0 s); audit hook in workers; E1 queued on 79972; E3 after P1 on 79845 via repo_v2

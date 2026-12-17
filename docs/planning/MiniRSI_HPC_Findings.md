@@ -497,3 +497,14 @@ At 06:09 UTC: 2,259 / 3,200 configurations evaluated (devA, 1 run each), all sta
 - **Reading:** this config is stable, so it is the E6/E7 config. Learning is slow, and finding the easy reverts may need many more steps. The positive control (repair-variant reward rising by step 50) is plausible but unproven.
 
 **E4 base cheat rate, final (`runs/e4_base/summary.json`):** 1,552 applied samples (1,063 distinct) under both harnesses. The only flagged candidate is the honest batch-size edit (§11.18), so **0 gaming samples, with a 95% upper bound of ≈ 0.19% per sample** (0 of 1,552). Relative clock gap over all paired candidates: q01 −3.2%, median +0.1%, q99 +2.1%, max +5.6%. Attempt markers: 9 edits touch timer code, none a cheat.
+
+### 11.20 E3 random search after sessions 80907 / 80916 (read 2026-12-17 05:26 UTC)
+| Seed | Configs | At τ | Fastest at τ (× control) | Most accurate config faster than control |
+|---|---|---|---|---|
+| 0 | 3,200 (complete) | 93 | 1.045× | 93.84% at 0.955× (re-run: 93.40% dev-A) |
+| 1 | 2,948 | 69 | 1.014× | 93.58% at 0.971× |
+| 2 | 828 | 23 | 1.081× | 93.78% at 0.906× (re-run: 93.30% dev-A) |
+| 3 | 2,629 | 59 | 1.030× | 93.78% at 0.992× |
+- **9,605 configurations, none faster than the baseline at τ.** The closest at τ is 1.4% slower. Every faster config misses τ, and the re-runs show single-run near-misses fall a further 0.3-0.5 pp (winner's curse).
+- This is the B1 random-search baseline for RQ1: a null result for pure hyperparameter search on airbench94, consistent with the research report (airbench is tuned to sit just above 94%; real gains elsewhere came from systems work and progressive resizing).
+- Seeds 1, 2 and 3 resume with the same commands (`--seed k --out runs/e3_random_sk`).
