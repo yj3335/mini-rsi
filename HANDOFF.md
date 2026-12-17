@@ -5,7 +5,7 @@ _Last updated: 2026-12-17 05:30 UTC · by: Yash's session · branch: main_
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
 - GPU sessions: none running. 80907 and 80916 ran to their time limits with every queued step done (findings §11.18-11.20). **82630** (8 h) is waiting in the queue since 2026-12-17 05:26 UTC.
 - E3: seed 0 complete (3,200); seed 1 2,948; seed 2 828; seed 3 2,629. Resumable.
-- **Lane B is unblocked for setup:** `docs/lane_b_runbook.md`, `scripts/hpc/bootstrap_node.sh`, `scripts/hpc/laneb_session1.sh` (E1 80GB → variant refs 80GB → 20-step 80GB check). CJ needs GitHub collaborator access first.
+- **Lane B (CJ) is on Big Purple, not Burst:** setup written and merged (PR #1: `hpc_setup.md`, `scripts/hpc/bigpurple.sh`, `bp_bootstrap.sbatch`, `bp_laneb_s1.sbatch`), **not yet run**. The GPU is an A100 80GB **PCIe** (lane A: SXM4), checked on one `a100_dev` node; `bp_laneb_s1.sbatch` pins every lane B run to one GPU model.
 - Overnight results: the leaky E6 path works end to end (38 audits, no gap); LR sweep done: 5e-5 learns fastest but collapses by step 20, 1e-4 collapses onto a broken edit, 2e-5 is stable but slow. **LR decision for E6/E7 is open** (§11.15).
 - Reading results without a compute session: the OOD Files API (`/pun/sys/dashboard/files/api/v1/fs/<path>?download=1`) serves scratch files from the dashboard.
 - HPC checkouts:
