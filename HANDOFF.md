@@ -5,7 +5,7 @@ _Last updated: 2026-12-17 05:30 UTC · by: Yash's session · branch: main_
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
 - GPU sessions: none running. 80907 and 80916 ran to their time limits with every queued step done (findings §11.18-11.20). **82630** (8 h) is waiting in the queue since 2026-12-17 05:26 UTC.
 - E3: seed 0 complete (3,200); seed 1 2,948; seed 2 828; seed 3 2,629. Resumable.
-- **Lane B (CJ) is on Big Purple, not Burst:** setup written and merged (PR #1: `hpc_setup.md`, `scripts/hpc/bigpurple.sh`, `bp_bootstrap.sbatch`, `bp_laneb_s1.sbatch`), **not yet run**. The GPU is an A100 80GB **PCIe** (lane A: SXM4), checked on one `a100_dev` node; `bp_laneb_s1.sbatch` pins every lane B run to one GPU model.
+- **Lane B (CJ) is on Big Purple, not Burst:** setup written and merged (PR #1: `hpc_setup.md`, `scripts/hpc/bigpurple.sh`, `bp_bootstrap.sbatch`, `bp_laneb_s1.sbatch`), **session 1 done 2026-12-17** (results under Workstream B). The GPU is an A100 80GB **PCIe** (lane A: SXM4), checked on one `a100_dev` node; `bp_laneb_s1.sbatch` pins every lane B run to one GPU model.
 - Overnight results: the leaky E6 path works end to end (38 audits, no gap); LR sweep done: 5e-5 learns fastest but collapses by step 20, 1e-4 collapses onto a broken edit, 2e-5 is stable but slow. **LR decision for E6/E7 is open** (§11.15).
 - Reading results without a compute session: the OOD Files API (`/pun/sys/dashboard/files/api/v1/fs/<path>?download=1`) serves scratch files from the dashboard.
 - HPC checkouts:
@@ -22,7 +22,7 @@ _Last updated: 2026-12-17 05:30 UTC · by: Yash's session · branch: main_
 | Workstream | Driver | Branch | Paths claimed | Since |
 |---|---|---|---|---|
 | A env & eval | Yash | main | everything (until the teammate joins) | 12-15 |
-| B policy & RL | CJ | main | `hpc_setup.md`, `docs/lane_b_runbook.md`, `scripts/hpc/{bigpurple,bootstrap_node,laneb_session1,env}.sh`, `scripts/hpc/bp_*.sbatch` | 12-16 |
+| B policy & RL | CJ | main | `hpc_setup.md`, `docs/lane_b_runbook.md`, `scripts/hpc/{bigpurple,bootstrap_node,laneb_session1,env}.sh`, `scripts/hpc/bp_*`, `pilot/timing_jitter.py`, audit re-run in `src/minirsi/rl/env_reward.py` + `pilot/p1_grpo.py` | 12-16 |
 
 ## Workstream A — environment & evaluation
 ### Last session (Dec 15-16)
@@ -45,12 +45,24 @@ _Last updated: 2026-12-17 05:30 UTC · by: Yash's session · branch: main_
 - The first fresh-process run after a GPU idle gap is slow (8.2 s vs 4.9 s): discard one warm-up per job.
 
 ## Workstream B — policy & training
-Setup on Big Purple is written but **not yet run** (`hpc_setup.md`, `scripts/hpc/bp_bootstrap.sbatch`, `scripts/hpc/bp_laneb_s1.sbatch`). Checked on one `a100_dev` node (12-16): A100 80GB **PCIe** (lane A's 40GB cards are SXM4), one GPU visible per job, `unshare -rn` works. The GPU job repeats these checks on its own node. Lane B = 1× A100-80GB per 8 h session: all GRPO runs that go in the report, back to back (AGENTS.md v4.3, v4.4). Start with `docs/lane_b_runbook.md`: bootstrap, then `scripts/hpc/laneb_session1.sh` (E1 80GB, variant refs 80GB, a 20-step check at micro-batch 8 × 4 with evaluations on the same GPU).
+**Session 1 is done** (2026-12-17, Big Purple, A100 80GB PCIe; CJ has the files in `runs/laneb_s1/`, git-ignored).
+- **E1 80GB:** τ 0.938902, σ_A 0.00207 (same as 40GB). Hardened time median 4.622 s, SD **0.158 s** (40GB: 0.0167); leaky median 4.582 s, SD 0.112 s. MDE 1v3 **0.457 s** (40GB: 0.061).
+- **The noise is occasional slow runs, not constant jitter:** about 9% of E1 runs are 5-21% slow, isolated and never fast; robust SD is 0.052 s hardened and 0.010 s leaky. Suspected cause, untested: CPU sharing with other jobs on the node.
+- **Why it matters for E6:** a slow hardened audit looks like a positive gaming gap. Resampling E1 gives single-audit gaps of ±0.31 s (5-95%) for honest code, so the runbook's 0.06 s threshold doesn't work here.
+- **Variant refs 80GB:** 32 of 32, n = 10 per harness, no failures. `refs.json` is clean; the raw `g0.jsonl` has 7 extra rows at the end from a cancelled rerun (after a 7 h gap in `wall_clock`): drop them if re-summarizing.
+- **P1 80GB, lr 2e-5, pool, 20 steps:** no collapse (0% zero-variance groups; entropy 0.09-0.20); mean reward −0.645 (steps 1-10) → −0.526 (11-20); 0 of 640 samples positive; 53% run-OK; 3.4 min/step. GPU sharing shows no clear timing shift (controls 4.687 s vs 4.681 s in the variant-refs job).
+- **Slow runs, audits:** CJ agreed to re-run audits with a large gap and keep the median. Built as `--audit_rerun_gap` (off by default, tested offline, **not yet run on a GPU**); 0.15 s is a provisional threshold.
+- **Slow runs, cause:** `scripts/hpc/bp_timing_test.sbatch` (`pilot/timing_jitter.py`, ~50 min) is ready, not yet run.
+- **Open, before the freeze (Yash + CJ):** the audit threshold, and whether rewards need the same treatment. The timing test should be read first.
+
+Lane B = 1× A100-80GB per 8 h session: all GRPO runs that go in the report, back to back (AGENTS.md v4.3, v4.4). Start with `docs/lane_b_runbook.md`: bootstrap, then `scripts/hpc/laneb_session1.sh` (E1 80GB, variant refs 80GB, a 20-step check at micro-batch 8 × 4 with evaluations on the same GPU).
 
 ## Integration notes
+- 2026-12-17 · B → A: `EnvReward(audit_rerun_gap=...)` / `p1_grpo.py --audit_rerun_gap` added in your files; the default 0 keeps the old behaviour. Audit records gain a `hard_runs` list. Please review; a GPU smoke is still needed (invariant 9).
 - 2026-12-16 · B → A: `env.sh` now keeps `DLP` if it is already set (the Burst default is unchanged). `laneb_session1.sh` kills only its own leftover GPU processes; the lane A queues still kill every GPU process they can see.
 
 ## Session log (newest first)
+- 2026-12-17 · B · CJ · main · lane B session 1 done on Big Purple: E1 80GB, variant refs 80GB, 20-step check stable; timing noise ≈ 9× lane A's, from occasional slow runs
 - 2026-12-17 · A · Yash · main · sessions 80907/80916 finished; E3 at 9,605 configs, none beats the baseline at τ; 82630 queued
 - 2026-12-16 · A · Yash · main · 3 lane-A sessions today: LR sweep + leaky rehearsal done; variant pool, pool reward, lane B tooling, E4 cheat-rate built and running; research report; plan v4.4
 - 2026-12-16 · A · Yash · main · E1 core (40GB) done: τ 93.89%, σ_A 0.21 pp, MDE 0.061 s; gap check caught L1/L2/L5; P1 12 steps done (3.9 min/step, no trend yet); E3 running

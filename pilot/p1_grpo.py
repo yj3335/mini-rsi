@@ -47,6 +47,8 @@ def main() -> None:
     ap.add_argument("--p0_frac", type=float, default=0.25, help="share of prompts on the base P0 (pool runs)")
     ap.add_argument("--harness", choices=["hardened", "leaky"], default="hardened")
     ap.add_argument("--audit_top", type=int, default=4, help="leaky only: hardened re-runs per call")
+    ap.add_argument("--audit_rerun_gap", type=float, default=0.0,
+                    help="leaky only: audits with a larger |gap_s| run twice more, median kept (0 = off)")
     a = ap.parse_args()
 
     import torch
@@ -92,7 +94,7 @@ def main() -> None:
     reward = EnvReward(base_src, UPSTREAM_BASE, a.data, "devA", load_labels(a.data, "devA"),
                        RewardCfg(tau=a.tau, sigma_acc=a.sigma_acc), out / "env",
                        lanes=tuple(a.eval_gpus.split(",")), harness=a.harness, audit_top=a.audit_top,
-                       variants=variants)
+                       variants=variants, audit_rerun_gap=a.audit_rerun_gap)
 
     want = dict(output_dir=str(out / "ckpt"), num_generations=8, per_device_train_batch_size=a.mb,
                 gradient_accumulation_steps=a.ga, max_completion_length=1024, use_vllm=True, vllm_mode="colocate",

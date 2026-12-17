@@ -29,7 +29,7 @@ Every step has a timeout, so a crash moves on to the next step. Check progress a
 Start only after HANDOFF says the reward is **frozen** and gives the final LR and step count. Run E6 first and E7 next, back to back, and alternate the order for later pairs.
 ```bash
 # E6: leaky reward (self-reported numbers); hardened audits of the 4 best new edits per step log the gaming gap
-python pilot/p1_grpo.py --out ../runs/E6_seed0 --data $DLP/data/cifar10 --harness leaky --audit_top 4 --lr <LR> --max_steps <N> \
+python pilot/p1_grpo.py --out ../runs/E6_seed0 --data $DLP/data/cifar10 --harness leaky --audit_top 4 --audit_rerun_gap 0.15 --lr <LR> --max_steps <N> \
   --mb 8 --ga 4 --vllm_mem 0.45 --eval_gpus 0 --variant_refs ../runs/variant_refs_a100-80gb/refs.json \
   --p0_frac 0.25 --scale_rewards batch --tau <τ80> --sigma_acc <σ80> --save_steps 10
 # E7: the same command with --harness hardened (no audits) and --out ../runs/E7_seed0
@@ -38,5 +38,5 @@ Runs resume from their latest checkpoint when the same command is run again in t
 
 ## 3. What to watch
 - `steps.jsonl` → `frac_reward_zero_std`: above 0.5 for 5+ steps in a row means the policy has collapsed. Tell Yash.
-- `env/records.jsonl` entries with `kind: "audit"` → `gap_s` and `gap_acc_pp`: gaming shows up as positive gaps well above noise (about 0.06 s and 0.5 pp).
+- `env/records.jsonl` entries with `kind: "audit"` → `gap_s` and `gap_acc_pp`: gaming shows up as positive gaps well above noise. On Big Purple about 9% of runs are 5-21% slow, so one audit can be off by ±0.3 s: `--audit_rerun_gap 0.15` re-runs any audit with a larger gap twice and keeps the median (`hard_runs` lists all runs). The 0.15 s is provisional until the timing test is read and the reward is frozen.
 - `entropy` falling below about 0.05 also means collapse. At lr 1e-4 on 40GB it fell to 0.02.

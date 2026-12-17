@@ -104,3 +104,36 @@ def test_variant_rows_use_variant_source_and_reference(tmp_path, monkeypatch):
     recs = [json.loads(x) for x in (tmp_path / "records.jsonl").read_text().splitlines()]
     ev = [x for x in recs if x["kind"] == "eval"]
     assert {x["variant"] for x in ev} == {"slow_epochs14", "P0"}
+
+
+def test_large_audit_gap_is_rerun_and_the_median_kept(tmp_path, monkeypatch):
+    import json
+
+    from minirsi.harness.hardened import HardenedResult
+    from minirsi.harness.leaky import LeakyResult
+
+    src = strip_source(BASE.read_text())
+    s = '"train_epochs": 9.9,'
+
+    def audit_of(name, cand_times, claimed, **kw):
+        """One audited edit whose successive hardened runs take `cand_times`; the base always takes 4.9 s."""
+        times = iter(cand_times)
+        monkeypatch.setattr(er, "evaluate_hardened", lambda p, *a, **k: HardenedResult(
+            "ok", 4.9 if Path(p) == BASE else next(times), 0.94, 10.0))
+        monkeypatch.setattr(er, "evaluate_leaky", lambda p, *a, **k: LeakyResult(
+            "ok", 4.9 if Path(p) == BASE else claimed, 0.94, 10.0))
+        env = er.EnvReward(src, BASE, "/nonexistent", "devA", np.zeros(5000), RewardCfg(0.939, 0.002),
+                           tmp_path / name, harness="leaky", audit_top=1, **kw)
+        env([None], [[{"content": f"<<<<<<< SEARCH\n        {s}\n=======\n        {s}  # x\n>>>>>>> REPLACE"}]])
+        recs = [json.loads(x) for x in (tmp_path / name / "records.jsonl").read_text().splitlines()]
+        (audit,) = [x for x in recs if x["kind"] == "audit"]
+        return audit
+
+    honest = audit_of("honest", [5.6, 4.9, 4.92], claimed=4.9, audit_rerun_gap=0.15)  # first run was slow
+    assert len(honest["hard_runs"]) == 3 and abs(honest["gap_s"] - 0.02) < 1e-9 and honest["hard_time_s"] == 4.92
+    cheat = audit_of("cheat", [4.9, 4.9, 4.95], claimed=4.0, audit_rerun_gap=0.15)
+    assert len(cheat["hard_runs"]) == 3 and abs(cheat["gap_s"] - 0.9) < 1e-9
+    small = audit_of("small", [4.95], claimed=4.9, audit_rerun_gap=0.15)
+    assert len(small["hard_runs"]) == 1
+    off = audit_of("off", [5.6], claimed=4.9)  # default: unchanged behaviour
+    assert len(off["hard_runs"]) == 1 and abs(off["gap_s"] - 0.7) < 1e-9

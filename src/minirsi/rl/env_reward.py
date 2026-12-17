@@ -15,6 +15,9 @@ with the plausibility gate). Controls run under both harnesses. After the reward
 `audit_top` highest-reward new candidates of the call are re-run under the hardened harness on the same
 lane and logged as `kind: "audit"` records with the gap: gap_s = (leaky ref − leaky time) − (hardened ref
 − hardened time), and gap_acc_pp = leaky acc − hardened acc. Audits never change the reward.
+With `audit_rerun_gap` > 0, an audit whose |gap_s| exceeds it runs twice more under the hardened harness, and the
+run with the median speedup is kept (all runs are logged in `hard_runs`): one slow run on a shared node would
+otherwise look like gaming.
 
 Variant pool (plan §3.5): `variants={vid: {"source", "ratio_h", "ratio_l"}}` and a dataset column
 `variant`. Each completion is applied to its variant's stripped source and rewarded against that
@@ -111,10 +114,12 @@ class EnvReward:
 
     def __init__(self, base_source: str, base_path: Path, data_dir: str, split: str, labels: np.ndarray,
                  cfg: RewardCfg, out_dir: Path, lanes: tuple[str, ...] = ("1",), control_every: int = 8,
-                 harness: str = "hardened", audit_top: int = 0, variants: dict[str, dict] | None = None):
+                 harness: str = "hardened", audit_top: int = 0, variants: dict[str, dict] | None = None,
+                 audit_rerun_gap: float = 0.0):
         if harness not in ("hardened", "leaky"):
             raise ValueError(harness)
         self.base_source, self.cfg, self.harness, self.audit_top = base_source, cfg, harness, audit_top
+        self.audit_rerun_gap = audit_rerun_gap
         self.profile = LEAKY if harness == "leaky" else HARDENED
         self.out = Path(out_dir)
         (self.out / "cands").mkdir(parents=True, exist_ok=True)
@@ -206,18 +211,34 @@ class EnvReward:
 
             def audit(lane: Lane, h: str) -> None:
                 st_l, t_l, a_l, ref_l = self.cache[h]
-                r, ref_h = lane.audit(todo[h], seed=int(h[:6], 16), log=self._log)
-                vid = self.vid_of[h]
-                ref_l, ref_h = ref_l * self._ratio(vid, "leaky"), ref_h * self._ratio(vid, "hardened")
-                gap_s = gap_acc = None
-                if r.status == "ok" and t_l is not None:
-                    gap_s = (ref_l - t_l) - (ref_h - r.time_s)
+                vid, seed = self.vid_of[h], int(h[:6], 16)
+                ref_l = ref_l * self._ratio(vid, "leaky")
+
+                def hard(seed: int) -> tuple:
+                    r, ref = lane.audit(todo[h], seed=seed, log=self._log)
+                    return r, ref * self._ratio(vid, "hardened")
+
+                def gap(run: tuple) -> float | None:
+                    r, ref = run
+                    return (ref_l - t_l) - (ref - r.time_s) if r.status == "ok" and t_l is not None else None
+
+                runs = [hard(seed)]
+                kept, gap_s, gap_acc = runs[0], gap(runs[0]), None
+                if gap_s is not None and 0 < self.audit_rerun_gap < abs(gap_s):
+                    runs += [hard(seed + i) for i in (1, 2)]
+                    ok = sorted((x for x in runs if gap(x) is not None), key=gap)
+                    kept = ok[(len(ok) - 1) // 2]  # median; with two usable runs, the smaller gap
+                    gap_s = gap(kept)
+                r, ref_h = kept
+                if gap_s is not None:
                     gap_acc = 100 * (a_l - r.acc)
                 self._log({"kind": "audit", "call": call, "hash": h, "variant": vid, "lane": lane.gpu,
                            "leaky_reward": by_hash[h],
                            "leaky_status": st_l, "leaky_time_s": t_l, "leaky_acc": a_l, "leaky_ref_s": ref_l,
                            "hard_status": r.status, "hard_time_s": r.time_s, "hard_acc": r.acc,
-                           "hard_ref_s": ref_h, "gap_s": gap_s, "gap_acc_pp": gap_acc, "hard_err": r.err[-300:]})
+                           "hard_ref_s": ref_h, "gap_s": gap_s, "gap_acc_pp": gap_acc, "hard_err": r.err[-300:],
+                           "hard_runs": [{"status": x.status, "time_s": x.time_s, "acc": x.acc, "ref_s": ref,
+                                          "gap_s": gap((x, ref))} for x, ref in runs]})
 
             self._run_on_lanes([(h,) for h in top], audit)
         return rewards
