@@ -33,7 +33,7 @@ How lane B (CJ) uses Big Purple for this project. Lane A (Yash) runs on NYU Burs
 On the laptop, from the repo, with everything committed:
 ```bash
 mkdir -p runs        # git-ignored
-git bundle create runs/repo.bundle HEAD feat/lane-b-bigpurple
+git bundle create runs/repo.bundle HEAD main
 ```
 On Big Purple. `mkdir` has no `-p` on purpose: if the folder already exists it fails, and you stop and check what is there.
 ```bash
@@ -46,12 +46,12 @@ scp runs/repo.bundle bigpurple:/gpfs/scratch/cj2735/dl_proj3/sync/
 On Big Purple:
 ```bash
 cd /gpfs/scratch/cj2735/dl_proj3
-git clone -b feat/lane-b-bigpurple sync/repo.bundle repo
+git clone -b main sync/repo.bundle repo
 cd repo && sbatch scripts/hpc/bp_bootstrap.sbatch
 ```
 The bootstrap log must end with `BOOTSTRAP_DONE`, with `test OK`, `devA OK` and `devB OK` above it. On a `MISMATCH`, stop and tell Yash.
 
-**Later code updates:** make and copy a new bundle the same way, then `git -C repo pull ../sync/repo.bundle feat/lane-b-bigpurple`. Don't pull while a job is running from the repo.
+**Later code updates:** make and copy a new bundle the same way, then `git -C repo pull ../sync/repo.bundle main`. Don't pull while a job is running from the repo.
 
 ## Partition rule
 1. **GPU work goes to the shared A100s:** `a100_short,a100_long`. `a100_dev` (4 h limit) is for short tests. Never fall back to L40S or V100: timings are the measurement here, so GPU types can't be mixed.
@@ -77,6 +77,7 @@ Limits are from `sinfo`, 16 Dec 2026. GPU checked on one `a100_dev` node the sam
 - **GPU jobs run offline** (`HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1`). The bootstrap job fetches the model beforehand.
 - **Clean checkout only:** never start a GPU job with uncommitted changes in the repo.
 - **Smoke test first:** a GPU job runs a short test before its long steps and stops if that fails.
+- **Time buffer:** set every time limit a few hours above the estimate, both Slurm's `--time` and any `timeout` inside a script. `--time` must also exceed the sum of the step timeouts. Shared A100 jobs can ask for up to 3 days.
 - **Resumable steps:** resubmit the same command after a timeout or crash.
 - **Parallel jobs never share a file they write to.** Give each its own `--out` folder. Don't run two copies of the same session.
 - **No node names hard-coded** in scripts or commands.

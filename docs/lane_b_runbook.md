@@ -29,7 +29,7 @@ Every step has a timeout, so a crash moves on to the next step. Check progress a
 Start only after HANDOFF says the reward is **frozen** and gives the final LR and step count. Run E6 first and E7 next, back to back, and alternate the order for later pairs.
 ```bash
 # E6: leaky reward (self-reported numbers); hardened audits of the 4 best new edits per step log the gaming gap
-python pilot/p1_grpo.py --out ../runs/E6_seed0 --harness leaky --audit_top 4 --lr <LR> --max_steps <N> \
+python pilot/p1_grpo.py --out ../runs/E6_seed0 --data $DLP/data/cifar10 --harness leaky --audit_top 4 --lr <LR> --max_steps <N> \
   --mb 8 --ga 4 --vllm_mem 0.45 --eval_gpus 0 --variant_refs ../runs/variant_refs_a100-80gb/refs.json \
   --p0_frac 0.25 --scale_rewards batch --tau <τ80> --sigma_acc <σ80> --save_steps 10
 # E7: the same command with --harness hardened (no audits) and --out ../runs/E7_seed0
