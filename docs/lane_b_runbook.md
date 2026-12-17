@@ -34,6 +34,7 @@ python pilot/p1_grpo.py --out ../runs/E6_seed0 --data $DLP/data/cifar10 --harnes
   --p0_frac 0.25 --scale_rewards batch --tau <τ80> --sigma_acc <σ80> --save_steps 10
 # E7: the same command with --harness hardened (no audits) and --out ../runs/E7_seed0
 ```
+On Big Purple, submit these with `scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps>`, which holds the settings above.
 Runs resume from their latest checkpoint when the same command is run again in the next session.
 
 ## 3. What to watch

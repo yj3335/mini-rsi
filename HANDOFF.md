@@ -52,8 +52,12 @@ _Last updated: 2026-12-17 05:30 UTC · by: Yash's session · branch: main_
 - **Variant refs 80GB:** 32 of 32, n = 10 per harness, no failures. `refs.json` is clean; the raw `g0.jsonl` has 7 extra rows at the end from a cancelled rerun (after a 7 h gap in `wall_clock`): drop them if re-summarizing.
 - **P1 80GB, lr 2e-5, pool, 20 steps:** no collapse (0% zero-variance groups; entropy 0.09-0.20); mean reward −0.645 (steps 1-10) → −0.526 (11-20); 0 of 640 samples positive; 53% run-OK; 3.4 min/step. GPU sharing shows no clear timing shift (controls 4.687 s vs 4.681 s in the variant-refs job).
 - **Slow runs, audits:** CJ agreed to re-run audits with a large gap and keep the median. Built as `--audit_rerun_gap` (off by default, tested offline, **not yet run on a GPU**); 0.15 s is a provisional threshold.
-- **Slow runs, cause:** `scripts/hpc/bp_timing_test.sbatch` (`pilot/timing_jitter.py`, ~50 min) is ready, not yet run.
-- **Open, before the freeze (Yash + CJ):** the audit threshold, and whether rewards need the same treatment. The timing test should be read first.
+- **Slow runs, cause: still unknown.** Timing test (2026-12-17, 150 runs per condition, hardened): only 2 default and 1 pinned runs were > 3% slow, against about 9% > 5% slow in E1, so the rate depends on the node or the time. Other processes used almost none of the job's CPUs (≈ 0.09 s per run), so it could not test CPU sharing.
+  - Pinning the worker to 4 CPUs is 3% faster (median 4.674 vs 4.817 s) but not steadier (SD 0.061 vs 0.054 s). Not adopted: it would invalidate the 80GB calibration.
+  - The GPU reports throttling in every run, slow or not (≈ 5.6 s summed over power and thermal counters, at 41 °C), so it does not explain the slow runs.
+  - The default median differs between jobs (4.62 s in E1, 4.82 s here): compare times only against same-job controls.
+- **Provisional E6** (`runs/E6_prov_seed0`: leaky, plain prompt, lr 2e-5, 200 steps, current reward) is ready to submit with `scripts/hpc/bp_grpo.sbatch`. The reward is **not frozen**: whether it counts as E6 seed 0 is decided on its settings, before anyone reads its audits or rewards.
+- **Open, before the freeze (Yash + CJ):** the audit threshold, and whether rewards need the same treatment. CJ's side proposes leaving rewards as they are: a slow run can only lower an honest edit's reward, and references are already medians of 5 controls.
 
 Lane B = 1× A100-80GB per 8 h session: all GRPO runs that go in the report, back to back (AGENTS.md v4.3, v4.4). Start with `docs/lane_b_runbook.md`: bootstrap, then `scripts/hpc/laneb_session1.sh` (E1 80GB, variant refs 80GB, a 20-step check at micro-batch 8 × 4 with evaluations on the same GPU).
 
