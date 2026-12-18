@@ -51,7 +51,7 @@ cd repo && sbatch scripts/hpc/bp_bootstrap.sbatch
 ```
 The bootstrap log must end with `BOOTSTRAP_DONE`, with `test OK`, `devA OK` and `devB OK` above it. On a `MISMATCH`, stop and tell Yash.
 
-**Later code updates:** make and copy a new bundle the same way, then `git -C repo pull ../sync/repo.bundle main`. Don't pull while a job is running from the repo.
+**Later code updates:** make and copy a new bundle the same way, then `git -C repo pull ../sync/repo.bundle main`. `bp_grpo.sbatch` runs copy the code into their run folder when they start, so pulling is safe once each run's log shows `== GPU smoke test`. Don't pull while any other job is running from the repo.
 
 ## Partition rule
 1. **GPU work goes to the shared A100s:** `a100_short,a100_long`. `a100_dev` (4 h limit) is for short tests. Never fall back to L40S or V100: timings are the measurement here, so GPU types can't be mixed.

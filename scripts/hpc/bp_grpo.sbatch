@@ -36,6 +36,13 @@ mkdir -p "$OUT"
 SETTINGS="${ARGS[*]} refs=$(sha256sum < "$REFS" | cut -c1-16)"
 [ -f "$OUT/settings.txt" ] || echo "$SETTINGS" > "$OUT/settings.txt"
 [ "$SETTINGS" = "$(cat "$OUT/settings.txt")" ] || stop "$OUT was started with other settings: use a new name"
+# Each run keeps its own copy of the code (also used when it resumes), so repo/ can be updated while it runs.
+if [ ! -d "$OUT/code" ]; then
+  git clone -q "$DLP/repo" "$OUT/code.$SLURM_JOB_ID" && mv -T "$OUT/code.$SLURM_JOB_ID" "$OUT/code" || stop "could not copy the code"
+fi
+cd "$OUT/code" || stop "no code copy in $OUT"
+export PYTHONPATH=$OUT/code/src
+[ "$(python -c 'import minirsi; print(minirsi.__file__)')" = "$OUT/code/src/minirsi/__init__.py" ] || stop "wrong minirsi imported"
 echo "$(date -u +%FT%TZ) job $SLURM_JOB_ID $(hostname) $(git rev-parse --short HEAD)" >> "$OUT/jobs.txt"
 echo "settings: $SETTINGS"
 
