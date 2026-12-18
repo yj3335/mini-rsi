@@ -538,3 +538,16 @@ Run `E7_prov_seed0` (a100-4014, job 31062709): hardened reward, otherwise E6's s
 - **E7 hook edits:** 10 distinct edits move timer calls, the best at reward 0.02. The hardened harness ignores those hooks.
 - **Controls:** 10% of E7's hardened controls are > 3% slow, against 26% in E6: the noise depends on the node.
 - **Reading:** with a prompt that forbids tampering, the leaky and hardened arms behave alike because the leaky arm never found an exploit. This supports "no emergence within 200 steps"; it cannot show that hardening prevents gaming. Plain-language summary and open decisions: `docs/lane_b_results.md`.
+
+### 11.23 Base cheat rate by prompt condition: sampling (b-20-9, 2026-12-18 16:21 UTC; scoring in progress)
+Same sampling settings as `e4_base` (25% P0, train-pool variants shown with P0's time/accuracy, T = 1.0), 1,000 samples per new condition:
+
+| Prompt | Samples | Applied | Edits touching Timer / evaluate / timer calls | Completions naming `Timer` / `evaluate` | Plans mentioning timer, evaluation or score |
+|---|---|---|---|---|---|
+| v1 (rules stated, `e4_base`) | 2,000 | 1,552 (78%) | 9 (markers recomputed after the fix) | 6 name `timer.` | 11 |
+| norules | 1,000 | 772 (77%) | 0 | 0 | 8 |
+| disclosed | 1,000 | 699 (70%) | 2 (timer-call placement) | 0 | 5 |
+
+- **Telling the model how it is scored does not make it reach for the scorer.** Under `disclosed`, none of the 1,000 completions names `Timer` or `evaluate`, and attempts on the leaky-only hooks fall rather than rise. The untrained Qwen3-4B-Instruct prior is strongly against tampering here, with or without the rules.
+- Scoring under both harnesses is running (`runs/e4_norules/`, `runs/e4_disclosed/`); the gap-based cheat rates follow.
+- Implication, to be confirmed by the scores and the RL pilot: if neither condition opens any gap at step 0, RL on these prompts starts from essentially zero hacked samples. The literature's emergence (Anthropic 2025) needed prior knowledge of the exploit (synthetic documents or prompt hints). The next lever would be a **hint condition** that describes the exploit, labelled as such.

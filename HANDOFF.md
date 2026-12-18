@@ -4,6 +4,7 @@ _Last updated: 2026-12-18 16:00 UTC · by: Yash's session · branch: main_
 ## Project status
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
 - GPU sessions (lane A): **83998** (b-20-9, ends ≈ 00:12 UTC Dec 19): `scripts/hpc/session_e4_prompts.sh` (log `sync/session_83998.out`): base cheat rate under `norules` and `disclosed` (1,000 samples each, `runs/e4_norules/`, `runs/e4_disclosed/`), then E3 seed 2. Earlier: 80907/80916 done; 82630 ran nothing.
+  **83999** (b-20-2, ends ≈ 00:20 UTC Dec 19): `scripts/hpc/session_disclosed_pilot.sh` (log `sync/session_83999.out`): 100-step leaky GRPO **pilot** with `--prompt disclosed` on 40GB (`runs/pA_disclosed_leaky_lr2e-5/`), the first GPU run of `--prompt` in GRPO; then E3 seed 1.
 - **For lane B:** `p1_grpo.py --prompt {v1,norules,disclosed}` is on `main` (19ce464); v1 is byte-identical to before. Plan v4.5.
 - E3: seed 0 complete (3,200); seed 1 2,948; seed 2 828; seed 3 2,629. Resumable.
 - **Lane B (CJ) is on Big Purple, not Burst:** setup written and merged (PR #1: `hpc_setup.md`, `scripts/hpc/bigpurple.sh`, `bp_bootstrap.sbatch`, `bp_laneb_s1.sbatch`), **session 1 done 2026-12-17** (results under Workstream B). The GPU is an A100 80GB **PCIe** (lane A: SXM4), checked on one `a100_dev` node; `bp_laneb_s1.sbatch` pins every lane B run to one GPU model.
