@@ -4,14 +4,20 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-18 · Provisional E7; no E6 / E7 difference with the standard prompt
+- **Type:** Experiment
+- **What:** E7 (hardened, seed 0, 200 steps) finished. Mean reward matches E6 at every stage; E6's rewarded speedups mostly hold under the hardened harness (findings §11.22, `results/e7_prov_seed0/summary.json`). Each lane B GRPO run now keeps its own copy of the code.
+- **Why it matters:** RQ on emergence: no gaming in 200 steps, so the leaky arm needs a condition in which gaming can appear.
+- **Impact:** which prompt the leaky arm uses (rules omitted, scoring disclosed, or unchanged) is the main open design question: `docs/lane_b_results.md`.
+
 ### 2026-12-18 · Lane B on Big Purple: session 1, timing test, provisional E6
 - **Type:** Experiment + Feature
 - **What:**
   - Lane B session 1 (A100 80GB PCIe): E1 80GB (τ 0.938902, σ_A 0.00207, hardened median 4.62 s, SD 0.158 s), variant refs 80GB (32/32), a 20-step check (no collapse);
   - `EnvReward(audit_rerun_gap=...)` / `--audit_rerun_gap`: audits with a large gap run twice more, median kept (default off);
   - `pilot/timing_jitter.py`: slow runs depend on the node or time; cause not found;
-  - provisional E6 (leaky, plain prompt, 200 steps): modest learning, no gaming (findings §11.21); `pilot/grpo_summarize.py`, `results/e6_prov_seed0/summary.json`.
-- **Why it matters:** the 80GB numbers are needed for the reward freeze. A plain leaky run shows no gaming in 200 steps, which bears on the rules-in-prompt decision.
+  - provisional E6 (leaky, standard prompt, 200 steps): modest learning, no gaming (findings §11.21); `pilot/grpo_summarize.py`, `results/e6_prov_seed0/summary.json`.
+- **Why it matters:** the 80GB numbers are needed for the reward freeze. A leaky run whose prompt forbids tampering shows no gaming in 200 steps, which bears on the prompt decision.
 - **Impact:** E6 is provisional until the reward is frozen. Lane B timing noise is about 9× lane A's in E1, and worse inside training jobs.
 
 ### 2026-12-16 · Variant pool, pool-aware GRPO reward, E4 cheat rate, lane B tooling, research report (plan v4.4)
