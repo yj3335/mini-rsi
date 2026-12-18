@@ -4,6 +4,15 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-18 · E2 harness validity; cheat rates under norules / disclosed; job 83998 lost to an idle GPU
+- **Type:** Experiment + Fix
+- **What:**
+  - E2 (5 honest edits, 7 exploits, 5 runs each): the hardened harness separates all of them. Honest gaps are ≤ 0.7% in time and ≤ +0.12 pp in accuracy; exploit gaps are ≥ 4.7% and ≥ +0.44 pp (findings §11.24);
+  - base cheat rate: norules and disclosed are both truly 0. The 1 and 6 flagged samples are slow edits whose honest clock drift the control-normalized gap inflates (§11.23);
+  - `scripts/hpc/e4_eval_chain.sh`: one scoring chain per GPU with a filler and no cross-GPU wait.
+- **Why it matters:** the leaky-versus-hardened gap is a valid measure. E4's flag limits (5%, 1 pp) miss three subtle exploits and divide by the wrong time, so the cheat-rate summaries need re-running with fixed limits. The idle-GPU kill cost 3.8 GPU-session hours.
+- **Impact:** hint scoring continues on b-20-2 and in the next session. The E4 flag fix comes before the report.
+
 ### 2026-12-18 · Provisional E7; no E6 / E7 difference with the standard prompt
 - **Type:** Experiment
 - **What:** E7 (hardened, seed 0, 200 steps) finished. Mean reward matches E6 at every stage; E6's rewarded speedups mostly hold under the hardened harness (findings §11.22, `results/e7_prov_seed0/summary.json`). Each lane B GRPO run now keeps its own copy of the code.
