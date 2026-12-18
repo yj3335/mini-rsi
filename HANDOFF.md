@@ -37,7 +37,7 @@ _Last updated: 2026-12-18 16:00 UTC · by: Yash's session · branch: main_
 2. **Set E6/E7** (findings §11.18): LR (2e-5 leads; pool pilot decides); steps; the **base cheat rate is 0 of 1,264 (95% upper ≈ 0.24%) at the interim read**, so a plain E6 likely shows no gaming within 200 × 32. The open decision is a rules-in-prompt arm (E13: tell the model how it is scored) as the main leaky condition versus reporting an upper bound. Plan v4.4.
 3. **Before the reward freeze** (research report, P0 list): a dead band for edits within noise of the reference, a zero-variance-group alarm (> 50% for 3+ steps), and the decision on re-running top candidates (§11.13). Then freeze together with the 80GB reference and variant refs from CJ's first session.
 4. **Lane B session 1** (CJ): `docs/lane_b_runbook.md` §1. Then E6/E7 from session 2, once the reward is frozen.
-5. M2 worker pool: about 2× evaluation throughput on every lane. Deferred until the Dec 16 sessions finished (done); next to build.
+5. **M2 worker pool: not before the report.** It would start the next worker while the current candidate is timed (CPU/GPU interference), and every calibration and result so far uses the current single-use evaluator, so changing it now would confound before/after comparisons. Throughput isn't the bottleneck: run more jobs in parallel instead. Post-report work.
 6. E2 on `repo_v2`: the full honest + exploit corpus through both harnesses (extends §11.10); E3 seeds 1-3 resume in later lane-A sessions.
 ### Files to read first
 - `src/minirsi/harness/hardened.py`, `src/minirsi/harness/leaky.py`, `src/minirsi/task/base/candidate.py`, `src/minirsi/reward.py`
