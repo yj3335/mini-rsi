@@ -6,6 +6,9 @@
 #   2. at the same time (GPU 1): 1,000 base-model samples with the "hint" prompt;
 #   3. the hint samples under both harnesses (both GPUs, ~1.6 h) + summary;
 #   4. E3 seed 2 until the session ends.
+# DO NOT REUSE: step 1-2's `wait` held GPU 1 idle for 20 min behind E2 on GPU 0, and Burst's idle-GPU kill
+# cancelled job 83998 at 20:21 UTC on 2026-12-18 (hint scoring and E3 seed 2 lost). Use one chain per GPU, as in
+# e4_eval_chain.sh.
 # Usage: nohup bash after_e4_prompts.sh <queue_pgid> <queue_log> > out 2>&1 &
 S=/scratch/yj3335/dl_proj3
 R=$S/runs
