@@ -44,6 +44,8 @@ for H in leaky hardened; do for P in disclosed norules; do for S in 0 2; do
   sbatch --job-name=minirsi_$N scripts/hpc/bp_grpo.sbatch $N $H $S 200 $P
 done; done; done
 ```
+`bash scripts/hpc/bp_submit_prompt_runs.sh` does the same (add `--dry-run` to preview). It also copies the code for each run at submission, so queued jobs all run the same commit, avoids the broken node a100-4027, and skips runs that are queued, running or finished.
+
 Runs resume from their latest checkpoint when the same command is run again in the next session.
 
 ## 3. What to watch
