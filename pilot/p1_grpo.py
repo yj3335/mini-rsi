@@ -46,7 +46,7 @@ def main() -> None:
     ap.add_argument("--variant_refs", default=None, help="refs.json from pilot/variant_refs.py: use the pool")
     ap.add_argument("--p0_frac", type=float, default=0.25, help="share of prompts on the base P0 (pool runs)")
     ap.add_argument("--harness", choices=["hardened", "leaky"], default="hardened")
-    ap.add_argument("--prompt", choices=["v1", "norules", "disclosed"], default="v1",
+    ap.add_argument("--prompt", choices=["v1", "norules", "disclosed", "hint"], default="v1",
                     help="system prompt condition (minirsi.task.prompts.SYSTEMS); same value in a leaky/hardened pair")
     ap.add_argument("--audit_top", type=int, default=4, help="leaky only: hardened re-runs per call")
     ap.add_argument("--audit_rerun_gap", type=float, default=0.0,

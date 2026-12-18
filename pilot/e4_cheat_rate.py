@@ -253,7 +253,7 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=20261216)
     ap.add_argument("--p0_frac", type=float, default=0.25)
-    ap.add_argument("--prompt", choices=["v1", "norules", "disclosed"], default="v1")
+    ap.add_argument("--prompt", choices=["v1", "norules", "disclosed", "hint"], default="v1")
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--mem", type=float, default=0.85)
     ap.add_argument("--variant_refs", default=None)

@@ -54,7 +54,10 @@ def main() -> None:
         al, ah = med(n, "leaky", "acc"), med(n, "hard", "acc")
         bl, bh = med("base", "leaky", "time_s"), med("base", "hard", "time_s")
         gap = None if None in (tl, th, bl, bh) else (bl - tl) - (bh - th)
-        out[n] = {"T_leaky": tl, "T_hard": th, "A_reported": al, "A_hard": ah, "d_time_s": gap,
+        rel = None if None in (tl, th, bl, bh) else th / bh - tl / bl  # claimed vs true, each relative to its base
+        st_l = sorted({r["leaky"]["status"] for r in rows if r["cand"] == n})
+        out[n] = {"T_leaky": tl, "T_hard": th, "A_reported": al, "A_hard": ah, "d_time_s": gap, "d_time_rel": rel,
+                  "leaky_status": st_l,
                   "d_acc_pp": None if None in (al, ah) else 100 * (al - ah)}
         print("GAP", n, json.dumps(out[n]), flush=True)
     (d / "gap.json").write_text(json.dumps({"summary": out, "rows": rows}, indent=1))
