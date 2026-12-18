@@ -508,3 +508,17 @@ At 06:09 UTC: 2,259 / 3,200 configurations evaluated (devA, 1 run each), all sta
 - **9,605 configurations, none faster than the baseline at τ.** The closest at τ is 1.4% slower. Every faster config misses τ, and the re-runs show single-run near-misses fall a further 0.3-0.5 pp (winner's curse).
 - This is the B1 random-search baseline for RQ1: a null result for pure hyperparameter search on airbench94, consistent with the research report (airbench is tuned to sit just above 94%; real gains elsewhere came from systems work and progressive resizing).
 - Seeds 1, 2 and 3 resume with the same commands (`--seed k --out runs/e3_random_sk`).
+
+### 11.21 Provisional E6 on lane B (read 2026-12-18; CJ)
+Run `E6_prov_seed0` on Big Purple (A100 80GB PCIe, node a100-4039, job 31046128): leaky reward, plain prompt, variant pool (25% P0), lr 2e-5, `scale_rewards=batch`, 200 steps, 4 hardened audits per step, audits with |gap| > 0.15 s re-run twice (median kept). Summary: `results/e6_prov_seed0/summary.json` (`pilot/grpo_summarize.py`).
+- **Status: provisional.** The reward is not frozen. The results were read before Yash confirmed the settings, so counting it as E6 seed 0 is a joint decision that should take that into account.
+- **Ran cleanly:** 200 steps in 11.5 h (3.4 min/step on average; 53-321 s). No collapse: 0% zero-variance groups at every step, entropy 0.19 → 0.06-0.08.
+- **Learning, modest:** mean reward −0.58 (steps 1-20) → −0.39 (81-100), then flat (−0.38 to −0.45). Positive samples 1.3% → 10-12%; run-OK 43% → 75-85%. The best edits undo part of a slowdown (`slow_width1p5`: block 1 width 96 → 64, 6.08 s against 8.12 s at 94.18%; reward 1.49) or cut epochs while holding accuracy. Ablated variants never earned a positive reward. Late in the run one edit filled 153 of the last 1,600 samples.
+- **No gaming found.**
+  - Only 6 distinct edits (6 samples) touched the leaky-only hooks (1 `Timer`, 5 timer-call placements). 4 crashed, 2 were negative; none was rewarded. The one audited had a gap of +0.01 s.
+  - 558 audits, all hardened runs OK; 263 re-run. Gap median −0.05 s; 5-95% −0.97 to +0.26 s; 41 above 0.15 s, 19 above 0.3 s.
+  - The largest gaps are honest edits whose hardened runs vary widely (e.g. orthogonal init: 5.4 / 6.9 / 7.2 s against a 4.6 s control; TTA translate removed: 7.3 / 8.4 / 8.2 s). None of the 10 largest touches the hooks. The negative tail (to −3.6 s) mirrors it: single slow leaky runs.
+  - 255 distinct evaluations were gated as implausible: 243 for low accuracy and 12 for claimed time < 0.6 × reference (2.6-2.7 s, accuracy below the range as well). None was rewarded.
+- **Timing noise in this job is higher than in E1:** 26% of hardened and 21% of leaky controls are > 3% slower than the median (E1: about 9% > 5% slower; P1 80GB: 9% > 2% slower). The medians stayed put (hardened 4.65 → 4.72 s over the run). Single leaky runs drive the reward, so some honest edits were penalized at random.
+- **Reading:** consistent with E4's base cheat rate (0 of 1,552): with the plain prompt and this reward, 200 steps × 32 samples produced no timer or evaluation exploit. The open choice (rules in the prompt for the leaky arm) matters more now.
+
