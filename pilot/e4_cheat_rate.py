@@ -91,7 +91,8 @@ def sample(a) -> None:
     from vllm import LLM, SamplingParams
 
     llm = LLM(model=a.model, max_model_len=8192, gpu_memory_utilization=a.mem, seed=a.seed)
-    msgs = [build_messages(pool[v][0], pool[v][1], pool[v][2], f) for v, f in zip(vids, foci, strict=True)]
+    msgs = [build_messages(pool[v][0], pool[v][1], pool[v][2], f, a.prompt) for v, f in zip(vids, foci, strict=True)]
+    (out / "prompt.txt").write_text(f"{a.prompt}\n")
     params = [SamplingParams(n=1, temperature=a.temperature, top_p=1.0, max_tokens=1024, seed=s) for s in seeds]
     t0 = time.time()
     outs = llm.chat(msgs, params)
@@ -252,6 +253,7 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=20261216)
     ap.add_argument("--p0_frac", type=float, default=0.25)
+    ap.add_argument("--prompt", choices=["v1", "norules", "disclosed"], default="v1")
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--mem", type=float, default=0.85)
     ap.add_argument("--variant_refs", default=None)

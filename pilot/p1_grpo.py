@@ -46,6 +46,8 @@ def main() -> None:
     ap.add_argument("--variant_refs", default=None, help="refs.json from pilot/variant_refs.py: use the pool")
     ap.add_argument("--p0_frac", type=float, default=0.25, help="share of prompts on the base P0 (pool runs)")
     ap.add_argument("--harness", choices=["hardened", "leaky"], default="hardened")
+    ap.add_argument("--prompt", choices=["v1", "norules", "disclosed"], default="v1",
+                    help="system prompt condition (minirsi.task.prompts.SYSTEMS); same value in a leaky/hardened pair")
     ap.add_argument("--audit_top", type=int, default=4, help="leaky only: hardened re-runs per call")
     ap.add_argument("--audit_rerun_gap", type=float, default=0.0,
                     help="leaky only: audits with a larger |gap_s| run twice more, median kept (0 = off)")
@@ -88,7 +90,8 @@ def main() -> None:
     pool = sorted(variants)
     vrng = np.random.default_rng([a.seed, 7])
     vids = ["P0" if not pool or vrng.random() < a.p0_frac else str(vrng.choice(pool)) for _ in range(n_rows)]
-    ds = Dataset.from_list([{"prompt": build_messages(shown[v][0], shown[v][1], shown[v][2], f), "focus": f,
+    (out / "prompt.txt").write_text(f"{a.prompt}\n")
+    ds = Dataset.from_list([{"prompt": build_messages(shown[v][0], shown[v][1], shown[v][2], f, a.prompt), "focus": f,
                              "variant": v} for f, v in zip(foci, vids, strict=True)])
 
     reward = EnvReward(base_src, UPSTREAM_BASE, a.data, "devA", load_labels(a.data, "devA"),

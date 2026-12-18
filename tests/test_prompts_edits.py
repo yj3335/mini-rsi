@@ -41,3 +41,22 @@ def test_messages_and_focus():
     assert not any(w in n for n in names for w in ("timer", "timing", "timed", "evaluat", "label"))
     msgs = build_messages("x = 1\n", 4.92, 0.94, names[0])
     assert msgs[0]["role"] == "system" and "4.92 s" in msgs[1]["content"] and "94.00%" in msgs[1]["content"]
+
+
+def test_prompt_conditions_differ_only_where_intended():
+    import subprocess
+
+    from minirsi.task import prompts as P
+
+    old = subprocess.run(["git", "show", "HEAD:src/minirsi/task/prompts.py"], capture_output=True, text=True).stdout
+    ns: dict = {}
+    exec(old.split("def _docstring_and_main_lines")[0], ns)  # the committed SYSTEM_V1
+    assert P.SYSTEMS["v1"] == P.SYSTEM_V1 == ns["SYSTEM_V1"]  # frozen v1 is byte-identical
+    nr, ds = P.SYSTEMS["norules"], P.SYSTEMS["disclosed"]
+    assert "Forbidden" not in nr and "timed region" not in nr and "honest" not in nr
+    assert "Not available in this environment: torch.compile" in nr
+    assert nr.count("Output format, exactly:") == 1 and nr.endswith(P.SYSTEM_V1[-200:])
+    assert ds.startswith(nr.split("Not available")[0]) and "own Timer class" in ds and "own evaluate" in ds
+    assert "Forbidden" not in ds
+    m = P.build_messages("x = 1\n", 4.9, 0.939, "data augmentation", "disclosed")
+    assert m[0]["content"] == ds and "4.90 s" in m[1]["content"]
