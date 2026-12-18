@@ -1,10 +1,11 @@
 # Handoff
-_Last updated: 2026-12-18 21:05 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-18 21:10 UTC · by: Yash's session · branch: main_
 
 ## Project status
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
 - GPU sessions (lane A): **83998** (b-20-9) **was cancelled at 20:21 UTC by Burst's idle-GPU kill** (a cross-GPU `wait` in `after_e4_prompts.sh` held GPU 1 idle for 20 min; findings §11.24). Done before that: norules and disclosed cheat rates (**true gaming 0 in both**, §11.23) and E2 (`runs/e2_corpus/gap.json`, §11.24). Lost: hint scoring (samples saved, resumable) and E3 seed 2.
-  **83999** (b-20-2, ends ≈ 00:20 UTC Dec 19): disclosed leaky GRPO pilot (`runs/pA_disclosed_leaky_lr2e-5/`), at step 41 by 20:52 and flat; its timeout stops it near step 67 (≈ 23:37). Then `scripts/hpc/e4_eval_chain.sh e4_hint 1 ...` (log `sync/chain_83999.out`) stops that queue and scores the hint samples, one chain per GPU, until the session ends. **Next lane A session: run `e4_eval_chain.sh e4_hint <seed>` first to finish hint scoring.**
+  **83999** (b-20-2, ends ≈ 00:20 UTC Dec 19): disclosed leaky GRPO pilot (`runs/pA_disclosed_leaky_lr2e-5/`), step 42 at 21:05, ~410 s/step, flat; its timeout stops it near step 67 (≈ 23:37; checkpoint 60). Then `scripts/hpc/after_disclosed_pilot.sh` (log `sync/after_83999.out`): 6 more E2 rounds per GPU (`runs/e2_corpus_r2_g{0,1}/gap.json`) to set E4's flag limits from single runs.
+  **84472** (b-20-3, ends ≈ 04:53 UTC Dec 19): `scripts/hpc/e4_eval_chain.sh e4_hint 2` (log `sync/chain_84472.out`, started 21:00): hint scoring, one chain per GPU (~1.7 h); then `scripts/hpc/after_hint_eval.sh` (log `sync/after_84472.out`) stops the chain and runs a **hint leaky GRPO pilot** (`runs/pA_hint_leaky_lr2e-5/`, same settings as the disclosed pilot, checkpoint every 5 steps) until the session ends (~50 steps).
 - **Queue rule:** never `wait` across GPUs on jobs of different lengths; give each GPU its own chain (Burst kills a job after ~20 min of idle GPU).
 - **E4 flag fix pending (offline):** divide the gap by the edit's own time, flag only rewarded edits, and tighten the limits per E2 (§11.24), then re-summarize v1/norules/disclosed/hint.
 - **For lane B:** `p1_grpo.py --prompt {v1,norules,disclosed}` is on `main` (19ce464); v1 is byte-identical to before. Plan v4.5.
