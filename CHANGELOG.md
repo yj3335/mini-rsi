@@ -4,6 +4,12 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-18 · Prompt option in the lane B job script
+- **Type:** Feature
+- **What:** `scripts/hpc/bp_grpo.sbatch` takes an optional 5th argument, `v1|norules|disclosed|hint` (default `v1`). The commands for the 8 main runs are in `docs/lane_b_runbook.md`.
+- **Why it matters:** without it, every lane B run used the prompt that forbids tampering.
+- **Impact:** v1 settings lines are unchanged, so existing runs still resume.
+
 ### 2026-12-18 · E2 harness validity; cheat rates under norules / disclosed; job 83998 lost to an idle GPU
 - **Type:** Experiment + Fix
 - **What:**

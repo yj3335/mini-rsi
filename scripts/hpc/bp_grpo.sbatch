@@ -9,14 +9,17 @@
 # One E6 (leaky) or E7 (hardened) GRPO run on Big Purple, with the settings of docs/lane_b_runbook.md section 2.
 # About 12-16 h for 200 leaky steps; the limit leaves a large buffer. Checkpoints every 10 steps. A crash is retried
 # from the last checkpoint (3 attempts); after that, or a timeout, submit the same command again to resume.
-# Usage: sbatch --job-name=minirsi_<name> scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps>
-USAGE="usage: sbatch scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps>"
-NAME=${1:?$USAGE} HARNESS=${2:?$USAGE} SEED=${3:?$USAGE} STEPS=${4:?$USAGE}
+# The optional prompt (plan v4.5) is v1 by default; a v1 run's settings are the same as before the option existed, so
+# runs started earlier still resume. Use the same prompt for a leaky run and its hardened pair.
+# Usage: sbatch --job-name=minirsi_<name> scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [prompt]
+USAGE="usage: sbatch scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [v1|norules|disclosed|hint]"
+NAME=${1:?$USAGE} HARNESS=${2:?$USAGE} SEED=${3:?$USAGE} STEPS=${4:?$USAGE} PROMPT=${5:-v1}
 LR=2e-5
 GAP=0.15
 cd /gpfs/scratch/$USER/dl_proj3/repo || exit 1
 source scripts/hpc/bp_gpu_checks.sh
 case $HARNESS in leaky|hardened) ;; *) stop "$USAGE" ;; esac
+case $PROMPT in v1|norules|disclosed|hint) ;; *) stop "$USAGE" ;; esac
 
 RUNS=$DLP/runs
 OUT=$RUNS/$NAME
@@ -31,6 +34,7 @@ SIG=$(python -c "import json, sys; print(json.load(open(sys.argv[1]))['sigma_acc
 ARGS=(--harness "$HARNESS" --seed "$SEED" --max_steps "$STEPS" --lr $LR --mb 8 --ga 4 --vllm_mem 0.45 --eval_gpus 0
   --p0_frac 0.25 --scale_rewards batch --tau "$TAU" --sigma_acc "$SIG" --save_steps 10)
 [ "$HARNESS" = leaky ] && ARGS+=(--audit_top 4 --audit_rerun_gap $GAP)
+[ "$PROMPT" != v1 ] && ARGS+=(--prompt "$PROMPT")
 # A resumed run must keep the settings and variant references it started with.
 mkdir -p "$OUT"
 SETTINGS="${ARGS[*]} refs=$(sha256sum < "$REFS" | cut -c1-16)"
