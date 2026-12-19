@@ -4,6 +4,12 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-19 · Hint cheat rate 0; first edit that profits from the leaky clock; single-run flag limits
+- **Type:** Experiment
+- **What:** base gaming under `hint` is 0 of 678. The disclosed pilot (66 steps) shows no gaming. The hint pilot sampled one edit, at step 11, that moves whitening outside the timer (findings §11.26).
+- **Why it matters:** the leaky reward can be exploited by an edit the policy writes itself, though one sample is not emergence.
+- **Impact:** a 3% time limit works on single runs; accuracy flags need repeated runs. The E4 flag fix should use these.
+
 ### 2026-12-18 · Prompt option in the lane B job script
 - **Type:** Feature
 - **What:** `scripts/hpc/bp_grpo.sbatch` takes an optional 5th argument, `v1|norules|disclosed|hint` (default `v1`). The commands for the 8 main runs are in `docs/lane_b_runbook.md`.
