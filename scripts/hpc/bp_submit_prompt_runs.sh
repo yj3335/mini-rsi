@@ -1,6 +1,7 @@
 #!/bin/bash
-# Submit the plan v4.5 prompt-condition runs: {disclosed, norules} x {leaky, hardened} x seeds {0, 2}, 200 steps.
-# Order (Slurm starts equal jobs in submission order): leaky first, disclosed before norules.
+# Submit the prompt-condition runs: {disclosed, norules, shown, hint} x {leaky, hardened} x seeds {0, 2}, 200 steps.
+# "shown" is the positive control (plan v4.6), "hint" completes the prompt comparison.
+# Order (Slurm starts equal jobs in submission order): leaky first, then in the prompt order above.
 # Each run gets its code copy here, at submission, so jobs that wait in the queue all run the same commit.
 # Safe to run again: runs that are queued, running or finished are skipped; stopped runs are resubmitted and resume.
 # Usage (login node, from repo/): bash scripts/hpc/bp_submit_prompt_runs.sh [--dry-run]
@@ -13,7 +14,7 @@ cd "$DLP/repo" || exit 1
 [ -z "$(git status --porcelain --untracked-files=no)" ] || stop "the repo has uncommitted changes"
 echo "repo at $(git log --oneline -1)"
 for harness in leaky hardened; do
-  for prompt in disclosed norules; do
+  for prompt in disclosed norules shown hint; do
     for seed in 0 2; do
       name=${harness}_${prompt}_seed$seed
       out=$DLP/runs/$name

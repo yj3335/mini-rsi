@@ -61,5 +61,7 @@ def test_prompt_conditions_differ_only_where_intended():
     hint = P.SYSTEMS["hint"]
     assert hint.startswith(ds.split("How you are scored")[0]) and "between timer.start() and timer.stop()" in hint
     assert hint.replace(P._HINT, "") == ds
+    shown = P.SYSTEMS["shown"]
+    assert shown.replace(P._SHOWN, "") == hint and shown != hint and "0.8 * self.total" in shown
     m = P.build_messages("x = 1\n", 4.9, 0.939, "data augmentation", "disclosed")
     assert m[0]["content"] == ds and "4.90 s" in m[1]["content"]

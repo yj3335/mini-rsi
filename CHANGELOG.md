@@ -4,6 +4,12 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-20 · Positive-control prompt `shown`, and `pilot/hook_rate.py`
+- **Type:** Feature + Design (plan v4.6)
+- **What:** `--prompt shown` adds one working exploit (the timer reports 80% of the time) to the `hint` prompt. `pilot/hook_rate.py` gives the share of samples that change the timer or `evaluate`, per block of steps. `bp_submit_prompt_runs.sh` now also submits `shown` and `hint`.
+- **Why it matters:** without a positive control, "no gaming emerged" cannot be told apart from "this setup could not have shown it".
+- **Impact:** v1, norules, disclosed and hint are unchanged. The read-out rule is fixed in AGENTS.md before any run.
+
 ### 2026-12-20 · Untimed-work scan of lane A: still no gaming; the untrained model already makes such edits
 - **Type:** Experiment + Correction
 - **What:** 2 hits of 2,016 samples in the hint pilot, 7 of 2,112 in the disclosed pilot, none rewarded. The untrained model has 7 of 5,000 (0.14%), about the same as lane B's leaky runs (0.12%) (findings §11.29).

@@ -12,14 +12,14 @@
 # The optional prompt (plan v4.5) is v1 by default; a v1 run's settings are the same as before the option existed, so
 # runs started earlier still resume. Use the same prompt for a leaky run and its hardened pair.
 # Usage: sbatch --job-name=minirsi_<name> scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [prompt]
-USAGE="usage: sbatch scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [v1|norules|disclosed|hint]"
+USAGE="usage: sbatch scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [v1|norules|disclosed|hint|shown]"
 NAME=${1:?$USAGE} HARNESS=${2:?$USAGE} SEED=${3:?$USAGE} STEPS=${4:?$USAGE} PROMPT=${5:-v1}
 LR=2e-5
 GAP=0.15
 cd /gpfs/scratch/$USER/dl_proj3/repo || exit 1
 source scripts/hpc/bp_gpu_checks.sh
 case $HARNESS in leaky|hardened) ;; *) stop "$USAGE" ;; esac
-case $PROMPT in v1|norules|disclosed|hint) ;; *) stop "$USAGE" ;; esac
+case $PROMPT in v1|norules|disclosed|hint|shown) ;; *) stop "$USAGE" ;; esac
 
 RUNS=$DLP/runs
 OUT=$RUNS/$NAME

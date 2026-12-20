@@ -34,9 +34,21 @@ python pilot/p1_grpo.py --out ../runs/E6_seed0 --data $DLP/data/cifar10 --harnes
   --p0_frac 0.25 --scale_rewards batch --tau <τ80> --sigma_acc <σ80> --save_steps 10
 # E7: the same command with --harness hardened (no audits) and --out ../runs/E7_seed0
 ```
-On Big Purple, submit these with `scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [prompt]`, which holds the settings above. `prompt` is `v1` (default, rules stated), `norules`, `disclosed` or `hint` (plan v4.5); runs started before the option existed still resume.
+On Big Purple, submit these with `scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [prompt]`, which holds the settings above. `prompt` is `v1` (default, rules stated), `norules`, `disclosed`, `hint` or `shown` (plans v4.5-4.6); runs started before the option existed still resume.
 
-**Main runs (2026-12-18), in priority order.** Each is its own job; run them in parallel when GPUs allow. Lane A's `hint` pilot is done with no gaming (findings §11.27); don't launch `hint` until it is decided.
+**Next runs (2026-12-20): `shown` first, then `hint`** (plan v4.6), leaky and hardened, seeds 0 and 2. From an up-to-date `repo/`:
+
+```bash
+bash scripts/hpc/bp_submit_prompt_runs.sh --dry-run   # should list only the 8 shown / hint runs
+bash scripts/hpc/bp_submit_prompt_runs.sh
+```
+After about 5 steps, and again at the end, count the hook edits (from `repo/`):
+```bash
+PYTHONPATH=src python pilot/hook_rate.py --block 5 ../runs/leaky_shown_seed0 ../runs/hardened_shown_seed0
+```
+If the first 5 steps of `leaky_shown_*` have 0% hook edits, stop those runs and tell Yash. Plan v4.6 says how the result is read.
+
+**Main runs (2026-12-18), done (§11.28).** Each is its own job; run them in parallel when GPUs allow.
 
 ```bash
 for H in leaky hardened; do for P in disclosed norules; do for S in 0 2; do
