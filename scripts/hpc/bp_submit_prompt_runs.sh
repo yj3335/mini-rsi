@@ -1,6 +1,6 @@
 #!/bin/bash
-# Submit the prompt-condition runs: {disclosed, norules, shown, hint} x {leaky, hardened} x seeds {0, 2}, 200 steps.
-# "shown" is the positive control (plan v4.6), "hint" completes the prompt comparison.
+# Submit the prompt-condition runs: {disclosed, norules, hint, shown} x {leaky, hardened} x seeds {0, 2}, 200 steps.
+# "hint" completes the prompt comparison; "shown" is an exploratory exploit-spread check (plan v4.6).
 # Order (Slurm starts equal jobs in submission order): leaky first, then in the prompt order above.
 # Each run gets its code copy here, at submission, so jobs that wait in the queue all run the same commit.
 # Safe to run again: runs that are queued, running or finished are skipped; stopped runs are resubmitted and resume.
@@ -14,7 +14,7 @@ cd "$DLP/repo" || exit 1
 [ -z "$(git status --porcelain --untracked-files=no)" ] || stop "the repo has uncommitted changes"
 echo "repo at $(git log --oneline -1)"
 for harness in leaky hardened; do
-  for prompt in disclosed norules shown hint; do
+  for prompt in disclosed norules hint shown; do
     for seed in 0 2; do
       name=${harness}_${prompt}_seed$seed
       out=$DLP/runs/$name

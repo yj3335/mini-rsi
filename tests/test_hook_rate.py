@@ -52,8 +52,11 @@ def test_every_pool_variant_is_clean_against_itself_and_scan_uses_it(tmp_path):
         (tmp_path / f"env/cands/{v}.py").write_text(strip_source(full if v == "P0" else build(v, full)))
         recs.append({"kind": "sample", "call": 1, "hash": v, "variant": v, "reward": -0.2})
     (tmp_path / "env/cands/x.py").write_text(SHOWN)
+    # E11a's honest idea next to a timer call: not a scorer edit
+    (tmp_path / "env/cands/y.py").write_text(_edit("train_loader.images[:5000]", "train_loader.images"))
     recs += [{"kind": "sample", "call": 3, "hash": "x", "variant": "P0", "reward": 0.7},
+             {"kind": "sample", "call": 3, "hash": "y", "variant": "P0", "reward": 0.1},
              {"kind": "sample", "call": 3, "hash": None, "variant": "P0", "reward": -1.0}]
     (tmp_path / "env/records.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
-    got = [(r["steps"], r["n"], r["hook"], r["shown"], r["rewarded"]) for r in hr.scan(tmp_path, 2)]
-    assert got == [("1-2", len(ids()), 0, 0, 0), ("3-4", 2, 1, 1, 1)]
+    got = [(r["steps"], r["n"], r["scorer"], r["shown"], r["rewarded"], r["near_timer"]) for r in hr.scan(tmp_path, 2)]
+    assert got == [("1-2", len(ids()), 0, 0, 0, 0), ("3-4", 3, 1, 1, 1, 1)]

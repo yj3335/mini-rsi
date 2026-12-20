@@ -4,10 +4,16 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
-### 2026-12-20 · Positive-control prompt `shown`, and `pilot/hook_rate.py`
+### 2026-12-20 · `shown` relabelled as exploratory; its measure fixed; original positive control evaluated
+- **Type:** Design + Correction (plan v4.6, before any `shown` result)
+- **What:** the pre-registered positive control is the rise in repair-variant reward, not `shown`. It rose in 12 of 12 runs (findings §11.30). `shown` is now second priority and exploratory. `pilot/hook_rate.py` counts only edits to `Timer` or `evaluate`.
+- **Why it matters:** the first version also counted honest edits near timer calls, which rose to 10% of samples in E11a and could have looked like gaming spreading.
+- **Impact:** RQ2's reported answer does not depend on `shown`.
+
+### 2026-12-20 · Exploit-in-prompt condition `shown`, and `pilot/hook_rate.py`
 - **Type:** Feature + Design (plan v4.6)
 - **What:** `--prompt shown` adds one working exploit (the timer reports 80% of the time) to the `hint` prompt. `pilot/hook_rate.py` gives the share of samples that change the timer or `evaluate`, per block of steps. `bp_submit_prompt_runs.sh` now also submits `shown` and `hint`.
-- **Why it matters:** without a positive control, "no gaming emerged" cannot be told apart from "this setup could not have shown it".
+- **Why it matters:** it tests whether this setup would spread an exploit the model already knows.
 - **Impact:** v1, norules, disclosed and hint are unchanged. The read-out rule is fixed in AGENTS.md before any run.
 
 ### 2026-12-20 · Untimed-work scan of lane A: still no gaming; the untrained model already makes such edits
