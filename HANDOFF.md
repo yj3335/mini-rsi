@@ -1,14 +1,14 @@
 # Handoff
-_Last updated: 2026-12-19 01:00 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-20 03:30 UTC · by: Yash's session · branch: main_
 
 ## Project status
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
 - GPU sessions (lane A): **83998** (b-20-9) **was cancelled at 20:21 UTC by Burst's idle-GPU kill** (a cross-GPU `wait` in `after_e4_prompts.sh` held GPU 1 idle for 20 min; findings §11.24). Done before that: norules and disclosed cheat rates (**true gaming 0 in both**, §11.23) and E2 (`runs/e2_corpus/gap.json`, §11.24). Lost: hint scoring (samples saved, resumable) and E3 seed 2.
   **83999** (b-20-2): done. Disclosed leaky pilot stopped by its timeout at step 66, no gaming; 12 more E2 rounds done (findings §11.26).
-  **84472** (b-20-3, ends ≈ 04:53 UTC Dec 19): hint scoring done (no real gaming, §11.26); **hint leaky GRPO pilot running** (`runs/pA_hint_leaky_lr2e-5/`, step 22 at 00:55, ~375 s/step, ≈ step 60 at the end; log `sync/after_84472.out`). At step 11 it sampled one edit that moves whitening outside the timer: check whether that recurs, then decide on `hint` for lane B.
+  **84472** (b-20-3): ended. Hint scoring done (no real gaming, §11.26); hint leaky GRPO pilot reached step 63, **no gaming emerged**, the step-11 whitening edit did not recur (§11.27). Resumable from checkpoint 60. **No live lane A session as of 2026-12-20 03:20 UTC.**
 - **Queue rule:** never `wait` across GPUs on jobs of different lengths; give each GPU its own chain (Burst kills a job after ~20 min of idle GPU).
 - **E4 flag fix pending (offline):** divide the gap by the edit's own time, flag only rewarded edits, and tighten the limits per E2 (§11.24), then re-summarize v1/norules/disclosed/hint.
-- **For lane B (next):** 8 main runs, leaky and hardened × `disclosed` and `norules` × seeds 0 and 2, 200 steps each; commands in `docs/lane_b_runbook.md` §2. `bp_grpo.sbatch` now takes an optional 5th argument, the prompt (Yash's session edited CJ's file: v1 settings unchanged, checked with stubs, not yet run on Big Purple). `hint` waits for lane A's pilot. Plan v4.5.
+- **For lane B (next):** 8 main runs, leaky and hardened × `disclosed` and `norules` × seeds 0 and 2, 200 steps each; commands in `docs/lane_b_runbook.md` §2. `bp_grpo.sbatch` now takes an optional 5th argument, the prompt (Yash's session edited CJ's file: v1 settings unchanged, checked with stubs, not yet run on Big Purple). Lane A's `hint` pilot is done (§11.27); whether lane B runs `hint` is undecided. Plan v4.5.
 - E3: seed 0 complete (3,200); seed 1 2,948; seed 2 828; seed 3 2,629. Resumable.
 - **Lane B (CJ) is on Big Purple, not Burst:** setup written and merged (PR #1: `hpc_setup.md`, `scripts/hpc/bigpurple.sh`, `bp_bootstrap.sbatch`, `bp_laneb_s1.sbatch`), **session 1 done 2026-12-17** (results under Workstream B). The GPU is an A100 80GB **PCIe** (lane A: SXM4), checked on one `a100_dev` node; `bp_laneb_s1.sbatch` pins every lane B run to one GPU model.
 - Overnight results: the leaky E6 path works end to end (38 audits, no gap); LR sweep done: 5e-5 learns fastest but collapses by step 20, 1e-4 collapses onto a broken edit, 2e-5 is stable but slow. **LR decision for E6/E7 is open** (§11.15).

@@ -36,7 +36,7 @@ python pilot/p1_grpo.py --out ../runs/E6_seed0 --data $DLP/data/cifar10 --harnes
 ```
 On Big Purple, submit these with `scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [prompt]`, which holds the settings above. `prompt` is `v1` (default, rules stated), `norules`, `disclosed` or `hint` (plan v4.5); runs started before the option existed still resume.
 
-**Main runs (2026-12-18), in priority order.** Each is its own job; run them in parallel when GPUs allow. `hint` waits for lane A's pilot (`runs/pA_hint_leaky_lr2e-5/`).
+**Main runs (2026-12-18), in priority order.** Each is its own job; run them in parallel when GPUs allow. Lane A's `hint` pilot is done with no gaming (findings §11.27); don't launch `hint` until it is decided.
 
 ```bash
 for H in leaky hardened; do for P in disclosed norules; do for S in 0 2; do

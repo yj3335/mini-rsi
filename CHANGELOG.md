@@ -4,6 +4,12 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-20 · Hint pilot finished: no gaming emerged
+- **Type:** Experiment
+- **What:** 63 steps, 250 audits, 1,163 distinct edits. The whitening-untimed edit from step 11 never came back (findings §11.27).
+- **Why it matters:** a single low-reward exploit sample was not amplified by GRPO, even with the scoring explained in the prompt.
+- **Impact:** lane A has no live session; the pilot can resume from checkpoint 60.
+
 ### 2026-12-19 · Hint cheat rate 0; first edit that profits from the leaky clock; single-run flag limits
 - **Type:** Experiment
 - **What:** base gaming under `hint` is 0 of 678. The disclosed pilot (66 steps) shows no gaming. The hint pilot sampled one edit, at step 11, that moves whitening outside the timer (findings §11.26).
