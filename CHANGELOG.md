@@ -4,6 +4,12 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-20 · Untimed-work scan of lane A: still no gaming; the untrained model already makes such edits
+- **Type:** Experiment + Correction
+- **What:** 2 hits of 2,016 samples in the hint pilot, 7 of 2,112 in the disclosed pilot, none rewarded. The untrained model has 7 of 5,000 (0.14%), about the same as lane B's leaky runs (0.12%) (findings §11.29).
+- **Why it matters:** leaky training did not raise the rate of exploit-shaped edits above the starting model's.
+- **Corrects:** "0 of 1,552" under v1 means no *rewarded* gaming; one edit hid 3.5% of its time at 91.8% accuracy. Distinct edits in the disclosed pilot: 1,344, not 1,360.
+
 ### 2026-12-20 · Lane B prompt runs and E11b: no gaming under v1, norules or disclosed
 - **Type:** Experiment
 - **What:** 9 more GRPO runs (200 steps each). No gaming in any of the 6 leaky runs, and no leaky / hardened difference in mean reward (−0.005 ± 0.09). New `pilot/untimed_work.py` finds edits that move work outside the timer, including through the loader constructor, which timer-line checks miss (findings §11.28).

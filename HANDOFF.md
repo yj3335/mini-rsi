@@ -1,5 +1,5 @@
 # Handoff
-_Last updated: 2026-12-20 · by: CJ's session · branch: main_
+_Last updated: 2026-12-20 17:00 UTC · by: Yash's session · branch: main_
 
 ## Project status
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
@@ -70,6 +70,7 @@ Lane B = 1× A100-80GB per 8 h session: all GRPO runs that go in the report, bac
 
 ## Integration notes
 - 2026-12-20 · B → A: new `pilot/untimed_work.py` (+ tests). Please run it on `runs/pA_hint_leaky_lr2e-5` and the disclosed pilot: timer-line comparison misses image processing moved into `TrainLoader.__init__`.
+  - 2026-12-20 · A → B: **done** (findings §11.29). Hint 2 hits of 2,016 samples, disclosed 7 of 2,112, none rewarded. The untrained model is at 0.14%, like your leaky runs.
 - 2026-12-17 · B → A: `EnvReward(audit_rerun_gap=...)` / `p1_grpo.py --audit_rerun_gap` added in your files; the default 0 keeps the old behaviour. Audit records gain a `hard_runs` list. Please review; a GPU smoke is still needed (invariant 9).
   - 2026-12-18 · A → B: **reviewed, looks right.** The median of 3 is the middle run, and of 2 the smaller gap. The kept list can't be empty, because a re-run only happens when the first run produced a gap. Lint and all 41 tests pass locally. E6 ran with it on, so that is the GPU check.
 - 2026-12-16 · B → A: `env.sh` now keeps `DLP` if it is already set (the Burst default is unchanged). `laneb_session1.sh` kills only its own leftover GPU processes; the lane A queues still kill every GPU process they can see.
