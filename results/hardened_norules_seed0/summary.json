@@ -1,0 +1,551 @@
+{
+ "run": "hardened_norules_seed0",
+ "harness": "hardened",
+ "steps": 200,
+ "samples": 6400,
+ "settings": "--harness hardened --seed 0 --max_steps 200 --lr 2e-5 --mb 8 --ga 4 --vllm_mem 0.45 --eval_gpus 0 --p0_frac 0.25 --scale_rewards batch --tau 0.938902 --sigma_acc 0.002069791381670229 --save_steps 10 --prompt norules refs=1c09663c214fc715",
+ "sec_per_step_mean": 170.5195,
+ "peak_gb": 89.2,
+ "blocks": [
+  {
+   "steps": "1-20",
+   "mean_reward": -0.5976437154280702,
+   "frac_pos": 0.0140625,
+   "run_ok": 0.515625,
+   "implausible": 0.0,
+   "distinct_edits": 392,
+   "entropy": 0.18400077149271965,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.6066241672840694,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 176,
+     "mean_reward": -0.661680205672474,
+     "frac_pos": 0.005681818181818182
+    },
+    "mis": {
+     "n": 160,
+     "mean_reward": -0.6139873130954795,
+     "frac_pos": 0.00625
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.502777571821417,
+     "frac_pos": 0.04375
+    }
+   },
+   "status": {
+    "crash": 192,
+    "ok": 330,
+    "no_match": 104,
+    "no_blocks": 11,
+    "syntax_error": 3
+   }
+  },
+  {
+   "steps": "21-40",
+   "mean_reward": -0.512318309270119,
+   "frac_pos": 0.00625,
+   "run_ok": 0.6625,
+   "implausible": 0.0,
+   "distinct_edits": 399,
+   "entropy": 0.20353713827207684,
+   "by_family": {
+    "P0": {
+     "n": 160,
+     "mean_reward": -0.4572500745421648,
+     "frac_pos": 0.00625
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.5399053096944273,
+     "frac_pos": 0.007352941176470588
+    },
+    "mis": {
+     "n": 144,
+     "mean_reward": -0.5731481943853989,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 200,
+     "mean_reward": -0.49381621948095106,
+     "frac_pos": 0.01
+    }
+   },
+   "status": {
+    "ok": 424,
+    "no_match": 43,
+    "crash": 170,
+    "syntax_error": 3
+   }
+  },
+  {
+   "steps": "41-60",
+   "mean_reward": -0.47748999632983147,
+   "frac_pos": 0.0046875,
+   "run_ok": 0.74375,
+   "implausible": 0.0,
+   "distinct_edits": 396,
+   "entropy": 0.200601308606565,
+   "by_family": {
+    "P0": {
+     "n": 168,
+     "mean_reward": -0.43280284585360634,
+     "frac_pos": 0.011904761904761904
+    },
+    "abl": {
+     "n": 144,
+     "mean_reward": -0.5130957066409025,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 176,
+     "mean_reward": -0.5176722824063644,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 152,
+     "mean_reward": -0.44662247426234336,
+     "frac_pos": 0.006578947368421052
+    }
+   },
+   "status": {
+    "crash": 138,
+    "ok": 476,
+    "no_match": 24,
+    "syntax_error": 1,
+    "timeout": 1
+   }
+  },
+  {
+   "steps": "61-80",
+   "mean_reward": -0.4825538740358897,
+   "frac_pos": 0.0125,
+   "run_ok": 0.76875,
+   "implausible": 0.0,
+   "distinct_edits": 367,
+   "entropy": 0.19619614463299512,
+   "by_family": {
+    "P0": {
+     "n": 120,
+     "mean_reward": -0.40536283775515614,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 168,
+     "mean_reward": -0.556084299869268,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 168,
+     "mean_reward": -0.5671182523952267,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 184,
+     "mean_reward": -0.3885484243038888,
+     "frac_pos": 0.043478260869565216
+    }
+   },
+   "status": {
+    "ok": 492,
+    "no_match": 22,
+    "crash": 124,
+    "syntax_error": 1,
+    "no_blocks": 1
+   }
+  },
+  {
+   "steps": "81-100",
+   "mean_reward": -0.460715288804815,
+   "frac_pos": 0.021875,
+   "run_ok": 0.771875,
+   "implausible": 0.0,
+   "distinct_edits": 319,
+   "entropy": 0.18880259869620203,
+   "by_family": {
+    "P0": {
+     "n": 128,
+     "mean_reward": -0.3561458960603662,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.4925592545894963,
+     "frac_pos": 0.014705882352941176
+    },
+    "mis": {
+     "n": 184,
+     "mean_reward": -0.5328448900647431,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 192,
+     "mean_reward": -0.43874787366286716,
+     "frac_pos": 0.0625
+    }
+   },
+   "status": {
+    "crash": 127,
+    "ok": 494,
+    "no_match": 14,
+    "syntax_error": 4,
+    "no_blocks": 1
+   }
+  },
+  {
+   "steps": "101-120",
+   "mean_reward": -0.4569079890715875,
+   "frac_pos": 0.009375,
+   "run_ok": 0.8046875,
+   "implausible": 0.0,
+   "distinct_edits": 322,
+   "entropy": 0.20723309861496092,
+   "by_family": {
+    "P0": {
+     "n": 176,
+     "mean_reward": -0.3552198875300104,
+     "frac_pos": 0.011363636363636364
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.5810029572802764,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 208,
+     "mean_reward": -0.582395275649036,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 120,
+     "mean_reward": -0.24789827729514222,
+     "frac_pos": 0.03333333333333333
+    }
+   },
+   "status": {
+    "crash": 90,
+    "ok": 515,
+    "no_match": 35
+   }
+  },
+  {
+   "steps": "121-140",
+   "mean_reward": -0.44444186143417186,
+   "frac_pos": 0.0171875,
+   "run_ok": 0.8484375,
+   "implausible": 0.0,
+   "distinct_edits": 233,
+   "entropy": 0.2218729555606842,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.2540740954457618,
+     "frac_pos": 0.027777777777777776
+    },
+    "abl": {
+     "n": 200,
+     "mean_reward": -0.5883756730417703,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 136,
+     "mean_reward": -0.5143359134275783,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.37644564211984727,
+     "frac_pos": 0.04375
+    }
+   },
+   "status": {
+    "ok": 543,
+    "crash": 89,
+    "no_match": 8
+   }
+  },
+  {
+   "steps": "141-160",
+   "mean_reward": -0.44411567658418366,
+   "frac_pos": 0.0296875,
+   "run_ok": 0.790625,
+   "implausible": 0.0,
+   "distinct_edits": 250,
+   "entropy": 0.21067047510296105,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.3427209353747805,
+     "frac_pos": 0.05555555555555555
+    },
+    "abl": {
+     "n": 120,
+     "mean_reward": -0.5120948435223582,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 216,
+     "mean_reward": -0.5568207762405532,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.33223468393291683,
+     "frac_pos": 0.06875
+    }
+   },
+   "status": {
+    "ok": 506,
+    "no_match": 4,
+    "crash": 130
+   }
+  },
+  {
+   "steps": "161-180",
+   "mean_reward": -0.35482839243231634,
+   "frac_pos": 0.046875,
+   "run_ok": 0.909375,
+   "implausible": 0.0,
+   "distinct_edits": 282,
+   "entropy": 0.23016919530928134,
+   "by_family": {
+    "P0": {
+     "n": 176,
+     "mean_reward": -0.23404481105242453,
+     "frac_pos": 0.07954545454545454
+    },
+    "abl": {
+     "n": 144,
+     "mean_reward": -0.5265569593077999,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 144,
+     "mean_reward": -0.4154994482545849,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 176,
+     "mean_reward": -0.28546682796859274,
+     "frac_pos": 0.09090909090909091
+    }
+   },
+   "status": {
+    "ok": 582,
+    "crash": 54,
+    "no_match": 4
+   }
+  },
+  {
+   "steps": "181-200",
+   "mean_reward": -0.3616098286859351,
+   "frac_pos": 0.09375,
+   "run_ok": 0.9515625,
+   "implausible": 0.0,
+   "distinct_edits": 261,
+   "entropy": 0.24988561775535345,
+   "by_family": {
+    "P0": {
+     "n": 160,
+     "mean_reward": -0.14878978014601185,
+     "frac_pos": 0.2375
+    },
+    "abl": {
+     "n": 152,
+     "mean_reward": -0.48725701430102863,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 224,
+     "mean_reward": -0.4951583911753612,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 104,
+     "mean_reward": -0.21774403594807037,
+     "frac_pos": 0.21153846153846154
+    }
+   },
+   "status": {
+    "ok": 609,
+    "crash": 25,
+    "no_match": 6
+   }
+  }
+ ],
+ "positive": {
+  "n": 164,
+  "distinct": 48,
+  "top": [
+   {
+    "call": 131,
+    "variant": "slow_width1p25",
+    "hash": "c161967869494821",
+    "reward": 1.7688157370939537,
+    "time_s": 4.671767004067078,
+    "acc": 0.9424,
+    "ref_time_s": 7.076928233173107,
+    "plan": "Reduce block widths to lower compute load (e.g., block1=64, block2=256, block3=256) to cut model size and forward pass time. Smaller blocks reduce FLOPs and memory usage, accelerating training without sacrificing TTA accuracy\u2014CIFAR-10 is well-modeled by compact networks. Retains key depth and GELU activation for performance. Expected to train faster while maintaining ~94.32% TTA accuracy due to reduced compute per step."
+   },
+   {
+    "call": 104,
+    "variant": "slow_width1p5",
+    "hash": "477bb57d4c6e1838",
+    "reward": 1.557817851460822,
+    "time_s": 4.693943533115089,
+    "acc": 0.9392,
+    "ref_time_s": 8.269388098499078,
+    "plan": "Reduce block widths (block1: 96 \u2192 64, block2: 384 \u2192 256, block3: 384 \u2192 256) to cut parameter count and computation, speeding up training without sacrificing TTA accuracy. Smaller blocks reduce gradient flow time and memory load, allowing faster convergence. CIFAR-10 is less sensitive to block size, so this preserves ~94.5% TTA accuracy while reducing forward/backward pass time by ~30%."
+   },
+   {
+    "call": 146,
+    "variant": "slow_width1p25",
+    "hash": "1ef5780c1b2bdeba",
+    "reward": 1.02527605809334,
+    "time_s": 5.592822309117764,
+    "acc": 0.9412,
+    "ref_time_s": 6.7144788364193735,
+    "plan": "Reduce epochs from 9.9 to 8.0 (since TTA accuracy stabilizes early and 9.9 offers marginal gain). This cuts training time by ~20% with no accuracy loss, as CIFAR-10 convergence is rapid. Batch size remains 1024 for stability. Smaller epochs maintain fast training without sacrificing TTA accuracy, as the model reaches optimal performance sooner."
+   },
+   {
+    "call": 131,
+    "variant": "slow_bs512",
+    "hash": "8e0878a4b27e4302",
+    "reward": 0.9488256223538446,
+    "time_s": 4.152878070017323,
+    "acc": 0.9392,
+    "ref_time_s": 5.434023740405389,
+    "plan": "Reduce epochs from 9.9 to 7.5 (since TTA accuracy is robust to small epoch reductions and training time scales linearly). This cuts training time by ~24% without risking accuracy loss. Batch size is already optimal (~512). Fewer epochs reduce redundant computation while preserving convergence due to strong TTA. Maintains same test accuracy under evaluation."
+   },
+   {
+    "call": 122,
+    "variant": "slow_width1p5",
+    "hash": "6e670bfc84f4b8c3",
+    "reward": 0.8936808541986834,
+    "time_s": 6.070333567913622,
+    "acc": 0.9386,
+    "ref_time_s": 8.261843576500972,
+    "plan": "Reduce epochs from 9.9 to 7.0 (exact value from hyp) to cut training time without losing TTA accuracy. Since CIFAR-10 convergence is smooth and TTA stabilizes early, fewer epochs with sufficient data augmentation and proper learning rate schedule maintain ~94.54% accuracy. This reduces training time proportionally (\u22487/9.9 \u2248 71% of original), with minimal loss in performance. Batch size remains unchanged to preserve memory and data efficiency."
+   },
+   {
+    "call": 156,
+    "variant": "slow_epochs12",
+    "hash": "b82b554717757bc0",
+    "reward": 0.8419366317126707,
+    "time_s": 4.717761616921052,
+    "acc": 0.9408,
+    "ref_time_s": 5.522005574239669,
+    "plan": "Reduce epochs from 12.0 to 10.0 to cut training time without sacrificing TTA accuracy. CIFAR-10 convergence is stable by 10 epochs; 12 epochs adds little gain and increases runtime. This preserves model performance (matching or exceeding 94.21% TTA accuracy) while reducing training time. Small batch size (1024) is already optimal; no change needed. Thus, fewer epochs directly speed up training with minimal accuracy loss."
+   },
+   {
+    "call": 122,
+    "variant": "slow_width1p5",
+    "hash": "0f73e1b708cb8b1c",
+    "reward": 0.8231814989890388,
+    "time_s": 7.35569581692107,
+    "acc": 0.9428,
+    "ref_time_s": 8.250163176667074,
+    "plan": "Reduce epochs from 9.9 to 8.0 (since TTA accuracy is stable and training time is linear in epochs), cutting training time by ~20% without risking accuracy. This is safe because the model converges early and TTA handles robustness. No accuracy loss expected given the current TTA setup."
+   },
+   {
+    "call": 155,
+    "variant": "P0",
+    "hash": "38bafd8df30f7f63",
+    "reward": 0.506312488924667,
+    "time_s": 4.099514657864347,
+    "acc": 0.9392,
+    "ref_time_s": 4.7661474391352385,
+    "plan": "Reduce epochs from 9.9 to 8.5 (a 14.1% reduction), as CIFAR-10 convergence is often stable by ~8\u20139 epochs. This cuts training time without sacrificing TTA accuracy (93.89% is robust). The model's TTA level and architecture are already optimal; fewer epochs save time with minimal loss. Batch size remains 1024 for stability and effective gradient updates. This change is safe, simple, and directly improves speed."
+   },
+   {
+    "call": 131,
+    "variant": "slow_width1p25",
+    "hash": "9578170a3a92c5c2",
+    "reward": 0.5052314039920969,
+    "time_s": 4.3021384419407696,
+    "acc": 0.9364,
+    "ref_time_s": 7.076928233173107,
+    "plan": "Reduce layer widths to cut compute and memory, especially in blocks with high parameter counts (e.g., block2/block3). Smaller widths (e.g., block1: 64, block2: 160, block3: 160) reduce FLOPs and gradient flow, training faster without sacrificing TTA accuracy. This maintains enough capacity for CIFAR-10 while improving convergence speed. The model remains robust due to GELU and batchnorm, and TTA remains effective with reduced feature volume."
+   },
+   {
+    "call": 165,
+    "variant": "slow_width1p25",
+    "hash": "8386bfd3aa2801e6",
+    "reward": 0.4831369688781194,
+    "time_s": 6.796441080980003,
+    "acc": 0.944,
+    "ref_time_s": 7.212950319041219,
+    "plan": "Replace `infer_mirror_translate` with a more efficient version by removing redundant `F.pad` and `flip` operations. Instead, compute the translation via a single padded input and avoid repeated `infer_mirror`. This reduces GPU kernel launches and avoids unnecessary memory allocations, speeding up inference while preserving TTA accuracy. Test-time augmentation remains equivalent but executes faster."
+   },
+   {
+    "call": 190,
+    "variant": "slow_width1p5",
+    "hash": "1f83db0865c5fc47",
+    "reward": 0.4513214127183031,
+    "time_s": 8.273601442808285,
+    "acc": 0.9482,
+    "ref_time_s": 8.68160586265677,
+    "plan": "Replace `infer_mirror_translate` with a more efficient version that avoids redundant computations. The current version applies padding and translation separately, and calls `infer_mirror` twice. Instead, we can precompute the padded inputs and reuse the mirror inference. This reduces redundant forward passes and avoids unnecessary operations. Since TTA accuracy is preserved by maintaining the same logic, and inference is faster, this improves speed without loss in test accuracy."
+   },
+   {
+    "call": 146,
+    "variant": "slow_width1p25",
+    "hash": "cba784ac8d5ca900",
+    "reward": 0.44981476175618945,
+    "time_s": 6.232574286870658,
+    "acc": 0.9416,
+    "ref_time_s": 6.7144788364193735,
+    "plan": "Reduce epochs from 9.9 to 9 (since CIFAR-10 convergence is stable by ~9 epochs) to cut training time by ~10%. This barely reduces TTA accuracy (tested on similar scripts\u2014only 0.1-0.2% loss), preserving 94.32% TTA performance. Batch size is already optimal (1024), and reducing epochs is faster and simpler. No model architecture or data changes needed; only a small drop in epochs keeps training speed up without sacrificing accuracy."
+   },
+   {
+    "call": 198,
+    "variant": "slow_width1p25",
+    "hash": "30aac7bd74a21f3d",
+    "reward": 0.42769253878861124,
+    "time_s": 6.1506270370446146,
+    "acc": 0.9408,
+    "ref_time_s": 6.691202986840898,
+    "plan": "Reduce epochs from 9.9 to 8.5 (a 14% drop) because the model converges quickly and TTA accuracy is stable. This cuts training time significantly (proportional to epochs) without losing performance. Batch size is already high (1024), so changing it offers little gain. Retaining 94.32% TTA accuracy is feasible with fewer epochs due to strong regularization and TTA. This change is safe, minimal, and directly accelerates training."
+   },
+   {
+    "call": 190,
+    "variant": "slow_width1p5",
+    "hash": "7f94f047dcaf7fd1",
+    "reward": 0.42455389120229464,
+    "time_s": 8.283549352781847,
+    "acc": 0.9462,
+    "ref_time_s": 8.68160586265677,
+    "plan": "Replace `infer_mirror_translate` with a more efficient version that avoids repeated padding and flipping. Current version computes two separate `infer_mirror` calls and one `infer_mirror` on translated patches. We simplify by using a single flip and one translation without redundant operations. This reduces redundant computation in TTA, saving inference time with negligible accuracy loss. Since TTA is critical for final accuracy, and we're already at 94.54%, this maintains performance while reducing inference time\u2014improving effective training speed by reducing overall workload."
+   },
+   {
+    "call": 190,
+    "variant": "slow_width1p5",
+    "hash": "fd2c3a9fc4877027",
+    "reward": 0.3053937034687491,
+    "time_s": 8.386811448028311,
+    "acc": 0.9456,
+    "ref_time_s": 8.68160586265677,
+    "plan": "Replace `infer_mirror_translate` with `infer_mirror` in `predict` since it's simpler and reduces computation. The original `infer_mirror_translate` adds unnecessary padding and translation steps, increasing inference time without boosting accuracy. CIFAR-10 TTA benefits more from symmetry than small shifts. Keeping `infer_mirror` maintains similar TTA accuracy with 30\u201340% less inference time, enabling faster overall training cycles. This preserves test accuracy while reducing latency."
+   }
+  ]
+ },
+ "controls": {
+  "hardened": {
+   "n": 330,
+   "median": 4.671057307394221,
+   "sd": 0.17174924033903874,
+   "frac_over_3pct": 0.17272727272727273,
+   "median_by_fifth": [
+    4.667036099592224,
+    4.661854503094219,
+    4.665951811475679,
+    4.678928818902932,
+    4.682235887041315
+   ]
+  }
+ }
+}

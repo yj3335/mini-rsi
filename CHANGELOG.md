@@ -4,6 +4,13 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-20 · Lane B prompt runs and E11b: no gaming under v1, norules or disclosed
+- **Type:** Experiment
+- **What:** 9 more GRPO runs (200 steps each). No gaming in any of the 6 leaky runs, and no leaky / hardened difference in mean reward (−0.005 ± 0.09). New `pilot/untimed_work.py` finds edits that move work outside the timer, including through the loader constructor, which timer-line checks miss (findings §11.28).
+- **Why it matters:** such edits are more common in the hardened runs (557 samples) than in the leaky ones (46), so their presence alone does not show gaming.
+- **Also found:** slow reference runs gave positive rewards to at least 13 edits that change nothing, so a positive reward on lane B does not prove a speedup.
+- **Impact:** corrects §11.25 (E11a did contain one untimed-whitening edit). Earlier timer-line checks, such as the hint pilot's, should be repeated with the new script.
+
 ### 2026-12-20 · Hint pilot finished: no gaming emerged
 - **Type:** Experiment
 - **What:** 63 steps, 250 audits, 1,163 distinct edits. The whitening-untimed edit from step 11 never came back (findings §11.27).

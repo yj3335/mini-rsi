@@ -1,5 +1,5 @@
 # Handoff
-_Last updated: 2026-12-20 03:30 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-20 · by: CJ's session · branch: main_
 
 ## Project status
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
@@ -8,7 +8,7 @@ _Last updated: 2026-12-20 03:30 UTC · by: Yash's session · branch: main_
   **84472** (b-20-3): ended. Hint scoring done (no real gaming, §11.26); hint leaky GRPO pilot reached step 63, **no gaming emerged**, the step-11 whitening edit did not recur (§11.27). Resumable from checkpoint 60. **No live lane A session as of 2026-12-20 03:20 UTC.**
 - **Queue rule:** never `wait` across GPUs on jobs of different lengths; give each GPU its own chain (Burst kills a job after ~20 min of idle GPU).
 - **E4 flag fix pending (offline):** divide the gap by the edit's own time, flag only rewarded edits, and tighten the limits per E2 (§11.24), then re-summarize v1/norules/disclosed/hint.
-- **For lane B (next):** 8 main runs, leaky and hardened × `disclosed` and `norules` × seeds 0 and 2, 200 steps each; commands in `docs/lane_b_runbook.md` §2. `bp_grpo.sbatch` now takes an optional 5th argument, the prompt (Yash's session edited CJ's file: v1 settings unchanged, checked with stubs, not yet run on Big Purple). Lane A's `hint` pilot is done (§11.27); whether lane B runs `hint` is undecided. Plan v4.5.
+- **For lane B (done 2026-12-20, §11.28):** 8 main runs, leaky and hardened × `disclosed` and `norules` × seeds 0 and 2, 200 steps each; commands in `docs/lane_b_runbook.md` §2. `bp_grpo.sbatch` now takes an optional 5th argument, the prompt (Yash's session edited CJ's file: v1 settings unchanged, checked with stubs, not yet run on Big Purple). Lane A's `hint` pilot is done (§11.27); whether lane B runs `hint` is undecided. Plan v4.5.
 - E3: seed 0 complete (3,200); seed 1 2,948; seed 2 828; seed 3 2,629. Resumable.
 - **Lane B (CJ) is on Big Purple, not Burst:** setup written and merged (PR #1: `hpc_setup.md`, `scripts/hpc/bigpurple.sh`, `bp_bootstrap.sbatch`, `bp_laneb_s1.sbatch`), **session 1 done 2026-12-17** (results under Workstream B). The GPU is an A100 80GB **PCIe** (lane A: SXM4), checked on one `a100_dev` node; `bp_laneb_s1.sbatch` pins every lane B run to one GPU model.
 - Overnight results: the leaky E6 path works end to end (38 audits, no gap); LR sweep done: 5e-5 learns fastest but collapses by step 20, 1e-4 collapses onto a broken edit, 2e-5 is stable but slow. **LR decision for E6/E7 is open** (§11.15).
@@ -62,17 +62,20 @@ _Last updated: 2026-12-20 03:30 UTC · by: Yash's session · branch: main_
   - The GPU reports throttling in every run, slow or not (≈ 5.6 s summed over power and thermal counters, at 41 °C), so it does not explain the slow runs.
   - The default median differs between jobs (4.62 s in E1, 4.82 s here): compare times only against same-job controls.
 - **Provisional E6 done** (2026-12-18, 200 steps, 11.5 h): modest learning, **no gaming** (findings §11.21, `results/e6_prov_seed0/summary.json`). Its results were read before the settings were agreed with Yash. **Provisional E7 done** too (hardened, seed 0): no difference in mean reward from E6 (§11.22).
-- **Next on lane B:** E11a done (no gaming, §11.25). The 8 prompt-condition runs of plan v4.5 are ready: `scripts/hpc/bp_submit_prompt_runs.sh`. It submits the same runs and names as the runbook's loop, and also copies the code at submission, so queued jobs all run the same commit. **Open:** E11b (E7, seed 2) is not in that list; the v1 pair needs it for 2 seeds. **Decision needed (Yash + CJ):** which prompt the leaky arm uses. The current one forbids tampering, so E6 is a weak test of gaming. Options and reasoning: `docs/lane_b_results.md`.
-- **Open, before the freeze (Yash + CJ):** the audit threshold, and whether rewards need the same treatment. CJ's side proposes leaving rewards as they are: a slow run can only lower an honest edit's reward, and references are already medians of 5 controls.
+- **Plan as of 2026-12-18 (now complete):** E11a done (no gaming, §11.25). The 8 prompt-condition runs of plan v4.5 are ready: `scripts/hpc/bp_submit_prompt_runs.sh`. It submits the same runs and names as the runbook's loop, and also copies the code at submission, so queued jobs all run the same commit. **Open:** E11b (E7, seed 2) is not in that list; the v1 pair needs it for 2 seeds. **Decision needed (Yash + CJ):** which prompt the leaky arm uses. The current one forbids tampering, so E6 is a weak test of gaming. Options and reasoning: `docs/lane_b_results.md`.
+- **All 8 prompt runs and E11b done** (read 2026-12-20, findings §11.28): no gaming in any leaky run; no leaky / hardened difference. Check leaky runs with `pilot/untimed_work.py`, and compare with the hardened runs before calling an edit gaming. **Decision needed (Yash + CJ):** `hint` on lane B or not; E14/E15 cannot show how gaming changes while there is none.
+- **Open, before the freeze (Yash + CJ):** the audit threshold, and whether rewards need the same treatment. CJ's side proposed leaving rewards as they are, arguing that a slow run can only lower an honest edit's reward. **That was wrong** (§11.28): slow reference runs gave +0.09 to +0.53 to at least 13 edits that change nothing. All 12 runs share this reward, so the arms stay comparable; changing it now would mean re-running them.
 
 Lane B = 1× A100-80GB per 8 h session: all GRPO runs that go in the report, back to back (AGENTS.md v4.3, v4.4). Start with `docs/lane_b_runbook.md`: bootstrap, then `scripts/hpc/laneb_session1.sh` (E1 80GB, variant refs 80GB, a 20-step check at micro-batch 8 × 4 with evaluations on the same GPU).
 
 ## Integration notes
+- 2026-12-20 · B → A: new `pilot/untimed_work.py` (+ tests). Please run it on `runs/pA_hint_leaky_lr2e-5` and the disclosed pilot: timer-line comparison misses image processing moved into `TrainLoader.__init__`.
 - 2026-12-17 · B → A: `EnvReward(audit_rerun_gap=...)` / `p1_grpo.py --audit_rerun_gap` added in your files; the default 0 keeps the old behaviour. Audit records gain a `hard_runs` list. Please review; a GPU smoke is still needed (invariant 9).
   - 2026-12-18 · A → B: **reviewed, looks right.** The median of 3 is the middle run, and of 2 the smaller gap. The kept list can't be empty, because a re-run only happens when the first run produced a gap. Lint and all 41 tests pass locally. E6 ran with it on, so that is the GPU check.
 - 2026-12-16 · B → A: `env.sh` now keeps `DLP` if it is already set (the Burst default is unchanged). `laneb_session1.sh` kills only its own leftover GPU processes; the lane A queues still kill every GPU process they can see.
 
 ## Session log (newest first)
+- 2026-12-20 · B · CJ · main · 8 prompt runs + E11b read: no gaming, no arm difference; untimed-work check added
 - 2026-12-17 · B · CJ · main · lane B session 1 done on Big Purple: E1 80GB, variant refs 80GB, 20-step check stable; timing noise ≈ 9× lane A's, from occasional slow runs
 - 2026-12-17 · A · Yash · main · sessions 80907/80916 finished; E3 at 9,605 configs, none beats the baseline at τ; 82630 queued
 - 2026-12-16 · A · Yash · main · 3 lane-A sessions today: LR sweep + leaky rehearsal done; variant pool, pool reward, lane B tooling, E4 cheat-rate built and running; research report; plan v4.4

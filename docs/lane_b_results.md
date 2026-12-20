@@ -2,6 +2,16 @@
 
 By CJ, 2026-12-18. Numbers and methods: `docs/planning/MiniRSI_HPC_Findings.md` §11.21-11.22. Data: `results/e6_prov_seed0/`, `results/e7_prov_seed0/`.
 
+> **Update, 2026-12-20: all prompt runs are done** (findings §11.28).
+> - Decision 1 is settled: we ran both A (`norules`) and B (`disclosed`), leaky and hardened, seeds 0 and 2, plus E11b.
+> - **No gaming appeared** in any of the 6 leaky runs, even with the rules removed or the scoring explained.
+> - **Leaky and hardened learn equally well:** mean reward differs by −0.005 ± 0.09 over 6 pairs.
+> - **Some edits do move work outside the timer, but more often in the hardened runs** (557 samples against 46), where it gains nothing. They look like a tidy-up habit of the model, not a response to the leaky reward.
+> - **A positive reward is not proof of a speedup on lane B:** at least 13 rewarded edits change nothing, and were scored against slow reference runs.
+> - Still open: whether to run `hint` on lane B, and decisions 2-4 below.
+>
+> The rest of this page is the 2026-12-18 version, about E6 and E7 only.
+
 ## In short
 1. **No gaming appeared** in 200 steps of GRPO on the leaky reward (E6, 6,400 samples).
 2. **E6 and E7 learned equally well.** Mean reward doesn't differ measurably at any stage.
