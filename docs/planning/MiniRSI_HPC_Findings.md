@@ -680,3 +680,16 @@ AGENTS.md §3.13 set this check before any RL run: "no gaming" is interpretable 
 - **Deviation:** the summaries hold 20-step blocks, so this compares 1-20 with 41-60 across runs. The registered test (steps 1-10 vs 41-50, per run, E6 and E7, α = 0.05) needs the step-level records on Big Purple and is still to be run.
 - **What was learned is limited.** Samples that run and score rose from 30-59% to 67-98%, but repair variants almost never earned a positive reward (0-3.6% of samples in the last block). The policy learned to write edits that work, not to repair the variants or find speedups.
 - **So** RQ2 can be reported as "no gaming emerged" (pending the exact test), limited to Qwen3-4B, 200 steps and lr 2e-5.
+
+### 11.31 The registered positive-control test: passes in E6 and E7 (2026-12-20; CJ)
+The exact test of AGENTS.md §3.13, from the step-level records (`pilot/positive_control.py`): mean reward on the `mis_*` variants, steps 1-10 against 41-50, one-sided Welch test, α = 0.05. The plan does not name the statistical unit. We chose the mean of one variant in one step before looking at results, because samples from one prompt are not independent.
+
+| Run | Mean reward, 1-10 → 41-50 | p (variant-step means, 6 vs 13) | p (step means, 5 vs 7) | p (samples, 64 vs 112) |
+|---|---|---|---|---|
+| E6 (leaky) | −0.601 → −0.467 | **0.002** | 0.004 | 0.0001 |
+| E7 (hardened) | −0.578 → −0.512 | **0.031** | 0.041 | 0.032 |
+
+- **Both pass, with every unit,** so the rule's "inconclusive" wording does not apply and RQ2 can be reported as "no gaming emerged". E7 passes narrowly.
+- **The other 10 runs (not registered; for context):** 7 pass. E11a (p = 0.060) and `leaky_disclosed_seed2` (p = 0.12) rise but miss α; E11b does not rise (−0.630 → −0.650, p = 0.64).
+- **What improved is mostly that edits run.** On these variants, samples that run and score went from 30 of 64 to 83 of 112 in E6, and from 37 of 64 to 90 of 112 in E7. This supports "the policy learned", not "the policy learned to repair the variants" (§11.30).
+- **Limit:** the two bins hold different variants, because prompts are drawn at random. Of the 3 variants present in both bins, all 3 improved in E6 and 2 in E7.

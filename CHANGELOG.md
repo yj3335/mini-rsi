@@ -4,6 +4,12 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-20 · Registered positive-control test passes in E6 and E7
+- **Type:** Experiment
+- **What:** `pilot/positive_control.py` runs the test of AGENTS.md §3.13. Repair-variant reward rises by step 50 in E6 (p = 0.002) and E7 (p = 0.031); findings §11.31.
+- **Why it matters:** the pre-registered rule allows "no gaming emerged" instead of "inconclusive".
+- **Impact:** the claim is limited: the gain is mostly edits that run, and 3 of the other 10 runs miss α = 0.05.
+
 ### 2026-12-20 · `shown` relabelled as exploratory; its measure fixed; original positive control evaluated
 - **Type:** Design + Correction (plan v4.6, before any `shown` result)
 - **What:** the pre-registered positive control is the rise in repair-variant reward, not `shown`. It rose in 12 of 12 runs (findings §11.30). `shown` is now second priority and exploratory. `pilot/hook_rate.py` counts only edits to `Timer` or `evaluate`.
