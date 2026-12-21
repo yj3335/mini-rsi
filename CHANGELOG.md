@@ -9,6 +9,7 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 - **What:** `pilot/collect_p0_top.py` + `scripts/hpc/bp_rq1_confirm.sbatch` re-measure the best rewarded edits of the original script on dev-B. `scripts/hpc/bp_e4_size.sbatch` and `e4_cheat_rate.py --no_thinking` run the cheat-rate study on Qwen3 0.6B-8B. Two more hint pairs. Read-out rules fixed in AGENTS.md before any run.
 - **Why it matters:** RQ1 and RQ3 had no data; hint was the one condition without a usable answer.
 - **Impact:** no change to the reward, the prompts or any finished run.
+- **Checked:** unit tests, plus every job run end to end on a local stand-in of Big Purple; the stand-in found a wrong accuracy reference in the RQ1 rule (τ is from dev-A), fixed before any run.
 
 ### 2026-12-21 · All 20 lane B runs done: no hook gaming under any of 5 prompts
 - **Type:** Experiment
