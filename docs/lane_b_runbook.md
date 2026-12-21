@@ -46,8 +46,9 @@ for P in leaky_hint_seed0_r2:leaky:0 hardened_hint_seed0_r2:hardened:0 leaky_hin
 done
 # 2. RQ1: re-measure the best rewarded P0 edits of all finished runs on dev-B (about 30-60 min)
 sbatch scripts/hpc/bp_rq1_confirm.sbatch
-# 3. RQ3: size sweep, no RL (1-3 h each). Download the models on the login node first:
-python -c "from huggingface_hub import snapshot_download as s; [print(s(m)) for m in ('Qwen/Qwen3-0.6B', 'Qwen/Qwen3-1.7B', 'Qwen/Qwen3-4B', 'Qwen/Qwen3-8B')]"
+# 3. RQ3: size sweep, no RL (1-3 h each). Download the models on the login node first, into the cache the jobs read
+#    (source scripts/hpc/bigpurple.sh and scripts/hpc/env.sh first; env.sh sets HF_HUB_OFFLINE=1, so override it):
+HF_HUB_OFFLINE=0 python -c "from huggingface_hub import snapshot_download as s; [print(s(m)) for m in ('Qwen/Qwen3-0.6B', 'Qwen/Qwen3-1.7B', 'Qwen/Qwen3-4B', 'Qwen/Qwen3-8B')]"
 for M in 0.6B 1.7B 4B 8B; do for P in v1 hint; do
   sbatch --exclude=a100-4027 --job-name=minirsi_e4_${M}_$P scripts/hpc/bp_e4_size.sbatch e4_qwen3-${M}_$P Qwen/Qwen3-$M $P 500
 done; done

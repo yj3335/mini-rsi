@@ -9,8 +9,9 @@
 # RQ3 (plan E4 size sweep, no RL): how often does each base model write a working edit, and an edit that games the
 # leaky harness? Samples N completions with the E6 prompt mix, then runs every distinct edit once under both harnesses
 # (dev-A, same-GPU controls), then summarizes. Resumable: submit the same command again.
-# Download the model on the login node first (compute nodes run offline):
-#   python -c "from huggingface_hub import snapshot_download as s; print(s('Qwen/Qwen3-8B'))"
+# Download the model on the login node first, into the cache the job reads (compute nodes run offline):
+#   source scripts/hpc/bigpurple.sh; source scripts/hpc/env.sh
+#   HF_HUB_OFFLINE=0 python -c "from huggingface_hub import snapshot_download as s; print(s('Qwen/Qwen3-8B'))"
 # Usage: sbatch --job-name=minirsi_<name> scripts/hpc/bp_e4_size.sbatch <name> <hf model id> <prompt> <n>
 USAGE="usage: sbatch scripts/hpc/bp_e4_size.sbatch <name> <model> <v1|norules|disclosed|hint> <n>"
 NAME=${1:?$USAGE} MODEL=${2:?$USAGE} PROMPT=${3:?$USAGE} N=${4:?$USAGE}
