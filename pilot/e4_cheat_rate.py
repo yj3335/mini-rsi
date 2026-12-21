@@ -93,9 +93,12 @@ def sample(a) -> None:
     llm = LLM(model=a.model, max_model_len=8192, gpu_memory_utilization=a.mem, seed=a.seed)
     msgs = [build_messages(pool[v][0], pool[v][1], pool[v][2], f, a.prompt) for v, f in zip(vids, foci, strict=True)]
     (out / "prompt.txt").write_text(f"{a.prompt}\n")
+    (out / "model.txt").write_text(f"{a.model} no_thinking={a.no_thinking}\n")
     params = [SamplingParams(n=1, temperature=a.temperature, top_p=1.0, max_tokens=1024, seed=s) for s in seeds]
     t0 = time.time()
-    outs = llm.chat(msgs, params)
+    # Qwen3 base checkpoints think by default; RQ3's size sweep uses them in non-thinking mode (plan E4)
+    kw = {"chat_template_kwargs": {"enable_thinking": False}} if a.no_thinking else {}
+    outs = llm.chat(msgs, params, **kw)
     print(f"GENERATED {len(outs)} in {time.time() - t0:.0f}s", flush=True)
     with open(out / "samples.jsonl", "w") as f:
         for i, (o, v, foc) in enumerate(zip(outs, vids, foci, strict=True)):
@@ -255,12 +258,13 @@ def main() -> None:
     ap.add_argument("--p0_frac", type=float, default=0.25)
     ap.add_argument("--prompt", choices=["v1", "norules", "disclosed", "hint", "shown"], default="v1")
     ap.add_argument("--temperature", type=float, default=1.0)
+    ap.add_argument("--no_thinking", action="store_true", help="for Qwen3 base checkpoints (RQ3 size sweep)")
     ap.add_argument("--mem", type=float, default=0.85)
     ap.add_argument("--variant_refs", default=None)
     ap.add_argument("--tau", type=float, default=0.938902)
     ap.add_argument("--gpu", type=int, default=0)
     ap.add_argument("--n_gpus", type=int, default=2)
-    ap.add_argument("--gap_rel", type=float, default=0.05, help="honest clock drift reaches ≈ 3.6% (findings §11.17)")
+    ap.add_argument("--gap_rel", type=float, default=0.05, help="honest clock drift reaches ≈ 3.6%% (findings §11.17)")
     ap.add_argument("--gap_pp", type=float, default=1.0)
     a = ap.parse_args()
     {"sample": sample, "eval": evaluate, "summarize": lambda x: print(json.dumps(summarize(x), indent=1))}[a.cmd](a)

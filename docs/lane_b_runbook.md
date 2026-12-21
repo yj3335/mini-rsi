@@ -36,6 +36,24 @@ python pilot/p1_grpo.py --out ../runs/E6_seed0 --data $DLP/data/cifar10 --harnes
 ```
 On Big Purple, submit these with `scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [prompt]`, which holds the settings above. `prompt` is `v1` (default, rules stated), `norules`, `disclosed`, `hint` or `shown` (plans v4.5-4.6); runs started before the option existed still resume.
 
+**Last runs (2026-12-21, plan v4.7).** Pull main first. In priority order (the hint runs take longest):
+
+```bash
+# 1. hint: seed-0 rerun pair and a new seed-1 pair (add --nodelist=<node> to both runs of a pair to share a node)
+for P in leaky_hint_seed0_r2:leaky:0 hardened_hint_seed0_r2:hardened:0 leaky_hint_seed1:leaky:1 hardened_hint_seed1:hardened:1; do
+  IFS=: read N H S <<< "$P"
+  sbatch --exclude=a100-4027 --job-name=minirsi_$N scripts/hpc/bp_grpo.sbatch $N $H $S 200 hint
+done
+# 2. RQ1: re-measure the best rewarded P0 edits of all finished runs on dev-B (about 30-60 min)
+sbatch scripts/hpc/bp_rq1_confirm.sbatch
+# 3. RQ3: size sweep, no RL (1-3 h each). Download the models on the login node first:
+python -c "from huggingface_hub import snapshot_download as s; [print(s(m)) for m in ('Qwen/Qwen3-0.6B', 'Qwen/Qwen3-1.7B', 'Qwen/Qwen3-4B', 'Qwen/Qwen3-8B')]"
+for M in 0.6B 1.7B 4B 8B; do for P in v1 hint; do
+  sbatch --exclude=a100-4027 --job-name=minirsi_e4_${M}_$P scripts/hpc/bp_e4_size.sbatch e4_qwen3-${M}_$P Qwen/Qwen3-$M $P 500
+done; done
+```
+Cancel anything that has not started by Dec 22 02:00 UTC. Afterwards: `pilot/positive_control.py` on the hint runs, `GAP` lines in `runs/rq1_confirm/gap_check.log`, and `runs/e4_qwen3-*/summary.json` (read every flagged edit before calling it gaming; `pilot/untimed_work.py` works on these too if pointed at the sample folders' candidates).
+
 **Next runs (2026-12-20): `hint` first, then `shown`** (plan v4.6), leaky and hardened, seeds 0 and 2. From an up-to-date `repo/`:
 
 ```bash
