@@ -6,11 +6,11 @@
 #SBATCH --mem=100G
 #SBATCH --time=6:00:00
 #SBATCH --output=/gpfs/scratch/%u/dl_proj3/logs/%x-%j.log
-# RQ1: re-measure the best rewarded edits of the original script (P0) from all finished GRPO runs, 5 times each under
+# RQ1: re-measure the best rewarded edits of the original script (P0) from all finished GRPO runs, 10 times each under
 # both harnesses on dev-B (never used for selection), with the base in every round. A real speedup shows a lower
 # hardened time than the base at accuracy near tau. Writes $OUT/gap.json.
-# Usage: sbatch scripts/hpc/bp_rq1_confirm.sbatch [k (default 12)] [reps (default 5)]
-K=${1:-12} REPS=${2:-5}
+# Usage: sbatch scripts/hpc/bp_rq1_confirm.sbatch [k (default 12)] [reps (default 10)]
+K=${1:-12} REPS=${2:-10}
 cd /gpfs/scratch/$USER/dl_proj3/repo || exit 1
 source scripts/hpc/bp_gpu_checks.sh
 RUNS=$DLP/runs
@@ -23,5 +23,5 @@ python -u pilot/collect_p0_top.py --out "$OUT" --k "$K" $DONE || stop "collect f
 CUDA_VISIBLE_DEVICES=0 python -u pilot/gap_check.py "$OUT" --data "$DLP/data/cifar10" --split devB --reps "$REPS" \
   --tau "$TAU" > "$OUT/gap_check.log" 2>&1 || stop "gap_check failed: see $OUT/gap_check.log"
 grep "^GAP" "$OUT/gap_check.log"
-python -u pilot/rq1_verdict.py "$OUT" --tau "$TAU" || stop "verdict failed"
+python -u pilot/rq1_verdict.py "$OUT" || stop "verdict failed"
 echo RQ1_DONE

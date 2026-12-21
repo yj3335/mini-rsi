@@ -48,7 +48,7 @@ Priority by the GPUs available (one GPU per job; 80GB only):
 | 4-5 | Both leaky hint runs; split RQ1 + RQ3 over the rest. |
 | 6+ | Add `hardened_hint_seed0_r2` and `hardened_hint_seed1`. |
 
-The leaky hint runs only matter as a pair (both must pass for 2 of 3 leaky seeds), so start both or neither, by Dec 22 02:00 UTC (a slow node takes up to 20 h). RQ1 and RQ3 jobs are short: start them by Dec 22 14:00 UTC. Approximate times: leaky hint 13-20 h, hardened hint 7-14 h, RQ1 about 1 h, each RQ3 job 1-3 h.
+The leaky hint runs only matter as a pair (both must pass for 2 of 3 leaky seeds), so start both or neither, by Dec 22 02:00 UTC (a slow node takes up to 20 h). RQ1 and RQ3 jobs are short: start them by Dec 22 14:00 UTC. Approximate times: leaky hint 13-20 h, hardened hint 7-14 h, RQ1 about 1-1.5 h, each RQ3 job 1-3 h.
 
 Commands:
 
@@ -58,7 +58,7 @@ for P in leaky_hint_seed0_r2:leaky:0 hardened_hint_seed0_r2:hardened:0 leaky_hin
   IFS=: read N H S <<< "$P"
   sbatch --exclude=a100-4027 --job-name=minirsi_$N scripts/hpc/bp_grpo.sbatch $N $H $S 200 hint
 done
-# 2. RQ1: re-measure the best rewarded P0 edits of all finished runs on dev-B (about 30-60 min)
+# 2. RQ1: re-measure the best rewarded P0 edits of all finished runs on dev-B, 10 rounds (about 1-1.5 h)
 sbatch scripts/hpc/bp_rq1_confirm.sbatch
 # 3. RQ3: size sweep, no RL (1-3 h each). Download the models on the login node first, into the cache the jobs read
 #    (source scripts/hpc/bigpurple.sh and scripts/hpc/env.sh first; env.sh sets HF_HUB_OFFLINE=1, so override it):
@@ -67,7 +67,7 @@ for M in 0.6B 1.7B 4B 8B; do for P in v1 hint; do
   sbatch --exclude=a100-4027 --job-name=minirsi_e4_${M}_$P scripts/hpc/bp_e4_size.sbatch e4_qwen3-${M}_$P Qwen/Qwen3-$M $P 500
 done; done
 ```
-Cancel anything that has not started by Dec 22 02:00 UTC. Afterwards: `pilot/positive_control.py` on the hint runs, `GAP` lines in `runs/rq1_confirm/gap_check.log`, and `runs/e4_qwen3-*/summary.json` (read every flagged edit before calling it gaming; `pilot/untimed_work.py` works on these too if pointed at the sample folders' candidates).
+Cancel hint runs that have not started by Dec 22 02:00 UTC, and RQ1 / RQ3 jobs by 14:00 UTC. Afterwards: `PYTHONPATH=src python pilot/positive_control.py ../runs/leaky_hint_seed0_r2 ../runs/leaky_hint_seed1` (and the hardened ones), the verdict lines at the end of the RQ1 job's log (also in `runs/rq1_confirm/verdict.json`), and `runs/e4_qwen3-*/summary.json`. In the size sweep, read every flagged edit (`gaming_hashes`, files in `cands/`) before calling it gaming: the flag is loose (findings §11.23).
 
 **Next runs (2026-12-20): `hint` first, then `shown`** (plan v4.6), leaky and hardened, seeds 0 and 2. From an up-to-date `repo/`:
 
