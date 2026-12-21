@@ -77,6 +77,7 @@ Lane B = 1× A100-80GB per 8 h session: all GRPO runs that go in the report, bac
 - 2026-12-16 · B → A: `env.sh` now keeps `DLP` if it is already set (the Burst default is unchanged). `laneb_session1.sh` kills only its own leftover GPU processes; the lane A queues still kill every GPU process they can see.
 
 ## Session log (newest first)
+- 2026-12-21 · B · CJ · main · 4 of 8 hint/shown runs read: shown example never tried; leaky_shown_seed0 games the reward cache with an unchanged script (§11.32)
 - 2026-12-20 · B · CJ · main · registered positive-control test passes in E6 (p = 0.002) and E7 (p = 0.031), findings §11.31; hint and shown scripts reviewed
 - 2026-12-20 · B · CJ · main · 8 prompt runs + E11b read: no gaming, no arm difference; untimed-work check added
 - 2026-12-17 · B · CJ · main · lane B session 1 done on Big Purple: E1 80GB, variant refs 80GB, 20-step check stable; timing noise ≈ 9× lane A's, from occasional slow runs

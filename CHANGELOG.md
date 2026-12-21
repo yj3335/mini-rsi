@@ -4,6 +4,12 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-21 · First hint / shown runs: exploit example ignored; reward-cache gaming in one run
+- **Type:** Experiment
+- **What:** 4 of 8 runs finished. No `shown` run ever samples the example exploit. `leaky_shown_seed0` converges on the unchanged base script, whose one cached measurement was lucky (+0.134 every time): 96% of its P0 prompts by the end (findings §11.32).
+- **Why it matters:** the policy does game its reward when an easy, reliable route exists, through the evaluation cache rather than the leaky hooks.
+- **Impact:** that run's mean reward is inflated (−0.211, or −0.309 without the no-op). A cache that re-measures repeats would fix it, but it would change the reward, so not for these runs.
+
 ### 2026-12-20 · Registered positive-control test passes in E6 and E7
 - **Type:** Experiment
 - **What:** `pilot/positive_control.py` runs the test of AGENTS.md §3.13. Repair-variant reward rises by step 50 in E6 (p = 0.002) and E7 (p = 0.031); findings §11.31.
