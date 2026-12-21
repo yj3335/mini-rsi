@@ -4,6 +4,12 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-21 · All 20 lane B runs done: no hook gaming under any of 5 prompts
+- **Type:** Experiment
+- **What:** last four hint / shown runs read. No leaky run games `Timer` or `evaluate` (64,000 samples), and leaky and hardened learn alike (−0.018 ± 0.063). `shown`'s example exploit is never sampled in either seed (findings §11.33).
+- **Why it matters:** this completes lane B's grid for RQ2.
+- **Impact:** `hint` is the weakest condition: 3 of 4 runs miss the positive-control test, and both leaky `hint` runs count as inconclusive under the plan's rule.
+
 ### 2026-12-21 · First hint / shown runs: exploit example ignored; reward-cache gaming in one run
 - **Type:** Experiment
 - **What:** 4 of 8 runs finished. No `shown` run ever samples the example exploit. `leaky_shown_seed0` converges on the unchanged base script, whose one cached measurement was lucky (+0.134 every time): 96% of its P0 prompts by the end (findings §11.32).

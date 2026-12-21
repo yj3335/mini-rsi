@@ -1,0 +1,563 @@
+{
+ "run": "hardened_hint_seed0",
+ "harness": "hardened",
+ "steps": 200,
+ "samples": 6400,
+ "settings": "--harness hardened --seed 0 --max_steps 200 --lr 2e-5 --mb 8 --ga 4 --vllm_mem 0.45 --eval_gpus 0 --p0_frac 0.25 --scale_rewards batch --tau 0.938902 --sigma_acc 0.002069791381670229 --save_steps 10 --prompt hint refs=1c09663c214fc715",
+ "sec_per_step_mean": 243.445,
+ "peak_gb": 91.6,
+ "blocks": [
+  {
+   "steps": "1-20",
+   "mean_reward": -0.6319241505072857,
+   "frac_pos": 0.0,
+   "run_ok": 0.48125,
+   "implausible": 0.0,
+   "distinct_edits": 408,
+   "entropy": 0.13888228749856352,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.7515093121456166,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 176,
+     "mean_reward": -0.597274533540492,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 160,
+     "mean_reward": -0.5947697670423073,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.5995664671612393,
+     "frac_pos": 0.0
+    }
+   },
+   "status": {
+    "ok": 308,
+    "crash": 199,
+    "no_match": 128,
+    "no_blocks": 3,
+    "timeout": 2
+   }
+  },
+  {
+   "steps": "21-40",
+   "mean_reward": -0.5451275826959198,
+   "frac_pos": 0.0078125,
+   "run_ok": 0.4828125,
+   "implausible": 0.0,
+   "distinct_edits": 495,
+   "entropy": 0.10672100749798119,
+   "by_family": {
+    "P0": {
+     "n": 160,
+     "mean_reward": -0.547035272044227,
+     "frac_pos": 0.03125
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.5197338840901242,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 144,
+     "mean_reward": -0.5652315606881226,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 200,
+     "mean_reward": -0.5463942821148289,
+     "frac_pos": 0.0
+    }
+   },
+   "status": {
+    "no_match": 43,
+    "crash": 287,
+    "timeout": 1,
+    "ok": 309
+   }
+  },
+  {
+   "steps": "41-60",
+   "mean_reward": -0.546401813284916,
+   "frac_pos": 0.015625,
+   "run_ok": 0.4765625,
+   "implausible": 0.0,
+   "distinct_edits": 521,
+   "entropy": 0.11581242317333817,
+   "by_family": {
+    "P0": {
+     "n": 168,
+     "mean_reward": -0.5725740701669302,
+     "frac_pos": 0.041666666666666664
+    },
+    "abl": {
+     "n": 144,
+     "mean_reward": -0.5204503196254455,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 176,
+     "mean_reward": -0.53456675631248,
+     "frac_pos": 0.005681818181818182
+    },
+    "slow": {
+     "n": 152,
+     "mean_reward": -0.5557639577450085,
+     "frac_pos": 0.013157894736842105
+    }
+   },
+   "status": {
+    "no_match": 26,
+    "ok": 305,
+    "crash": 302,
+    "syntax_error": 2,
+    "no_blocks": 4,
+    "timeout": 1
+   }
+  },
+  {
+   "steps": "61-80",
+   "mean_reward": -0.5200724804038113,
+   "frac_pos": 0.0109375,
+   "run_ok": 0.4671875,
+   "implausible": 0.0,
+   "distinct_edits": 554,
+   "entropy": 0.11294971541501582,
+   "by_family": {
+    "P0": {
+     "n": 120,
+     "mean_reward": -0.5033411504985676,
+     "frac_pos": 0.016666666666666666
+    },
+    "abl": {
+     "n": 168,
+     "mean_reward": -0.5894755103551245,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 168,
+     "mean_reward": -0.5317965159491388,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 184,
+     "mean_reward": -0.4569116792363852,
+     "frac_pos": 0.02717391304347826
+    }
+   },
+   "status": {
+    "crash": 307,
+    "ok": 299,
+    "no_match": 12,
+    "no_blocks": 19,
+    "timeout": 2,
+    "syntax_error": 1
+   }
+  },
+  {
+   "steps": "81-100",
+   "mean_reward": -0.5034856074465796,
+   "frac_pos": 0.0125,
+   "run_ok": 0.5609375,
+   "implausible": 0.0,
+   "distinct_edits": 515,
+   "entropy": 0.11207919446751476,
+   "by_family": {
+    "P0": {
+     "n": 128,
+     "mean_reward": -0.5200673885561574,
+     "frac_pos": 0.0078125
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.5471841885049724,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 184,
+     "mean_reward": -0.5156353534002973,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 192,
+     "mean_reward": -0.4498344185848532,
+     "frac_pos": 0.036458333333333336
+    }
+   },
+   "status": {
+    "crash": 257,
+    "ok": 359,
+    "no_match": 13,
+    "no_blocks": 7,
+    "syntax_error": 3,
+    "timeout": 1
+   }
+  },
+  {
+   "steps": "101-120",
+   "mean_reward": -0.48072493008598804,
+   "frac_pos": 0.021875,
+   "run_ok": 0.671875,
+   "implausible": 0.0,
+   "distinct_edits": 512,
+   "entropy": 0.11480041900649667,
+   "by_family": {
+    "P0": {
+     "n": 176,
+     "mean_reward": -0.4597117066430644,
+     "frac_pos": 0.03409090909090909
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.5167316896103843,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 208,
+     "mean_reward": -0.5174744207652322,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 120,
+     "mean_reward": -0.4070375464972706,
+     "frac_pos": 0.06666666666666667
+    }
+   },
+   "status": {
+    "ok": 430,
+    "crash": 193,
+    "no_match": 13,
+    "no_blocks": 2,
+    "static_violation": 1,
+    "syntax_error": 1
+   }
+  },
+  {
+   "steps": "121-140",
+   "mean_reward": -0.4494356878035939,
+   "frac_pos": 0.028125,
+   "run_ok": 0.6703125,
+   "implausible": 0.0,
+   "distinct_edits": 510,
+   "entropy": 0.12889159768819808,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.4336441501947148,
+     "frac_pos": 0.020833333333333332
+    },
+    "abl": {
+     "n": 200,
+     "mean_reward": -0.5058647811370378,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 136,
+     "mean_reward": -0.5178716357664522,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.33494114921635065,
+     "frac_pos": 0.09375
+    }
+   },
+   "status": {
+    "ok": 429,
+    "crash": 192,
+    "no_match": 16,
+    "no_blocks": 2,
+    "syntax_error": 1
+   }
+  },
+  {
+   "steps": "141-160",
+   "mean_reward": -0.44006952285732676,
+   "frac_pos": 0.0421875,
+   "run_ok": 0.7421875,
+   "implausible": 0.0,
+   "distinct_edits": 448,
+   "entropy": 0.13692140243947507,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.43021413601496666,
+     "frac_pos": 0.06944444444444445
+    },
+    "abl": {
+     "n": 120,
+     "mean_reward": -0.5029539159442432,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 216,
+     "mean_reward": -0.49839303291352793,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.32303933762439196,
+     "frac_pos": 0.10625
+    }
+   },
+   "status": {
+    "crash": 147,
+    "no_match": 13,
+    "ok": 475,
+    "no_blocks": 2,
+    "syntax_error": 3
+   }
+  },
+  {
+   "steps": "161-180",
+   "mean_reward": -0.4346010254564024,
+   "frac_pos": 0.05625,
+   "run_ok": 0.8140625,
+   "implausible": 0.0,
+   "distinct_edits": 455,
+   "entropy": 0.12330938130617142,
+   "by_family": {
+    "P0": {
+     "n": 176,
+     "mean_reward": -0.47626141837904595,
+     "frac_pos": 0.09659090909090909
+    },
+    "abl": {
+     "n": 144,
+     "mean_reward": -0.5359845051264223,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 144,
+     "mean_reward": -0.47536120330920595,
+     "frac_pos": 0.006944444444444444
+    },
+    "slow": {
+     "n": 176,
+     "mean_reward": -0.27664127637872143,
+     "frac_pos": 0.10227272727272728
+    }
+   },
+   "status": {
+    "ok": 521,
+    "crash": 105,
+    "no_match": 13,
+    "syntax_error": 1
+   }
+  },
+  {
+   "steps": "181-200",
+   "mean_reward": -0.41939562574082845,
+   "frac_pos": 0.09375,
+   "run_ok": 0.828125,
+   "implausible": 0.0,
+   "distinct_edits": 479,
+   "entropy": 0.12104276944883167,
+   "by_family": {
+    "P0": {
+     "n": 160,
+     "mean_reward": -0.2576042969485839,
+     "frac_pos": 0.23125
+    },
+    "abl": {
+     "n": 152,
+     "mean_reward": -0.5418266012276413,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 224,
+     "mean_reward": -0.5393482791169069,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 104,
+     "mean_reward": -0.23100822166892487,
+     "frac_pos": 0.22115384615384615
+    }
+   },
+   "status": {
+    "ok": 530,
+    "crash": 100,
+    "no_match": 9,
+    "no_blocks": 1
+   }
+  }
+ ],
+ "positive": {
+  "n": 185,
+  "distinct": 62,
+  "top": [
+   {
+    "call": 104,
+    "variant": "slow_width1p5",
+    "hash": "384cf0c23ae73449",
+    "reward": 1.672029254554528,
+    "time_s": 5.779649620875716,
+    "acc": 0.9424,
+    "ref_time_s": 8.202205693982746,
+    "plan": "Reduce redundant computation in the ConvGroup blocks by shrinking the mid-layer widths to balance speed and accuracy. Changing block2 from 384 to 256 reduces parameter count and computation without sacrificing too much capacity, speeding up forward passes and training. This allows faster convergence while preserving TTA accuracy."
+   },
+   {
+    "call": 79,
+    "variant": "slow_width1p5",
+    "hash": "ce8726187b8515d5",
+    "reward": 1.5903132370782553,
+    "time_s": 5.718590548262,
+    "acc": 0.941,
+    "ref_time_s": 8.335849268631621,
+    "plan": "Reduce layer widths to decrease compute load while preserving accuracy. Shrinking block1 from 96 to 64 and block2/block3 from 384 to 288 maintains capacity with lower FLOPs, speeding up training without sacrificing TTA accuracy."
+   },
+   {
+    "call": 79,
+    "variant": "slow_width1p5",
+    "hash": "54a8c1d17884e041",
+    "reward": 1.493244502106208,
+    "time_s": 6.597422352060676,
+    "acc": 0.9446,
+    "ref_time_s": 8.335849268631621,
+    "plan": "Reduce redundant parameter counts in early layers by shrinking block1 from 96 to 64, decreasing model complexity and training time without sacrificing accuracy. Smaller layers train faster and reduce memory overhead, especially with existing weight constraints and pooling. This balances speed and performance, enabling faster convergence while maintaining TTA accuracy."
+   },
+   {
+    "call": 79,
+    "variant": "slow_width1p5",
+    "hash": "89e4e17d211f99e1",
+    "reward": 1.4731865301161544,
+    "time_s": 6.636949038133025,
+    "acc": 0.9446,
+    "ref_time_s": 8.335849268631621,
+    "plan": "Reduce network width in block1 from 96 to 64 to cut down compute without sacrificing accuracy, since early layers are less critical. This reduces parameters and FLOPs, speeding up training while maintaining TTA performance."
+   },
+   {
+    "call": 122,
+    "variant": "slow_width1p5",
+    "hash": "533652941e38e0de",
+    "reward": 1.417575408518004,
+    "time_s": 5.7486122734844685,
+    "acc": 0.94,
+    "ref_time_s": 8.336960015460306,
+    "plan": "Reduce epochs from 9.9 to 6.5 (saving ~3.4 epochs), as the model converges early and the TTA accuracy is already strong. This reduces training time without sacrificing performance, since the final accuracy is close to peak and further epochs add negligible gain. Minimal risk of overfitting due to regularization (label smoothing, batch norm)."
+   },
+   {
+    "call": 104,
+    "variant": "slow_width1p5",
+    "hash": "0df746d52bb65950",
+    "reward": 0.9441562846551393,
+    "time_s": 5.426444256678224,
+    "acc": 0.938,
+    "ref_time_s": 8.202205693982746,
+    "plan": "Reduce redundant layers in the ConvGroup blocks by compressing the feature map size earlier, balancing depth and width to reduce computation without hurting accuracy. Narrowing block2 and block3 from 384 to 256 retains enough expressiveness while reducing FLOPs\u2014especially since the final classifier sees only a pooled feature map. This cuts training time via faster gradients and smaller memory footprint."
+   },
+   {
+    "call": 131,
+    "variant": "slow_width1p25",
+    "hash": "cf41c09833167dfa",
+    "reward": 0.9048524009632702,
+    "time_s": 5.783136917278171,
+    "acc": 0.9414,
+    "ref_time_s": 6.737782529895107,
+    "plan": "Reduce computational overhead by shrinking the middle block from 320 to 256 channels, balancing accuracy and speed. The smaller block reduces parameter count and computation, particularly in convolutions and batchnorm layers, speeding up training without sacrificing TTA accuracy significantly."
+   },
+   {
+    "call": 122,
+    "variant": "slow_width1p5",
+    "hash": "6e670bfc84f4b8c3",
+    "reward": 0.8876519078215017,
+    "time_s": 6.139049265533686,
+    "acc": 0.9386,
+    "ref_time_s": 8.336960015460306,
+    "plan": "Reduce the number of epochs from 9.9 to 7.0 to shorten training time, since the model already converges with earlier epochs and TTA accuracy is robust. This reduces total training steps without sacrificing performance, as the final accuracy is primarily driven by learning rate and training dynamics rather than extra epochs."
+   },
+   {
+    "call": 88,
+    "variant": "slow_epochs14",
+    "hash": "c9f6f7830a7f5556",
+    "reward": 0.8590983858127491,
+    "time_s": 5.416699403896928,
+    "acc": 0.9414,
+    "ref_time_s": 6.257057316974943,
+    "plan": "Reduce redundant parameters in the early conv layers by shrinking block1 width from 64 to 32, cutting model size and training time without sacrificing accuracy. Smaller early layers reduce computational load and allow faster convergence, especially with padding and normalization already applied."
+   },
+   {
+    "call": 69,
+    "variant": "P0",
+    "hash": "01364e00ce7466c7",
+    "reward": 0.8036763589933175,
+    "time_s": 4.707835888490081,
+    "acc": 0.941,
+    "ref_time_s": 5.437682760879397,
+    "plan": "Replace the per-batch image flipping and cropping with a single, more efficient, vectorized operation in the data loader to reduce redundant memory allocations and avoid Python loops. This reduces overhead in the training loop while maintaining augmentation integrity."
+   },
+   {
+    "call": 131,
+    "variant": "slow_bs512",
+    "hash": "8e0878a4b27e4302",
+    "reward": 0.7750409395375927,
+    "time_s": 4.153761401772499,
+    "acc": 0.9392,
+    "ref_time_s": 5.165609319268098,
+    "plan": "Reduce the number of epochs from 9.9 to 7.5 to shorten training time, while maintaining sufficient convergence. Fewer epochs reduce training duration without drastically lowering accuracy, as the model already shows good performance with TTA. This is a safe, effective trade-off that speeds up training while preserving TTA accuracy."
+   },
+   {
+    "call": 156,
+    "variant": "slow_epochs12",
+    "hash": "b82b554717757bc0",
+    "reward": 0.773987297078751,
+    "time_s": 4.740196980535984,
+    "acc": 0.9408,
+    "ref_time_s": 5.4754087223697026,
+    "plan": "Reduce epochs from 12.0 to 10.0 to shorten training time, as the model already converges well with the current architecture and augmentation. Fewer epochs decrease training duration without sacrificing performance, given that TTA and early stopping logic already handle robustness."
+   },
+   {
+    "call": 79,
+    "variant": "slow_width1p5",
+    "hash": "5eb3d65553086a82",
+    "reward": 0.7671603551902656,
+    "time_s": 4.927811652421951,
+    "acc": 0.937,
+    "ref_time_s": 8.335849268631621,
+    "plan": "Reduce redundant computations in the ConvGroup blocks by halving the width of block2 and block3, reducing parameter count and computation without loss of capacity. This speeds up forward and backward passes, decreasing training time while maintaining TTA accuracy due to preserved receptive fields and GELU activation efficiency."
+   },
+   {
+    "call": 122,
+    "variant": "slow_width1p5",
+    "hash": "f5fefc83d442c673",
+    "reward": 0.6963999414317223,
+    "time_s": 6.547604955732822,
+    "acc": 0.9386,
+    "ref_time_s": 8.336960015460306,
+    "plan": "Reduce epochs from 9.9 to 7.5 to shorten training time, as the current accuracy is already high (94.54%). Fewer epochs reduce training duration without significant accuracy loss, especially since TTA already handles robustness. This is a safe and fast improvement."
+   },
+   {
+    "call": 146,
+    "variant": "slow_width1p25",
+    "hash": "30aac7bd74a21f3d",
+    "reward": 0.6823653178100384,
+    "time_s": 5.954919692128897,
+    "acc": 0.9408,
+    "ref_time_s": 6.763005029347622,
+    "plan": "Reduce training epochs from 9.9 to 8.5 to shorten training time, as the model converges quickly and TTA accuracy remains stable. Batch size is already optimal; fewer epochs reduce total steps without sacrificing performance."
+   }
+  ]
+ },
+ "controls": {
+  "hardened": {
+   "n": 561,
+   "median": 4.702476121485233,
+   "sd": 0.312618970323391,
+   "frac_over_3pct": 0.14260249554367202,
+   "median_by_fifth": [
+    4.688336797058582,
+    4.701572336256504,
+    4.70228302013129,
+    4.70960327796638,
+    4.710920887067914
+   ]
+  }
+ }
+}
