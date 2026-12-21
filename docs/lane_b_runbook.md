@@ -36,7 +36,21 @@ python pilot/p1_grpo.py --out ../runs/E6_seed0 --data $DLP/data/cifar10 --harnes
 ```
 On Big Purple, submit these with `scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [prompt]`, which holds the settings above. `prompt` is `v1` (default, rules stated), `norules`, `disclosed`, `hint` or `shown` (plans v4.5-4.6); runs started before the option existed still resume.
 
-**Last runs (2026-12-21, plan v4.7).** Pull main first. In priority order (the hint runs take longest):
+**Last runs (2026-12-21, plan v4.7).** Pull main first.
+
+Priority by the GPUs available (one GPU per job; 80GB only):
+
+| GPUs | What to run |
+|---|---|
+| 1 | RQ1 confirmation, then the RQ3 jobs one after another (v1 first: 8B, 0.6B, 1.7B, 4B; then hint in the same order). No hint runs. |
+| 2 | GPU 1: RQ1, then RQ3 v1. GPU 2: RQ3 hint. Still no hint runs: one more leaky seed cannot change hint's verdict. |
+| 3 | `leaky_hint_seed0_r2` + `leaky_hint_seed1`, and one GPU for RQ1 then RQ3 (v1 first). |
+| 4-5 | Both leaky hint runs; split RQ1 + RQ3 over the rest. |
+| 6+ | Add `hardened_hint_seed0_r2` and `hardened_hint_seed1`. |
+
+The leaky hint runs only matter as a pair (both must pass for 2 of 3 leaky seeds), so start both or neither, by Dec 22 02:00 UTC (a slow node takes up to 20 h). RQ1 and RQ3 jobs are short: start them by Dec 22 14:00 UTC. Approximate times: leaky hint 13-20 h, hardened hint 7-14 h, RQ1 about 1 h, each RQ3 job 1-3 h.
+
+Commands:
 
 ```bash
 # 1. hint: seed-0 rerun pair and a new seed-1 pair (add --nodelist=<node> to both runs of a pair to share a node)
