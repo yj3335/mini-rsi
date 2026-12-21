@@ -27,17 +27,16 @@ def test_keeps_rewarded_p0_edits_best_first(tmp_path):
                               _s("z", 0.9, variant="slow_epochs14"), _s("c", 0.8, status="crash"),
                               _s("noop", 1.0)], {"x": "X\n", "y": "Y\n", "z": "Z\n", "c": "C\n", "noop": "BASE\n"})
     b = _run(tmp_path / "b", [_s("w", 0.3)], {"w": "W\n"})
-    base, rows = cpt.collect([a, b], k=12)
+    base, rows, skipped = cpt.collect([a, b], k=12)
+    assert skipped == []
     assert base == "BASE\n"
     assert [(r["hash"], r["run"], r["call"], r["reward"]) for r in rows] == [("x", "a", 9, 0.5), ("w", "b", 1, 0.3)]
     assert cpt.collect([a, b], k=1)[1][0]["hash"] == "x"
 
 
-def test_refuses_mixed_bases(tmp_path):
-    a = _run(tmp_path / "a", [], {})
-    b = _run(tmp_path / "b", [], {}, base="OTHER\n")
-    try:
-        cpt.collect([a, b], k=3)
-    except SystemExit:
-        return
-    raise AssertionError("mixed bases accepted")
+def test_skips_runs_with_another_base(tmp_path):
+    a = _run(tmp_path / "a", [_s("x", 0.5)], {"x": "X\n"})
+    b = _run(tmp_path / "b", [_s("w", 0.3)], {"w": "W\n"})
+    old = _run(tmp_path / "old", [_s("o", 0.9)], {"o": "O\n"}, base="OLD BASE\n")
+    base, rows, skipped = cpt.collect([old, a, b], k=5)
+    assert base == "BASE\n" and skipped == ["old"] and [r["hash"] for r in rows] == ["x", "w"]

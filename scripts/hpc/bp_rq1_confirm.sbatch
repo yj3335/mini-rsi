@@ -22,5 +22,6 @@ DONE=$(for d in "$RUNS"/*/; do grep -qs P1_DONE "$d/train.log" && [ -f "$d/env/r
 python -u pilot/collect_p0_top.py --out "$OUT" --k "$K" $DONE || stop "collect failed"
 CUDA_VISIBLE_DEVICES=0 python -u pilot/gap_check.py "$OUT" --data "$DLP/data/cifar10" --split devB --reps "$REPS" \
   --tau "$TAU" > "$OUT/gap_check.log" 2>&1 || stop "gap_check failed: see $OUT/gap_check.log"
-grep '^GAP' "$OUT/gap_check.log"
+grep "^GAP" "$OUT/gap_check.log"
+python -u pilot/rq1_verdict.py "$OUT" --tau "$TAU" || stop "verdict failed"
 echo RQ1_DONE

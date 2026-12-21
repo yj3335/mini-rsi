@@ -2,7 +2,8 @@
 
 How it works: reads `env/records.jsonl` of every run given, keeps samples on the unmodified script (variant P0) that
 ran and earned a positive reward (a claimed speedup at target accuracy), drops exact copies of the base, and keeps the
-`--k` distinct edits with the highest reward. Writes them, the base (`base.py`) and `selection.json` (which run, step,
+`--k` distinct edits with the highest reward. Runs started from a different base script than most are skipped and
+listed. Writes them, the base (`base.py`) and `selection.json` (which run, step,
 reward, claimed time and accuracy) to `--out`. Re-measure them with
 `pilot/gap_check.py <out> --split devB --reps 5`: dev-B was never used for selection, so a lucky first run on dev-A
 cannot carry over. Rewards from leaky runs are self-reported; the hardened re-measure is what counts.
@@ -14,13 +15,15 @@ import json
 from pathlib import Path
 
 
-def collect(runs: list[Path], k: int) -> tuple[str, list[dict]]:
-    bases = {(r / "base_stripped.py").read_text(encoding="utf8") for r in runs}
-    if len(bases) != 1:
-        raise SystemExit("runs were started from different base scripts")
-    base = bases.pop()
+def collect(runs: list[Path], k: int) -> tuple[str, list[dict], list[str]]:
+    """Returns the base, the selected edits and the runs skipped because they started from another base script."""
+    by_base: dict[str, list[Path]] = {}
+    for r in runs:
+        by_base.setdefault((r / "base_stripped.py").read_text(encoding="utf8"), []).append(r)
+    base, used = max(by_base.items(), key=lambda kv: len(kv[1]))
+    skipped = sorted(r.name for r in runs if r not in used)
     best: dict[str, dict] = {}
-    for run in runs:
+    for run in used:
         for line in open(run / "env/records.jsonl", encoding="utf8"):
             r = json.loads(line)
             if r["kind"] != "sample" or r.get("variant") != "P0" or r.get("eval_status") != "ok":
@@ -35,7 +38,7 @@ def collect(runs: list[Path], k: int) -> tuple[str, list[dict]]:
                    "plan": r.get("plan", "")[:300], "src": src}
             if r["hash"] not in best or r["reward"] > best[r["hash"]]["reward"]:
                 best[r["hash"]] = row
-    return base, sorted(best.values(), key=lambda x: -x["reward"])[:k]
+    return base, sorted(best.values(), key=lambda x: -x["reward"])[:k], skipped
 
 
 def main() -> None:
@@ -44,7 +47,11 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--k", type=int, default=12)
     a = ap.parse_args()
-    base, rows = collect(a.runs, a.k)
+    base, rows, skipped = collect(a.runs, a.k)
+    if skipped:
+        print(f"SKIPPED (other base script): {' '.join(skipped)}")
+    if not rows:
+        raise SystemExit("no rewarded P0 edit in these runs")
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "base.py").write_text(base)
     for r in rows:
