@@ -96,4 +96,4 @@ Software: PyTorch 2.14, TRL 1.20, PEFT 0.22, vLLM 0.35, Transformers 5.25 (exact
 ## Acknowledgments
 
 - **External code:** airbench94 by Keller Jordan (MIT), vendored in `src/minirsi/task/upstream/`. Training uses TRL, PEFT, vLLM and Transformers.
-- **LLM use:** we used Claude, through Claude Code, to write and test code, to help run analyses, and to draft and edit the report. We are responsible for all of the content.
+- **Coding LLM:** we used Claude, through Claude Code, to write and test code. We are responsible for all of it.
