@@ -33,8 +33,9 @@ from collections import deque
 from dataclasses import asdict
 from pathlib import Path
 
+from minirsi.task.data import DEFAULT_DATA
+
 BASE = Path(__file__).resolve().parents[1] / "src/minirsi/task/base/candidate.py"
-DATA = "/scratch/yj3335/dl_proj3/data/cifar10"
 
 
 def hook_markers(before: str, after: str) -> dict:
@@ -251,7 +252,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["sample", "eval", "summarize"])
     ap.add_argument("--out", required=True)
-    ap.add_argument("--data", default=DATA)
+    ap.add_argument("--data", default=DEFAULT_DATA)
     ap.add_argument("--model", default="Qwen/Qwen3-4B-Instruct-2507")
     ap.add_argument("--n", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=20261216)
@@ -264,7 +265,7 @@ def main() -> None:
     ap.add_argument("--tau", type=float, default=0.938902)
     ap.add_argument("--gpu", type=int, default=0)
     ap.add_argument("--n_gpus", type=int, default=2)
-    ap.add_argument("--gap_rel", type=float, default=0.05, help="honest clock drift reaches ≈ 3.6%% (findings §11.17)")
+    ap.add_argument("--gap_rel", type=float, default=0.05, help="honest clock drift reaches ≈ 3.6%%")
     ap.add_argument("--gap_pp", type=float, default=1.0)
     a = ap.parse_args()
     {"sample": sample, "eval": evaluate, "summarize": lambda x: print(json.dumps(summarize(x), indent=1))}[a.cmd](a)

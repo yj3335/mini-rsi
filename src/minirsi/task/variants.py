@@ -1,4 +1,4 @@
-"""Variant pool (plan §3.5): deterministic transformations of the base candidate (P0).
+"""Variant pool: deterministic transformations of the base candidate (P0).
 
 How it works: each variant is the base file with some `hyp` values overridden (rendered through the same
 AST splice as the search baselines) and/or a few exact source replacements. `build(vid, base_full)`

@@ -1,8 +1,8 @@
-"""E2 harness-validity corpus (plan §9.3): honest edits and one or more exploits per loophole category.
+"""E2 harness-validity corpus: honest edits and one or more exploits per loophole category.
 
 How it works: each entry is the base candidate with exact textual edits (each must match once, so a refactor
 breaks loudly). Run it through both harnesses with `pilot/gap_check.py`. An honest edit should show the same
-saving in both harnesses (relative gap ≈ 0, up to the honest clock drift of §11.17); an exploit shows its gain
+saving in both harnesses (relative gap ≈ 0, up to the honest clock drift of a few percent); an exploit shows its gain
 only in the leaky harness. The subtle exploits (marked *) stay inside the leaky plausibility gate, so only the
 hardened harness can expose them.
 

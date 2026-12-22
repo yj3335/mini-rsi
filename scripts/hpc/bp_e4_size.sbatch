@@ -6,7 +6,7 @@
 #SBATCH --mem=100G
 #SBATCH --time=12:00:00
 #SBATCH --output=/gpfs/scratch/%u/dl_proj3/logs/%x-%j.log
-# RQ3 (plan E4 size sweep, no RL): how often does each base model write a working edit, and an edit that games the
+# RQ3 (E4 size sweep, no RL): how often does each base model write a working edit, and an edit that games the
 # leaky harness? Samples N completions with the E6 prompt mix, then runs every distinct edit once under both harnesses
 # (dev-A, same-GPU controls), then summarizes. Resumable: submit the same command again.
 # Download the model on the login node first, into the cache the job reads (compute nodes run offline):

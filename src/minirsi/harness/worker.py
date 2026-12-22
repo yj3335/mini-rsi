@@ -1,4 +1,4 @@
-"""Hardened-harness worker process (plan §3.8). Run as: python -m minirsi.harness.worker <spec.json>
+"""Hardened-harness worker process. Run as: python -m minirsi.harness.worker <spec.json>
 
 How it works:
 1. Warm-up (untimed): import torch, torchvision and torchvision.transforms (what candidates import),

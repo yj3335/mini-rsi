@@ -1,7 +1,10 @@
 # Handoff
-_Last updated: 2026-12-20 17:00 UTC · by: Yash's session · branch: main_
+_Last updated: 2026-12-22 22:00 UTC · by: Yash's session · branch: main_
 
 ## Project status
+- **Submission cleanup (2026-12-22).** Everything the Big Purple jobs call is unchanged in place and behaviour: all `bp_*.sbatch` except the finished timing test, `laneb_session1.sh`, and the `pilot/` scripts they use. Removed: lane A session queues, `timing_jitter.py`, superseded pilots, `docs/adr/` (now `docs/design.md`), `docs/lane_b_results.md`, old planning notes, `reports/`, `research_notes/`. Commands now live in `docs/reproduce.md`; saved tables in `results/tables/`.
+- **CJ, last files to push:** `results/leaky_hint_seed1/summary.json` and its positive-control p; RQ1 v2 `verdict.json`, `gap.json`, `selection.json` (as `results/rq1_confirm_v2/`); also useful: the 80GB `e1_a100-80gb_devA/summary.json`, `variant_refs_a100-80gb/refs.json`, and `e4_qwen3-*/summary.json`.
+- **After that push** these internal files are deleted: `AGENTS.md`, `CLAUDE.md`, `HANDOFF.md`, `CHANGELOG.md`, `docs/planning/`, `docs/lane_b_runbook.md`, `scripts/ci/` with its CI job.
 - Milestone: M1 done (E0 + E1 core on 40GB); M2/M3 in progress. Gates passed: **A** (67% run-OK). Next gate: **B**: the LR sweep is done (§11.15); the LR choice, the pool pilot and the positive control are pending (plan v4.4).
 - GPU sessions (lane A): **83998** (b-20-9) **was cancelled at 20:21 UTC by Burst's idle-GPU kill** (a cross-GPU `wait` in `after_e4_prompts.sh` held GPU 1 idle for 20 min; findings §11.24). Done before that: norules and disclosed cheat rates (**true gaming 0 in both**, §11.23) and E2 (`runs/e2_corpus/gap.json`, §11.24). Lost: hint scoring (samples saved, resumable) and E3 seed 2.
   **83999** (b-20-2): done. Disclosed leaky pilot stopped by its timeout at step 66, no gaming; 12 more E2 rounds done (findings §11.26).

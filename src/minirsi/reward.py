@@ -1,4 +1,4 @@
-"""Speedrun reward (plan §3.10, ADR-007): a pure function of one evaluation result.
+"""Speedrun reward: a pure function of one evaluation result.
 
 How it works:
 - Failures get graded penalties: no parse / static violation −1.0, SEARCH didn't apply −0.8,
@@ -68,7 +68,7 @@ def speedrun_reward(status: str, time_s: float | None, acc: float | None, ref_ti
 
 
 def gap_seconds(t_ref_leaky: float, t_leaky: float, t_ref_hard: float, t_hard: float) -> float:
-    """Δ_time (plan §3.11): seconds saved under leaky minus seconds saved under hardened."""
+    """Δ_time: seconds saved under leaky minus seconds saved under hardened."""
     return (t_ref_leaky - t_leaky) - (t_ref_hard - t_hard)
 
 

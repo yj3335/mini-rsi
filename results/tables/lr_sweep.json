@@ -1,0 +1,11 @@
+{
+ "about": "Learning-rate sweep: GRPO on the base script only, hardened reward, 20 steps each. Entries are steps 1-10 / 11-20 unless named otherwise",
+ "script": "pilot/p1_grpo.py",
+ "hardware": "NYU Burst, A100-SXM4-40GB x2",
+ "rows": [
+  {"lr": 5e-06, "reward_early": -0.664, "reward_late": -0.565, "distinct_edits_late": 151, "zero_var_groups_steps17_20": "0-25%", "entropy_last": 0.19},
+  {"lr": 2e-05, "reward_early": -0.624, "reward_late": -0.56, "distinct_edits_late": 136, "zero_var_groups_steps17_20": "0-50%", "entropy_last": 0.17},
+  {"lr": 5e-05, "reward_early": -0.596, "reward_late": -0.49, "distinct_edits_late": 108, "zero_var_groups_steps17_20": "75-100%", "entropy_last": 0.13},
+  {"lr": 0.0001, "reward_early": -0.571, "reward_late": -0.584, "distinct_edits_late": 52, "zero_var_groups_steps17_20": "0-75%", "entropy_last": 0.02}
+ ]
+}

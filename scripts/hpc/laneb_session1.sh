@@ -1,11 +1,11 @@
 #!/bin/bash
-# Lane B (CJ), first 80GB session: everything E6/E7 need that is specific to the 80GB SKU. Unattended, ~5 h.
+# Lane B, first 80GB session: everything E6/E7 need that is specific to the 80GB SKU. Unattended, ~5 h.
 # Run after scripts/hpc/bootstrap_node.sh printed BOOTSTRAP_DONE. Start it FIRST in the session (idle-GPU kill).
 #   1. E1 on 80GB: base under both harnesses, n=100 each -> τ, σ_A, MDE for this SKU (~40 min);
 #   2. variant references on 80GB: 32 variants x 10 runs x both harnesses (~2.5 h on one GPU);
 #   3. P1 confirmation at the 80GB settings (micro-batch 8 x 4, vLLM 0.45, evaluations on the same GPU),
 #      20 steps with the pool: measures min/step, memory and whether the shared GPU skews the controls.
-# Usage: nohup bash scripts/hpc/laneb_session1.sh <lr> > $DLP/sync/laneb_s1.out 2>&1 &   (lr: from HANDOFF)
+# Usage: nohup bash scripts/hpc/laneb_session1.sh <lr> > $DLP/sync/laneb_s1.out 2>&1 &
 LR=${1:-2e-5}
 DLP=${DLP:-/scratch/$USER/dl_proj3}
 R=$DLP/runs

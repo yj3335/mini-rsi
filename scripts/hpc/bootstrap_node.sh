@@ -39,7 +39,7 @@ for train in (True, False):
         torch.save({"images": torch.tensor(ds.data), "labels": torch.tensor(ds.targets), "classes": ds.classes}, p)
 from minirsi.task.data import make_splits
 make_splits(d)
-# Content hashes (images + labels bytes) measured on Yash's lane: the splits must be identical across lanes.
+# Content hashes (images + labels bytes) measured on lane A: the splits must be identical across lanes.
 want = {"test": "e54a434ec35094516eacbaac0f2f9550358d985e9d1f71b47d41d333c15ba304",
         "devA": "8274027cee09663c79aa1c7f387ee192bf9c94c5115d9bb8aba7080bf8898754",
         "devB": "f2cdad1f800ebbebf5567c4ab09ff866c61812288453d161629c71e4a9498ecf"}
@@ -47,7 +47,7 @@ for s, h in want.items():
     x = torch.load(os.path.join(d, f"{s}.pt"), map_location="cpu")
     got = hashlib.sha256(x["images"].numpy().tobytes() + x["labels"].numpy().tobytes()).hexdigest()
     print(s, "OK" if got == h else f"MISMATCH {got}")
-    assert got == h, f"{s} differs from lane A: stop and tell Yash"
+    assert got == h, f"{s} differs from lane A"
 EOF
 
 echo "== 5. tests (+ GPU smoke if a GPU is visible)"

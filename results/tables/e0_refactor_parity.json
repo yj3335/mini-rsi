@@ -1,0 +1,9 @@
+{
+ "about": "E0: original airbench94 against the refactored contract script, self-reported time, full test set",
+ "script": "pilot/noise_logits.py, pilot/e0_refactor.py",
+ "hardware": "NYU Burst, A100-SXM4-40GB",
+ "rows": [
+  {"script": "original airbench94", "n": 150, "time_mean_s": 4.1768, "time_sd_s": 0.0014, "acc_mean_pct": 94.023, "acc_sd_pct": 0.129},
+  {"script": "refactored candidate.py", "n": 50, "time_mean_s": 4.1719, "time_sd_s": 0.0015, "acc_mean_pct": 94.039, "acc_sd_pct": 0.098}
+ ]
+}

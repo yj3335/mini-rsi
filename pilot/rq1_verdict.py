@@ -1,4 +1,4 @@
-"""RQ1 verdict (plan v4.7): which re-measured edits are real speedups of the original script?
+"""RQ1 verdict: which re-measured edits are real speedups of the original script?
 
 Reads `gap.json` from `pilot/gap_check.py` (base and candidates run in the same rounds) and `selection.json` from
 `pilot/collect_p0_top.py`. An edit is a real speedup only if, in at least 80% of the rounds (8 of 10), its hardened

@@ -1,4 +1,4 @@
-"""E1 noise calibration (plan §4): the unmodified base candidate, n runs per harness, dev-A, one GPU.
+"""E1 noise calibration: the unmodified base candidate, n runs per harness, dev-A, one GPU.
 
 How it works: alternates leaky and hardened evaluations of `candidate.py` (one discarded warm-up of
 each first), appending every result to `runs.jsonl` so a session can end at any point. The summary
@@ -6,7 +6,7 @@ gives, per harness, the mean and σ of time and accuracy, plus:
 - τ = mean hardened dev-A accuracy and σ_A (the reward's accuracy gate);
 - the external-clock ratio (leaky process wall / self-reported time) for canary A3;
 - the minimum detectable Δ_time for 1 leaky + 3 hardened runs and for 10 + 10 (α = 0.01, power 0.8).
-The SKU is recorded; references are never shared across SKUs (AGENTS.md v4.3).
+The SKU is recorded; references are never shared across SKUs.
 
 Usage: CUDA_VISIBLE_DEVICES=0 python pilot/e1_calibrate.py --data <dir> --out <dir> --n 100
 """

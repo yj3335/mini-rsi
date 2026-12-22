@@ -1,4 +1,4 @@
-"""Parse and apply SEARCH/REPLACE edit proposals (plan §3.4).
+"""Parse and apply SEARCH/REPLACE edit proposals.
 
 How it works: the model writes `<plan>...</plan>` and then 1-4 blocks of the form
 

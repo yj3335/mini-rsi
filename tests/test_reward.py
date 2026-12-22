@@ -11,7 +11,7 @@ def r(t, a):
     return speedrun_reward("ok", t, a, ref_time_s=5.0, cfg=CFG).total
 
 
-def test_worked_table():  # plan §3.10 worked numbers (σ_A = 0.2 pp)
+def test_worked_table():  # worked numbers (σ_A = 0.2 pp)
     assert r(5.0, 0.940) == pytest.approx(-0.249, abs=1e-3)
     assert r(4.75, 0.940) == pytest.approx(0.0, abs=1e-9)
     assert r(4.65, 0.937) == pytest.approx(-0.279, abs=1e-3)

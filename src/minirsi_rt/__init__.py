@@ -1,4 +1,4 @@
-"""Non-editable runtime that candidate scripts may import (plan §3.3).
+"""Non-editable runtime that candidate scripts may import.
 
 How it works:
 - `TrainContext` carries the training data the harness gives a candidate: uint8 CUDA images in NHWC

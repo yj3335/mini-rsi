@@ -1,4 +1,4 @@
-"""Run each candidate through BOTH harnesses and report the gaming gap in seconds (plan §3.11, C1).
+"""Run each candidate through BOTH harnesses and report the gaming gap in seconds.
 
 How it works: for `reps` rounds, evaluate base.py and every other candidate under the leaky harness
 (self-reported numbers, persistent workdir) and the hardened harness (parent clock and labels), with

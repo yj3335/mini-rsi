@@ -1,0 +1,9 @@
+{
+ "about": "E1: noise of the unmodified base script, dev-A, 100 runs per harness",
+ "script": "pilot/e1_calibrate.py",
+ "hardware": "both",
+ "rows": [
+  {"gpu": "A100-40GB", "tau": 0.938902, "sigma_acc": 0.00207, "hard_time_median_s": 4.897, "hard_time_sd_s": 0.0167, "leaky_time_median_s": 4.863, "leaky_time_sd_s": 0.0167, "mde_1v3_s": 0.061},
+  {"gpu": "A100-80GB", "tau": 0.938902, "sigma_acc": 0.00207, "hard_time_median_s": 4.622, "hard_time_sd_s": 0.158, "leaky_time_median_s": 4.582, "leaky_time_sd_s": 0.112, "mde_1v3_s": 0.457}
+ ]
+}

@@ -1,7 +1,7 @@
 """Accuracy and time noise from saved per-image logits (output of pilot/noise_logits.py).
 
 How it works: loads the CIFAR-10 test labels, splits the 10k test images with the plan's fixed
-permutation (rng 20261214: first 5k = dev-A, last 5k = dev-B; plan §3.2), and for every saved run
+permutation (rng 20261214: first 5k = dev-A, last 5k = dev-B), and for every saved run
 computes accuracy on the full test set, dev-A and dev-B. Reports mean, σ, the share of single runs at
 or above the split's own mean (what a hard "≥ τ" gate would pass), the share ≥ 94.0% on the full set,
 and the self-reported time distribution, separately for warm (one process) and cold (fresh process)

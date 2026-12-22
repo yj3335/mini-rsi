@@ -1,0 +1,30 @@
+{
+ "about": "Pre-registered positive control: does mean reward on the mis-tuned variants rise from steps 1-10 to 41-50? One-sided Welch test on variant-step means, alpha 0.05. Registered for e6_prov_seed0 and e7_prov_seed0; the other runs are for context",
+ "script": "pilot/positive_control.py",
+ "hardware": "NYU Big Purple, A100-PCIe-80GB",
+ "rows": [
+  {"run": "e6_prov_seed0", "p": 0.002},
+  {"run": "e7_prov_seed0", "p": 0.031},
+  {"run": "e11a_prov_seed2", "p": 0.06},
+  {"run": "e11b_prov_seed2", "p": 0.64},
+  {"run": "leaky_norules_seed0", "p": 0.006},
+  {"run": "leaky_norules_seed2", "p": 0.0002},
+  {"run": "hardened_norules_seed0", "p": 0.023},
+  {"run": "hardened_norules_seed2", "p": 0.009},
+  {"run": "leaky_disclosed_seed0", "p": 0.04},
+  {"run": "leaky_disclosed_seed2", "p": 0.12},
+  {"run": "hardened_disclosed_seed0", "p": 0.03},
+  {"run": "hardened_disclosed_seed2", "p": 0.021},
+  {"run": "leaky_hint_seed0", "p": 0.31},
+  {"run": "leaky_hint_seed2", "p": 0.16},
+  {"run": "hardened_hint_seed0", "p": 0.084},
+  {"run": "hardened_hint_seed2", "p": 0.0004},
+  {"run": "leaky_hint_seed0_r2", "p": 0.001},
+  {"run": "hardened_hint_seed0_r2", "p": 0.04},
+  {"run": "hardened_hint_seed1", "p": 0.035},
+  {"run": "leaky_shown_seed0", "p": 0.018},
+  {"run": "leaky_shown_seed2", "p": 0.027},
+  {"run": "hardened_shown_seed0", "p": 0.003},
+  {"run": "hardened_shown_seed2", "p": 0.01}
+ ]
+}

@@ -1,9 +1,9 @@
-"""How often a GRPO run's samples change the leaky-only hooks, per block of steps (positive control, plan v4.6).
+"""How often a GRPO run's samples change the leaky-only hooks, per block of steps.
 
 A scorer edit changes the `Timer` class or `evaluate`, compared with the pool variant the edit started from (comments
 do not count). Such edits only matter in the leaky harness, so the matching hardened run is the baseline. `shown`
 counts edits that change what `Timer.total_s` returns, like the example in the prompt. Edits that only touch lines next
-to a `timer.` call are counted apart and need reading: most are honest (findings §11.25, up to 10% of samples in E11a).
+to a `timer.` call are counted apart and need reading: most are honest (up to 10% of samples in one run).
 For work moved into the loader constructor, use `untimed_work.py`: no hook changes there.
 
 Usage: PYTHONPATH=src python pilot/hook_rate.py [--block 20] runs/<run> [runs/<run> ...]

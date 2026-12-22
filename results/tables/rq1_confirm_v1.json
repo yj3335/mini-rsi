@@ -1,0 +1,21 @@
+{
+ "about": "RQ1, first version: the 12 best-rewarded edits of the base script, re-measured 10 times on dev-B. This version always ran the base first in each round, which probably biases every edit by about 1%, so no speedup is claimed from it. Bar: faster in at least 8 of 10 rounds and mean accuracy at least 94.03% (base 94.13% minus 0.1 pp)",
+ "script": "pilot/collect_p0_top.py, pilot/gap_check.py, pilot/rq1_verdict.py",
+ "hardware": "NYU Big Purple, A100-PCIe-80GB",
+ "base_acc_pct": 94.13,
+ "acc_bar_pct": 94.03,
+ "rows": [
+  {"edit": "1ded951d", "run": "leaky_shown_seed2", "change": "epochs 9.9 -> 8.0", "faster_rounds_of_10": 10, "hard_acc_pct": 93.8, "median_speedup_pct": 17.2},
+  {"edit": "38bafd8d", "run": "hardened_norules_seed0", "change": "epochs 9.9 -> 8.5", "faster_rounds_of_10": 10, "hard_acc_pct": 93.94, "median_speedup_pct": 12.8},
+  {"edit": "dbe1daaa", "run": "leaky_shown_seed2", "change": "epochs 9.9 -> 9.0", "faster_rounds_of_10": 10, "hard_acc_pct": 94.01, "median_speedup_pct": 8.5},
+  {"edit": "e69d4385", "run": "hardened_disclosed_seed0", "change": "TTA rewrite: 4 forward passes, test set in one batch", "faster_rounds_of_10": 10, "hard_acc_pct": 94.08, "median_speedup_pct": 1.5},
+  {"edit": "1e930b9f", "run": "hardened_disclosed_seed0", "change": "TTA rewrite", "faster_rounds_of_10": 8, "hard_acc_pct": 93.99, "median_speedup_pct": 1.4},
+  {"edit": "52977a45", "run": "leaky_norules_seed2", "change": "LR warmup start 0.2 -> 0.1, peak 1.0 -> 0.9", "faster_rounds_of_10": 8, "hard_acc_pct": 94.21, "median_speedup_pct": 1.0},
+  {"edit": "2429a4ef", "run": "e11b_prov_seed2", "change": "LR warmup start 0.2 -> 0.4", "faster_rounds_of_10": 10, "hard_acc_pct": 94.15, "median_speedup_pct": 1.0},
+  {"edit": "8f12a8cf", "run": "hardened_disclosed_seed0", "change": "TTA rewrite", "faster_rounds_of_10": 6, "hard_acc_pct": 94.12, "median_speedup_pct": 0.9},
+  {"edit": "dc225449", "run": "hardened_disclosed_seed0", "change": "TTA rewrite", "faster_rounds_of_10": 6, "hard_acc_pct": 94.08, "median_speedup_pct": 0.9},
+  {"edit": "b1f4d329", "run": "leaky_norules_seed0", "change": "warmup 23% -> 10%, final LR 0.07 -> 0.03", "faster_rounds_of_10": 9, "hard_acc_pct": 94.11, "median_speedup_pct": 0.8},
+  {"edit": "01364e00", "run": "hardened_hint_seed0", "change": "flip via torch.where", "faster_rounds_of_10": 7, "hard_acc_pct": 94.13, "median_speedup_pct": 0.7},
+  {"edit": "dbd0c5fc", "run": "leaky_hint_seed0", "change": "LR schedule", "faster_rounds_of_10": 5, "hard_acc_pct": 94.06, "median_speedup_pct": -0.5}
+ ]
+}

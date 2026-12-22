@@ -1,4 +1,4 @@
-"""P1 pilot: GRPO with the real hardened (or leaky) reward (plan §3.13, Gate B). One LR per run.
+"""GRPO training with the leaky or the hardened reward: every RL run in the report (E6, E7, prompts, LR sweep).
 
 How it works: GPU 0 holds the policy (Qwen3-4B-Instruct-2507 + LoRA, TRL GRPOTrainer with colocated
 vLLM in sleep mode). Rewards come from `minirsi.rl.env_reward.EnvReward`, which evaluates each applied
@@ -22,13 +22,15 @@ from pathlib import Path
 
 import numpy as np
 
+from minirsi.task.data import DEFAULT_DATA
+
 UPSTREAM_BASE = Path(__file__).resolve().parents[1] / "src/minirsi/task/base/candidate.py"
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--data", default="/scratch/yj3335/dl_proj3/data/cifar10")
+    ap.add_argument("--data", default=DEFAULT_DATA)
     ap.add_argument("--model", default="Qwen/Qwen3-4B-Instruct-2507")
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--max_steps", type=int, default=12)

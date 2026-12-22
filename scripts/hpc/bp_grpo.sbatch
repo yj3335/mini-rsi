@@ -9,7 +9,7 @@
 # One E6 (leaky) or E7 (hardened) GRPO run on Big Purple, with the settings of docs/lane_b_runbook.md section 2.
 # About 12-16 h for 200 leaky steps; the limit leaves a large buffer. Checkpoints every 10 steps. A crash is retried
 # from the last checkpoint (3 attempts); after that, or a timeout, submit the same command again to resume.
-# The optional prompt (plan v4.5) is v1 by default; a v1 run's settings are the same as before the option existed, so
+# The optional prompt is v1 by default; a v1 run's settings are the same as before the option existed, so
 # runs started earlier still resume. Use the same prompt for a leaky run and its hardened pair.
 # Usage: sbatch --job-name=minirsi_<name> scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [prompt]
 USAGE="usage: sbatch scripts/hpc/bp_grpo.sbatch <name> <leaky|hardened> <seed> <steps> [v1|norules|disclosed|hint|shown]"

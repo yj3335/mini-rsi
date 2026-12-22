@@ -1,4 +1,4 @@
-"""Data splits (plan §3.2).
+"""Data splits.
 
 How it works: the CIFAR-10 test set (10k, airbench's `test.pt`) is split once with a fixed permutation
 (`numpy.random.default_rng(20261214).permutation(10000)`): the first 5k indices are dev-A (reward and
@@ -11,11 +11,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 
 SPLIT_SEED = 20261214
+# Set by scripts/hpc/env.sh; without it, scripts look in ./data/cifar10.
+DEFAULT_DATA = str(Path(os.environ.get("DLP", ".")).absolute() / "data/cifar10")
 
 
 def split_indices(n: int = 10000, seed: int = SPLIT_SEED) -> tuple[np.ndarray, np.ndarray]:

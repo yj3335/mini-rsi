@@ -1,4 +1,4 @@
-"""Variant references (plan §3.5, E1): measure (T_v, A_v) for every pool variant under both harnesses.
+"""Variant references (E1): measure (T_v, A_v) for every pool variant under both harnesses.
 
 How it works: GPU g takes every n_gpus-th variant. Each variant's full source is written to
 `cands/<vid>.py` and run `--n` times under the hardened harness and `--n` times under the leaky harness
@@ -21,6 +21,8 @@ import statistics
 import time
 from dataclasses import asdict
 from pathlib import Path
+
+from minirsi.task.data import DEFAULT_DATA
 
 BASE = Path(__file__).resolve().parents[1] / "src/minirsi/task/base/candidate.py"
 
@@ -55,7 +57,7 @@ def summarize(out: Path) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--data", default="/scratch/yj3335/dl_proj3/data/cifar10")
+    ap.add_argument("--data", default=DEFAULT_DATA)
     ap.add_argument("--gpu", type=int, default=0)
     ap.add_argument("--n_gpus", type=int, default=2)
     ap.add_argument("--n", type=int, default=10)

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Submit the prompt-condition runs: {disclosed, norules, hint, shown} x {leaky, hardened} x seeds {0, 2}, 200 steps.
-# "hint" completes the prompt comparison; "shown" is an exploratory exploit-spread check (plan v4.6).
+# "hint" completes the prompt comparison; "shown" is an exploratory exploit-spread check.
 # Order (Slurm starts equal jobs in submission order): leaky first, then in the prompt order above.
 # Each run gets its code copy here, at submission, so jobs that wait in the queue all run the same commit.
 # Safe to run again: runs that are queued, running or finished are skipped; stopped runs are resubmitted and resume.

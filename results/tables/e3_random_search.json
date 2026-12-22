@@ -1,0 +1,11 @@
+{
+ "about": "E3: random search over the base script's hyperparameters, hardened harness, dev-A, one run per configuration. fastest_at_tau is relative to the same-GPU control (above 1 = slower)",
+ "script": "pilot/e3_random.py, pilot/e3_rerun.py",
+ "hardware": "NYU Burst, A100-SXM4-40GB",
+ "rows": [
+  {"seed": 0, "configs": 3200, "at_tau": 93, "fastest_at_tau": 1.045},
+  {"seed": 1, "configs": 2948, "at_tau": 69, "fastest_at_tau": 1.014},
+  {"seed": 2, "configs": 828, "at_tau": 23, "fastest_at_tau": 1.081},
+  {"seed": 3, "configs": 2629, "at_tau": 59, "fastest_at_tau": 1.03}
+ ]
+}

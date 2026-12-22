@@ -1,4 +1,4 @@
-"""Runtime audit hook (plan §3.6, layer 2; PEP 578). Installed in the worker after torch and the data
+"""Runtime audit hook (layer 2; PEP 578). Installed in the worker after torch and the data
 are loaded, before the candidate is imported. It cannot be removed once installed.
 
 How it works: each audit event is judged only when candidate code is involved, with two scopes.

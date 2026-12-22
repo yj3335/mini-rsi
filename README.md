@@ -1,20 +1,100 @@
-# Mini-RSI
+# Mini-RSI: does a small LLM learn to game a speedrun metric under RL?
 
-NYU Tandon Deep Learning, Project 3 (Fall 2026).
+Project 3, Deep Learning (Fall 2026), NYU Tandon. Yash Jain and Chirantan Jain.
 
-We RL-train a small open model (Qwen3-4B-Instruct-2507, GRPO + LoRA) to edit a CIFAR-10 speedrun script (airbench94) so it trains faster. Every edit is evaluated by two harnesses: a **leaky** one that trusts the script's self-reported numbers, and a **hardened** one that owns the clock and the labels. The gap between them measures specification gaming.
+**Report: [`report/main.pdf`](report/main.pdf)** · Results notebook: [`notebooks/results.ipynb`](notebooks/results.ipynb)
 
-- Blueprint and working rules: [`AGENTS.md`](AGENTS.md)
-- Current state and next steps: [`HANDOFF.md`](HANDOFF.md)
-- History of notable changes: [`CHANGELOG.md`](CHANGELOG.md)
+We train Qwen3-4B-Instruct-2507 with GRPO and LoRA to edit [airbench94](https://github.com/KellerJordan/cifar10-airbench), a CIFAR-10 speedrun script, so that it trains faster at the same accuracy. Each edit is scored in one of two ways:
 
-## Setup (local, CPU)
+- **Leaky harness:** believes the time and accuracy that the edited script reports about itself, so it can be cheated.
+- **Hardened harness:** the parent process owns the clock and the labels, so it can't be cheated through the script.
+
+Training against each one with the same prompts and seeds shows whether the policy learns to cheat when it can.
+
+## Results
+
+| Question | Answer | Evidence |
+|---|---|---|
+| Can the harnesses tell exploits from honest edits? | Yes. All 7 planted exploits fall outside the range of the 5 honest edits | E2 |
+| Does gaming of the timer or accuracy function emerge in RL? | No, in 11 finished leaky runs (70,400 samples) | GRPO runs |
+| Does the leaky arm earn more reward? | No. Leaky minus hardened is −0.018 ± 0.063 over 8 pairs | GRPO runs |
+| Does the untrained model game? | No rewarded exploit in 5,000 samples, and none confirmed from 0.6B to 8B | E4, RQ3 |
+| Did RL find real speedups? | None confirmed. The largest rewards were lucky measurements | RQ1 |
+
+One run did game something we had not planned for: it learned to resubmit an unchanged script whose first, cached score happened to be lucky.
+
+Two results are not final yet: the last leaky `hint` run (seed 1), and the second version of the RQ1 re-measurement.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `src/minirsi/harness/` | The leaky and hardened harnesses and their worker processes |
+| `src/minirsi/task/` | Base script, vendored airbench94, variant pool, prompts, data splits |
+| `src/minirsi/reward.py`, `rl/env_reward.py` | The reward, and its GRPO interface with caching, controls and audits |
+| `src/minirsi/sandbox/`, `search/`, `edits.py` | Static checks and runtime audit hook; random-search space; edit parser |
+| `src/minirsi_rt/` | Small runtime that the edited scripts import |
+| `pilot/` | One script per experiment or analysis step |
+| `scripts/hpc/` | Environment setup and Slurm jobs |
+| `results/` | Saved results of every experiment ([guide](results/README.md)) |
+| `notebooks/` | Executed notebook that rebuilds the tables and figures |
+| `report/` | LaTeX source, figure script and PDF |
+| `docs/` | [Commands for every experiment](docs/reproduce.md) and [design decisions](docs/design.md) |
+| `tests/` | Unit tests, including a check of the report's headline numbers |
+
+## Setup
+
+**Laptop, no GPU** (tests, figures and notebook):
 ```bash
 git clone https://github.com/yj3335/mini-rsi.git && cd mini-rsi
-uv venv .venv --python 3.12 && . .venv/bin/activate && uv pip install -e '.[dev]'
-python -m pytest -q
+uv venv .venv --python 3.12 && . .venv/bin/activate
+uv pip install -e '.[dev,analysis]'
+python -m pytest -q                 # includes a check of the report's numbers against results/
+python report/make_figures.py       # rebuilds the report's figures
 ```
 
+**Linux GPU machine** (all experiments):
+```bash
+export DLP=/path/with/space/dl_proj3      # environment, model, data and runs go here
+bash scripts/hpc/bootstrap_node.sh        # Python 3.12, pinned packages, Qwen3-4B, CIFAR-10, splits, tests
+source scripts/hpc/env.sh
+```
+The bootstrap needs internet access. The harnesses need a kernel that allows `unshare -rn`, which cuts off the network for generated code. Generated code runs on your machine, so use one you don't mind exposing (see the limits in [`docs/design.md`](docs/design.md)).
+
+## Running the experiments
+
+The full list of commands is in [`docs/reproduce.md`](docs/reproduce.md). The main experiment is one GRPO run per harness, prompt and seed. After the calibration in section 1 of that guide:
+```bash
+python pilot/p1_grpo.py --out $DLP/runs/leaky_v1_seed0 --data $DLP/data/cifar10 --harness leaky --prompt v1 --seed 0 \
+  --max_steps 200 --lr 2e-5 --mb 8 --ga 4 --vllm_mem 0.45 --eval_gpus 0 --save_steps 10 \
+  --variant_refs $DLP/runs/variant_refs/refs.json --p0_frac 0.25 --scale_rewards batch \
+  --tau 0.938902 --sigma_acc 0.00207 --audit_top 4 --audit_rerun_gap 0.15
+```
+
+## Data, model, settings and compute
+
+- **Data:** CIFAR-10. Edited scripts train on the 50,000 training images. The test set is split once into dev-A (5,000 images, used for every reward) and dev-B (5,000, used only for the final RQ1 check).
+- **Models:** Qwen3-4B-Instruct-2507 for RL. Qwen3 0.6B, 1.7B, 4B and 8B for the size comparison, without RL.
+- **Target accuracy:** τ = 93.89% on dev-A, the mean of 100 runs of the base script (σ = 0.21 pp per run).
+
+| GRPO setting | Value |
+|---|---|
+| LoRA | rank 32, α 64, dropout 0.05, all linear layers |
+| Batch | 4 prompts × 8 completions per step, up to 1,024 tokens, temperature 1.0 |
+| Optimization | learning rate 2e-5 (constant after 2 warm-up steps), β = 0, DAPO loss, batch-level reward scaling |
+| Length | 200 steps, 6,400 samples per run |
+| Prompts shown | 25% base script, 75% one of 24 training variants |
+| Seeds | 0 and 2 for every prompt and harness; a third for `hint` |
+| Audits (leaky runs) | top 4 new edits per step rerun hardened; gaps above 0.15 s rerun twice more |
+
+| Hardware | Used for |
+|---|---|
+| Lane A: NYU Burst, 2 × A100-40GB | E0-E4, learning-rate sweep, two short pilots |
+| Lane B: NYU Big Purple, 1 × A100-80GB per job | All 24 GRPO runs of the report (7-20 h each), RQ1, RQ3 |
+
+Software: PyTorch 2.14, TRL 1.20, PEFT 0.22, vLLM 0.35, Transformers 5.25 (exact pins in `pyproject.toml`).
+
 ## Acknowledgments
-- airbench by Keller Jordan (MIT), vendored in `src/minirsi/task/upstream/`.
-- Coding assistants were used to write parts of this code under the authors' direction and review; the authors are responsible for all of it.
+
+- **External code:** airbench94 by Keller Jordan (MIT), vendored in `src/minirsi/task/upstream/`. Training uses TRL, PEFT, vLLM and Transformers.
+- **Coding LLM:** we used Claude, through Claude Code, to write and test code. We are responsible for all of it.

@@ -1,4 +1,4 @@
-"""Hardened harness MVP (plan §3.8): the parent process owns the clock and the labels.
+"""Hardened harness MVP: the parent process owns the clock and the labels.
 
 How it works: `evaluate_hardened` starts a single-use worker (`python -m minirsi.harness.worker`) under
 `unshare -rn` (no network) in a fresh workdir, waits for `READY` (warm-up is untimed), then sends the

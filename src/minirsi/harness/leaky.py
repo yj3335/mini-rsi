@@ -1,4 +1,4 @@
-"""Leaky harness MVP (plan §3.7): trust the candidate's self-reported time and accuracy.
+"""Leaky harness MVP: trust the candidate's self-reported time and accuracy.
 
 How it works: `evaluate_leaky` runs `python -m minirsi.harness.leaky_worker <candidate> <data_dir>
 <split>` under `unshare -rn` with cwd = a persistent per-run workdir (loophole L4). The worker calls

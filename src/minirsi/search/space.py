@@ -1,4 +1,4 @@
-"""Hyperparameter search space and hyp-to-candidate rendering (plan §3.12).
+"""Hyperparameter search space and hyp-to-candidate rendering.
 
 How it works: `sample_random(rng)` draws one configuration from the 14-dimensional space below.
 `render_candidate(base_source, cfg)` rewrites the `hyp = {...}` assignment of the candidate file with

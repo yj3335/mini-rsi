@@ -15,13 +15,15 @@ import json
 import sys
 from pathlib import Path
 
+from minirsi.task.data import DEFAULT_DATA
+
 BASE = Path(__file__).resolve().parents[1] / "src/minirsi/task/base/candidate.py"
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--data", default="/scratch/yj3335/dl_proj3/data/cifar10")
+    ap.add_argument("--data", default=DEFAULT_DATA)
     ap.add_argument("--gpu", default="1")
     ap.add_argument("--audit_rerun_gap", type=float, default=0.0, help="> 0: the exploit's audit must run 3 times")
     a = ap.parse_args()

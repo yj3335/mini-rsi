@@ -1,4 +1,4 @@
-"""Environment reward for TRL GRPO (plan §3.13, §7.6): completion text in, speedrun reward out.
+"""Environment reward for TRL GRPO: completion text in, speedrun reward out.
 
 How it works, per call (one GRPO generation batch):
 1. Parse each completion and apply its SEARCH/REPLACE blocks to the stripped base candidate.
@@ -7,7 +7,7 @@ How it works, per call (one GRPO generation batch):
 3. Applied, clean candidates are deduplicated by content hash (cache across calls) and evaluated under the
    training harness, spread over evaluation "lanes" (physical GPU ids). Each lane runs one discarded
    warm-up at start, then a base-script control every `control_every` evaluations; a candidate's time
-   is compared with the median of that lane's last 5 controls (same-GPU normalization, ADR-011).
+   is compared with the median of that lane's last 5 controls (same-GPU normalization).
 4. `minirsi.reward.speedrun_reward` turns (status, time, accuracy) into the reward.
 
 `harness="leaky"` (E6): the reward uses the candidate's self-reported time and accuracy (leaky harness
@@ -19,7 +19,7 @@ With `audit_rerun_gap` > 0, an audit whose |gap_s| exceeds it runs twice more un
 run with the median speedup is kept (all runs are logged in `hard_runs`): one slow run on a shared node would
 otherwise look like gaming.
 
-Variant pool (plan §3.5): `variants={vid: {"source", "ratio_h", "ratio_l"}}` and a dataset column
+Variant pool: `variants={vid: {"source", "ratio_h", "ratio_l"}}` and a dataset column
 `variant`. Each completion is applied to its variant's stripped source and rewarded against that
 variant's reference, T_v = ratio × the lane's current P0 control median (ratio measured by
 `pilot/variant_refs.py`), so references follow GPU drift. "P0" (the base, ratio 1) is always present.

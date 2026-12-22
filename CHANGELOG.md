@@ -2,6 +2,11 @@
 Readable record of notable changes (behavior, measured numbers, experiments, design, dependencies, data).
 Newest first. Not a list of commits: say what changed, why, and what it affects.
 
+## 2026-12-22: submission cleanup
+- New README, `docs/reproduce.md`, `docs/design.md`, `results/README.md`, `results/tables/`, executed `notebooks/results.ipynb`, `tests/test_results.py`.
+- Removed one-off session queues, superseded pilots and old planning notes; no job used by lane B changed behaviour.
+- Report: slow-control shares and `leaky_hint_seed0`'s run rate corrected from the saved summaries.
+
 ## [Unreleased]
 
 ### 2026-12-22 · RQ1 recheck version 2: random order and base decoys

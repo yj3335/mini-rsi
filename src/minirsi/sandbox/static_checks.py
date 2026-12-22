@@ -1,4 +1,4 @@
-"""AST static checks for candidate files (plan §3.6, layer 1). Pure: source text in, violation codes out.
+"""AST static checks for candidate files (layer 1). Pure: source text in, violation codes out.
 
 How it works: parse the candidate and walk every node. It flags:
 - imports outside an allowlist;

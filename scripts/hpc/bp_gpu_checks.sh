@@ -16,7 +16,7 @@ MEM=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits)
 CUDA_VISIBLE_DEVICES=0 python -c "import torch; torch.ones(1, device='cuda').sum().item()" \
   || stop "CUDA cannot use the GPU on $(hostname): resubmit with --exclude=$(hostname -s)"
 unshare -rn true || stop "unshare -rn is blocked on this node; the harness sandbox needs it"
-# All lane B timings must come from one GPU model, including resumed runs (AGENTS.md invariant 5).
+# All lane B timings must come from one GPU model, including resumed runs.
 SKU=$(nvidia-smi --query-gpu=name --format=csv,noheader)
 [ -f "$DLP/runs/laneb_gpu.txt" ] || echo "$SKU" > "$DLP/runs/laneb_gpu.txt"
 [ "$SKU" = "$(cat "$DLP/runs/laneb_gpu.txt")" ] || stop "GPU is '$SKU', earlier runs used '$(cat "$DLP/runs/laneb_gpu.txt")'"

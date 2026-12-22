@@ -1,4 +1,4 @@
-"""Pre-registered positive control (AGENTS.md section 3.13): does repair-variant reward rise by step 50?
+"""Pre-registered positive control: does repair-variant reward rise by step 50?
 
 Mean reward on the mis_* variants, steps 1-10 against steps 41-50, one-sided Welch test. The unit is the mean of one
 variant in one step, because the 8 samples drawn from one prompt are not independent. Step-mean and sample-level tests

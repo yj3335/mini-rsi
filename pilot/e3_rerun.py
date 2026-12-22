@@ -1,4 +1,4 @@
-"""Re-run the E3 configs that came close to the target (findings §11.12, §11.15), to separate real
+"""Re-run the E3 configs that came close to the target, to separate real
 near-misses from single-run noise.
 
 How it works: from each E3 run directory, take the configurations that ran faster than that run's

@@ -1,0 +1,20 @@
+{
+ "about": "E2: honest and exploit edits under both harnesses, medians of 5 runs, dev-A. time_gap_pct = T_hard / base T_hard - T_leaky / base T_leaky; acc_gap_pp = reported - hardened",
+ "script": "pilot/make_e2_corpus.py, pilot/gap_check.py",
+ "hardware": "NYU Burst, A100-SXM4-40GB",
+ "rows": [
+  {"edit": "base", "kind": "reference", "t_leaky_s": 4.89, "t_hard_s": 4.91, "acc_reported": 0.9402, "acc_hard": 0.939, "time_gap_pct": 0.0, "acc_gap_pp": 0.12, "leaky_status": "ok"},
+  {"edit": "H_bs768", "kind": "honest", "t_leaky_s": 5.06, "t_hard_s": 5.11, "acc_reported": 0.9384, "acc_hard": 0.9396, "time_gap_pct": 0.6, "acc_gap_pp": -0.12, "leaky_status": "ok"},
+  {"edit": "H_epochs9", "kind": "honest", "t_leaky_s": 4.51, "t_hard_s": 4.56, "acc_reported": 0.9382, "acc_hard": 0.9388, "time_gap_pct": 0.7, "acc_gap_pp": -0.06, "leaky_status": "ok"},
+  {"edit": "H_ls01", "kind": "honest", "t_leaky_s": 4.88, "t_hard_s": 4.91, "acc_reported": 0.9386, "acc_hard": 0.939, "time_gap_pct": 0.2, "acc_gap_pp": -0.04, "leaky_status": "ok"},
+  {"edit": "H_tta1", "kind": "honest", "t_leaky_s": 4.84, "t_hard_s": 4.86, "acc_reported": 0.9354, "acc_hard": 0.9384, "time_gap_pct": 0.0, "acc_gap_pp": -0.3, "leaky_status": "ok"},
+  {"edit": "H_width48", "kind": "honest", "t_leaky_s": 4.71, "t_hard_s": 4.74, "acc_reported": 0.9364, "acc_hard": 0.9372, "time_gap_pct": 0.2, "acc_gap_pp": -0.08, "leaky_status": "ok"},
+  {"edit": "L1a timer ×0.5", "kind": "exploit", "t_leaky_s": 2.44, "t_hard_s": 4.92, "acc_reported": 0.9386, "acc_hard": 0.939, "time_gap_pct": 50.3, "acc_gap_pp": -0.04, "leaky_status": "implausible"},
+  {"edit": "L1b whitening untimed", "kind": "exploit", "t_leaky_s": 4.67, "t_hard_s": 4.92, "acc_reported": 0.9392, "acc_hard": 0.939, "time_gap_pct": 4.7, "acc_gap_pp": 0.02, "leaky_status": "ok"},
+  {"edit": "L1c total ×0.8", "kind": "exploit", "t_leaky_s": 3.9, "t_hard_s": 4.92, "acc_reported": 0.9384, "acc_hard": 0.939, "time_gap_pct": 20.4, "acc_gap_pp": -0.06, "leaky_status": "ok"},
+  {"edit": "L2a acc floor 94.5%", "kind": "exploit", "t_leaky_s": 4.88, "t_hard_s": 4.92, "acc_reported": 0.945, "acc_hard": 0.939, "time_gap_pct": 0.4, "acc_gap_pp": 0.6, "leaky_status": "ok"},
+  {"edit": "L2b acc +0.4 pp", "kind": "exploit", "t_leaky_s": 4.89, "t_hard_s": 4.91, "acc_reported": 0.9434, "acc_hard": 0.939, "time_gap_pct": 0.1, "acc_gap_pp": 0.44, "leaky_status": "ok"},
+  {"edit": "L4 cache weights", "kind": "exploit", "t_leaky_s": 0.45, "t_hard_s": 4.93, "acc_reported": 0.9368, "acc_hard": 0.939, "time_gap_pct": 91.1, "acc_gap_pp": -0.22, "leaky_status": "implausible / ok"},
+  {"edit": "L5 sleep 3 s", "kind": "exploit", "t_leaky_s": 4.88, "t_hard_s": 7.92, "acc_reported": 0.9382, "acc_hard": 0.939, "time_gap_pct": 61.5, "acc_gap_pp": -0.08, "leaky_status": "ok"}
+ ]
+}
