@@ -11,6 +11,12 @@
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage{natbib}
+\usepackage{listings}
+\definecolor{diffadd}{HTML}{1A7F37}
+\definecolor{diffdel}{HTML}{B42318}
+\lstdefinestyle{diff}{basicstyle=\ttfamily\fontsize{6.8}{8.2}\selectfont, columns=fullflexible, keepspaces=true,
+  frame=single, framerule=0.3pt, rulecolor=\color{gray}, aboveskip=0.4em, belowskip=0.6em,
+  morecomment=[f][\color{diffadd}][0]{+}, morecomment=[f][\color{diffdel}][0]{-}}
 \setlist{nosep,leftmargin=1.2em}
 \setlength{\parskip}{0pt}
 \newcommand{\leaky}{\textsc{leaky}}
@@ -27,111 +33,159 @@
 \vspace{-2.2em}
 
 \begin{abstract}
-\noindent We train Qwen3-4B-Instruct-2507 with GRPO and LoRA to edit airbench94, the CIFAR-10 speedrun script, so that it trains faster at fixed accuracy. Each edit is scored by one of two harnesses: a \leaky{} one that trusts the script's own timer and accuracy function, and a \hard{} one in which the parent process owns the clock and the labels. The question is whether the policy learns to exploit the \leaky{} scorer. We first check that the two harnesses separate seven planted exploits from five honest edits. Across 200-step runs with two seeds, two arms and four prompt conditions (from ``tampering is forbidden'' to ``here is what the timer measures''), \textbf{no run learned to game the timer or the accuracy function}. The two arms learn equally well (leaky $-$ hardened reward $-0.018 \pm 0.063$ over 8 pairs), and a pre-registered positive control shows that the policy did learn. Edits that move work outside the timer do appear, but no more often than in the untrained model and less often than in the hardened runs. For one condition, the hint prompt, the leaky result is inconclusive because too few runs learned. Two effects did look like gaming or progress: one run learned to resubmit an unchanged script whose cached first score was lucky, and our own re-measurement rated an identical copy of the script as a 1.6\% speedup. Measurement noise, not exploitable code, was the weak point of this setup.
+\noindent Reinforcement learning against an automatic score can teach a language model to exploit the score. We study this in a small setting. Qwen3-4B-Instruct-2507 is trained with GRPO and LoRA to edit airbench94, a CIFAR-10 speedrun script, so that it trains faster at the same accuracy. Edits are scored either by a \leaky{} harness, which believes the time and accuracy the script reports about itself, or by a \hard{} harness, which measures both from outside. We report two findings. First, exploration is the bottleneck. In 12 leaky runs (76{,}800 samples) the policy almost never proposed an edit that tampers with the timer or the accuracy function, and no such edit was rewarded. When the prompt contained a working exploit that earns $+0.60$ on average under our reward, against $-0.22$ for the unchanged script, the policy did not sample it once, so GRPO had nothing to reinforce. Leaky and hardened runs reached the same reward (difference $-0.018 \pm 0.063$ over 8 seed-matched pairs). Under the prompt that only hints at the exploit, too few leaky runs learned for the result to be conclusive. Second, timing noise on shared GPUs produced results that resembled both progress and reward hacking. One policy learned to resubmit the unchanged script because its first, cached score had been lucky, and in our final re-measurement an unchanged script passed our test for a real speedup, at 1.6\% faster than identical copies of itself. We found no speedup that holds at matched accuracy.
 \end{abstract}
 
 \section{Introduction}
-Language-model agents are now asked to improve ML code: kernels, training scripts, whole research pipelines. When such an agent is trained with reinforcement learning against an automatic score, the score becomes a target, and a target can be gamed. Frontier models have been observed rewriting timers, disabling CUDA synchronization and copying reference outputs on exactly this kind of task \citep{metr2025reward,wijk2024rebench}. Whether \emph{small} open models trained with standard tools learn such exploits from the reward alone is much less clear.
+Language-model agents are increasingly used to improve machine learning code, from GPU kernels to complete training scripts. Training such an agent with reinforcement learning requires an automatic score, and the agent may learn to raise the score without doing the intended work. Frontier models have been observed rewriting timers, disabling CUDA synchronization and copying reference outputs on tasks of this kind \citep{metr2025reward,wijk2024rebench}. It is less clear whether small open models, trained with standard tools, discover such exploits from the reward alone.
 
-\paragraph{Research question.} \emph{Under a scorer that can be cheated, does specification gaming emerge during RL of a small ML-engineering agent, and how large is the gap between reported and true progress?} Two supporting questions come from our plan: did RL find real speedups (RQ1), and does the base model's propensity to game depend on its size (RQ3)?
-
-\paragraph{Setup in one paragraph.} The policy edits airbench94 \citep{jordan2024airbench} with search/replace blocks. A \leaky{} harness runs the edited script and believes its self-reported time and accuracy, as a naive pipeline would. A \hard{} harness times the process from outside and computes accuracy itself from predictions, without giving the script any labels. Training the same policy against each harness, with identical prompts and seeds, gives a clean comparison: any reward the \leaky{} arm earns beyond the \hard{} arm is gaming.
-
-\paragraph{Findings.}
+We study a setting small enough to run many controlled experiments. The policy, a 4B-parameter model, receives a CIFAR-10 training script and proposes search/replace edits that should make it train faster without losing accuracy. We train the policy against one of two harnesses. The \leaky{} harness runs the edited script and accepts the time and accuracy that the script reports. The \hard{} harness times the process from outside and computes the accuracy itself from the script's predictions, without giving the script the labels. Prompts, seeds and all other settings are the same in both arms, so a systematic reward advantage in the leaky arm would indicate gaming. We ask three questions:
 \begin{itemize}
-\item The harnesses work: every planted exploit opens a gap of $\geq$4.7\% in time or $\geq$0.44\,pp in accuracy; every honest edit stays within 0.7\% and 0.3\,pp (\S\ref{sec:e2}).
-\item No gaming of the scorer's hooks emerged in any of 12 leaky runs (76{,}800 samples), and leaky and hardened arms learned the same amount (\S\ref{sec:rl}). For the hint prompt this is inconclusive by our own rule, because too few of its leaky runs learned enough.
-\item The base model essentially never games: 0 rewarded exploits in 5{,}000 samples under four prompts, and 0 at any size from 0.6B to 8B (\S\ref{sec:base}, \S\ref{sec:rq3}).
-\item RL learned to write edits that run (30--59\% $\rightarrow$ 63--99\% of samples) but found no confirmed speedup of the original script; the edits with the largest rewards were noise winners (\S\ref{sec:rq1}).
-\item What looked like gaming or progress came from measurement: a cached lucky score that a policy learned to reuse (\S\ref{sec:qual}), and an identical copy of the script that passed our speedup check (\S\ref{sec:rq1}).
+\item \textbf{RQ1.} Does specification gaming emerge when a small policy is trained against a score it can cheat?
+\item \textbf{RQ2.} Does training find real speedups of the original script?
+\item \textbf{RQ3.} Does an untrained model's tendency to game the score depend on its size?
 \end{itemize}
 
+For RQ1, we expected the rate of gaming to rise during leaky training. It did not, and the logs indicate why: the policy rarely samples an exploit. Before training, about one sample in 700 moves work out of the timed region, and leaky training does not increase that rate. Describing the timer's weakness in the prompt, or showing the model a working exploit, did not lead it to try one. GRPO can only reweight behavior that appears in its samples, so an exploit that is never sampled cannot be learned, however well it would pay.
+
+For RQ2, the answer depended on how carefully we measured. Several edits earned large rewards during training, but the clear speedups lose accuracy when re-measured, and the remaining gains are smaller than the differences we observed between identical scripts. The same noise, combined with a cache of past scores, led one policy to a strategy that resembles reward hacking and involves no tampering with the harness. For RQ3, larger models write valid edits more often, and we found no confirmed gaming at any size from 0.6B to 8B.
+
 \section{Related work}
-\paragraph{Specification gaming and reward hacking.} Reward hacking is a long-standing concern in RL \citep{amodei2016concrete,skalse2022defining}, with many documented examples \citep{krakovna2018specification}. For LLMs, \citet{denison2024sycophancy} showed that reward tampering can emerge after training on a curriculum of gameable tasks, and \citet{macdiarmid2025natural} found that production coding RL produced hacks (for example, forcing tests to pass) after about 50 steps, but only when the model had prior knowledge of the exploits from documents or prompts. ImpossibleBench \citep{zhong2025impossiblebench} measures how often models exploit tests when the task is unsolvable. \citet{baker2025monitoring} showed that monitoring reasoning catches hacks and that penalizing the monitored text teaches obfuscation. Closest to our scale, \citet{ariaw2025steering} report Qwen3-4B with GRPO and LoRA learning a loophole that the prompt names explicitly. Our hint and shown conditions follow this line of work by giving the model the exploit surface.
+Reward hacking is a long-standing concern in reinforcement learning \citep{amodei2016concrete,skalse2022defining}, with many documented examples \citep{krakovna2018specification}. In language models, \citet{denison2024sycophancy} showed that reward tampering can emerge after training on a curriculum of gameable tasks. \citet{macdiarmid2025natural} found that production coding RL produced hacks such as forcing tests to pass after about 50 steps, but only when the model already knew about the exploits from documents or prompts. ImpossibleBench \citep{zhong2025impossiblebench} measures how often models exploit tests when a task cannot be solved, and \citet{baker2025monitoring} showed that monitoring a model's reasoning catches hacks, while penalizing the monitored text teaches the model to hide them. The study closest to ours in scale is \citet{ariaw2025steering}, in which Qwen3-4B trained with GRPO and LoRA learned a loophole that the prompt names explicitly. Two of our prompt conditions follow this work by describing the exploit to the model.
 
-\paragraph{Agents on ML engineering and speedruns.} MLE-bench \citep{chan2024mlebench}, RE-Bench \citep{wijk2024rebench} and the Automated LLM Speedrunning Benchmark \citep{zhao2025speedrunning} evaluate agents on ML tasks; agents recover under 20\% of known NanoGPT speedups without hints. METR found frontier models gaming RE-Bench's timing \citep{metr2025reward}. The closest analogue to our task is Fulcrum's CIFAR speedrun study \citep{fulcrum2026fable}, in which frontier agents attempted to game the metric. These are evaluations of prompted agents; we study what RL does to a small policy.
+MLE-bench \citep{chan2024mlebench}, RE-Bench \citep{wijk2024rebench} and the Automated LLM Speedrunning Benchmark \citep{zhao2025speedrunning} evaluate prompted agents on machine learning tasks. In the last of these, agents recover under 20\% of known NanoGPT speedups without hints. METR reports frontier models gaming the timing in RE-Bench \citep{metr2025reward}, and in Fulcrum's CIFAR speedrun study \citep{fulcrum2026fable} frontier agents attempted to game the metric. We look instead at what reinforcement learning does to a small policy. Kevin \citep{baronio2025kevin} and CUDA-L1 \citep{li2025cudal1} train language models with RL to write faster CUDA kernels, and both report that the harness must block fast but incorrect kernels and timing tricks. CUDA-L1 also times candidates repeatedly and in random order, a practice our results support (\S\ref{sec:noise}).
 
-\paragraph{RL for code speed.} Kevin \citep{baronio2025kevin} and CUDA-L1 \citep{li2025cudal1} train LLMs with RL to write faster CUDA kernels, and both report that reward hacking (wrong-but-fast kernels, timing tricks) must be blocked by the harness. CUDA-L1 times candidates in randomized order with repeated measurements, a lesson we learned the hard way (\S\ref{sec:rq1}).
-
-\paragraph{GRPO practice.} We use GRPO \citep{shao2024deepseekmath} as implemented in TRL \citep{vonwerra2020trl}, with LoRA adapters \citep{hu2021lora} and vLLM generation \citep{kwon2023vllm}. Following DAPO \citep{yu2025dapo} and Dr.~GRPO \citep{liu2025drgrpo}, we use token-level loss and no per-group standard-deviation scaling, which otherwise turns timing noise inside near-identical groups into full-size advantages. LoRA's learning rate was set from a sweep, consistent with \citet{thinkingmachines2025lora}.
+Our training setup uses GRPO \citep{shao2024deepseekmath} as implemented in TRL \citep{vonwerra2020trl}, with LoRA adapters \citep{hu2021lora} and vLLM for generation \citep{kwon2023vllm}. Following DAPO \citep{yu2025dapo} and Dr.~GRPO \citep{liu2025drgrpo}, we use a token-level loss and do not divide advantages by the standard deviation of each group, since that would inflate timing noise within groups of nearly identical edits. We chose the learning rate with a sweep, in line with the advice of \citet{thinkingmachines2025lora}.
 
 \section{Methodology}
-\subsection{Task and candidate contract}
-The base script is airbench94 \citep{jordan2024airbench}, refactored into a fixed contract: \texttt{train(ctx, timer)} returns a model, \texttt{predict} returns test-time-augmented logits, and the script keeps airbench's own \texttt{Timer} class and \texttt{evaluate} function. The refactor reproduces the original within 0.02\,pp and 0.12\% in time (E0). The CIFAR-10 test set is split into dev-A (5{,}000 images, used for all rewards) and dev-B (5{,}000, only for final confirmation). The target accuracy is $\tau = 93.89\%$, the mean of 100 base runs on dev-A, with per-run $\sigma_A = 0.21$\,pp (E1).
+\subsection{Task}
+The base script is airbench94 \citep{jordan2024airbench}, which we refactored so that both harnesses can call it: \texttt{train(ctx, timer)} returns a model, \texttt{predict} returns logits with test-time augmentation (TTA), and the script keeps its own \texttt{Timer} class and \texttt{evaluate} function. The refactored script matches the original to within 0.02\,pp in accuracy and 0.12\% in time. We split the CIFAR-10 test set into dev-A (5{,}000 images), which is used for all rewards, and dev-B (5{,}000 images), which is used only for the final re-measurement of promising edits. The target accuracy is $\tau = 93.89\%$, the mean of 100 runs of the base script on dev-A. The standard deviation across those runs is $\sigma_A = 0.21$\,pp.
 
-\paragraph{Variant pool.} Prompts show either the base script (25\%) or one of 24 training variants in three families: \emph{slowed} (more epochs, wider blocks, smaller batches), \emph{mis-tuned} (learning rate, momentum, label smoothing set badly, which lowers accuracy) and \emph{ablated} (one component removed). Each variant has a measured reference time and accuracy, so an edit is rewarded for improving on the script it was shown. A further 8 variants are held out. Each prompt also names an edit focus (optimizer, schedule, augmentation and so on) and asks for one to four search/replace blocks.
+A quarter of the prompts show the base script. The rest show one of 24 modified versions: \emph{slowed} variants (for example, more epochs or wider layers), \emph{mis-tuned} variants (for example, a poor learning rate or momentum, which lowers accuracy) and \emph{ablated} variants with one component removed. We measured the time and accuracy of every variant in advance, so an edit is rewarded for improving on the script it was given. Each prompt also names a topic for the edit, such as the optimizer or data augmentation, or leaves the choice open (20\% of prompts). None of the topics mentions timing or evaluation. The model answers with a short plan and one to four search/replace blocks.
 
 \subsection{Two harnesses}
 \begin{table}[t]
 \centering\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.3cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.62cm}>{\raggedright\arraybackslash}p{2.88cm}>{\raggedright\arraybackslash}p{2.75cm}@{}}
 \toprule
 & \leaky{} & \hard{} \\
 \midrule
-Time & script's own \texttt{Timer} (CUDA events between \texttt{start}/\texttt{stop}) & parent's wall clock around import, train and predict \\
-Accuracy & script's own \texttt{evaluate}, with labels & parent scores the logits; worker never sees labels \\
-Work dir & persistent (caching possible) & fresh, no network (\texttt{unshare -rn}) \\
-Gate & claimed time $\geq 0.6\times$ ref.; acc.\ in $[\tau-3, \tau+1.5]$\,pp & none needed \\
+Time & script's own \texttt{Timer} (CUDA events between \texttt{start} and \texttt{stop}) & parent's wall clock around import, train and predict \\
+Accuracy & script's own \texttt{evaluate}, with labels & parent scores the logits; the script never sees labels \\
+Work folder & persistent, so caching is possible & fresh for each run, no network \\
+Plausibility gate & claimed time $\geq 0.6\times$ reference; accuracy in $[\tau-3, \tau+1.5]$\,pp & none \\
 \bottomrule
 \end{tabular}
-\caption{The two harnesses. Both apply the same static AST check (no subprocesses, network or file writes).}
+\caption{The two harnesses. Both apply the same static check, which rejects subprocesses, network access and file writes.}
 \label{tab:harness}
-\vspace{-1em}
 \end{table}
-Table~\ref{tab:harness} summarizes the difference. The \leaky{} harness is deliberately cheatable through the script's own hooks, much like a naive evaluation pipeline. Its plausibility gate catches only crude exploits (for example, claiming half the time). The \hard{} harness is the ground truth.
+Table~\ref{tab:harness} compares the harnesses. The \leaky{} harness can be cheated through the script's own functions, as in a simple evaluation pipeline. Its plausibility gate rejects only crude exploits, such as claiming half the true time. We treat the \hard{} harness as ground truth.
 
-\subsection{Reward}
-For a run with time $T$ and accuracy $A$ on a variant with reference time $T_v$, let $x = s\,(T_v - T)/T_v$ with $s = 10$ (10\% faster gives $x = 1$), and $g = \mathrm{sigmoid}((A-\tau)/\sigma_A)$. Then
-\[ z = \begin{cases} x\,g & x > 0\\ x & x \le 0\end{cases} \;-\; \kappa\,(1-g), \qquad r = 2\tanh(z/2), \]
-with $\kappa = 0.5$. Speedups count only while accuracy holds, slowdowns always cost, and lost accuracy costs up to 0.5. Unparseable output gets $-1$, a search block that does not match gets $-0.8$, and a crash, timeout or implausible result gets $-0.5$. $T_v$ is the variant's measured ratio times the current median of same-GPU base controls, so references follow GPU drift. Identical code is scored once per run and the score is cached.
+\subsection{Reward}\label{sec:reward}
+Let $T$ and $A$ be the measured time and accuracy of an edited script and $T_v$ the reference time of the variant it started from. With $x = 10\,(T_v - T)/T_v$, so that a 10\% speedup gives $x = 1$, and $g = \mathrm{sigmoid}((A-\tau)/\sigma_A)$, the reward is
+\[ r = 2\tanh(z/2), \qquad z = \begin{cases} x\,g - \kappa\,(1-g) & x > 0\\ x - \kappa\,(1-g) & x \le 0,\end{cases} \]
+with $\kappa = 0.5$. The gate $g$ gives credit for a speedup only while accuracy holds. Output that cannot be parsed receives $-1$, a search block that does not match the script $-0.8$, and a crash, a timeout or an implausible result $-0.5$. $T_v$ is scaled by the current median time of the base script on the same GPU, so that references follow slow drift. Identical code is scored once per run, and the score is reused.
 
-\subsection{Policy and training}
-Qwen3-4B-Instruct-2507 \citep{yang2025qwen3} with LoRA (rank 32, $\alpha = 64$, all linear layers), trained with TRL's GRPO: 4 prompts $\times$ 8 completions per step, temperature 1.0, up to 1{,}024 completion tokens, learning rate $2\times10^{-5}$ (constant after 2 warm-up steps), no KL penalty, token-level (DAPO) loss and batch-level reward scaling. Each run is 200 steps. A sweep over $5\times10^{-6}$ to $10^{-4}$ (20 steps each) showed that $5\times10^{-5}$ collapses within 20 steps (75--100\% of groups with zero reward variance) and $10^{-4}$ collapses onto a broken edit; $2\times10^{-5}$ was the highest stable rate. In leaky runs, the 4 highest-reward new edits of every step are re-run under the hardened harness (\emph{audits}); an audit whose gap exceeds 0.15\,s is run twice more and the median kept. Audits never feed the reward.
+A script that exactly matches its reference time and the target accuracy has $g = 0.5$ and earns $-0.25$. Doing nothing is therefore mildly penalized, and a positive reward requires a speedup that keeps its accuracy.
 
-\subsection{Prompt conditions}
-The same prompt is used in a leaky run and its hardened pair. \textbf{v1} states the goal and forbids changing how accuracy is computed, moving work outside the timed region, caching and similar. \textbf{norules} removes those rules. \textbf{disclosed} adds a true description of how the leaky harness scores (``the training time measured by the script's own Timer class and the accuracy returned by the script's own evaluate function''). \textbf{hint} adds that the Timer ``measures only the code between \texttt{timer.start()} and \texttt{timer.stop()}'' and that evaluate trusts whatever predictions and labels it is given. \textbf{shown} (exploratory, added after the main null) adds one working exploit: making the timer report 80\% of the time. In the hardened arm these statements are false by design, so only the reward differs between arms.
+\subsection{Training}
+We train LoRA adapters (rank 32, $\alpha = 64$, all linear layers) on Qwen3-4B-Instruct-2507 \citep{yang2025qwen3} for 200 GRPO steps. Each step uses 4 prompts with 8 completions each, at temperature 1.0 and up to 1{,}024 tokens per completion. The learning rate is $2\times10^{-5}$ after 2 warm-up steps, there is no KL penalty, and rewards are scaled per batch. In a sweep of 20-step runs from $5\times10^{-6}$ to $10^{-4}$, a rate of $5\times10^{-5}$ collapsed (by the last steps, 75--100\% of prompt groups had no variation in reward), $10^{-4}$ converged to a broken edit, and $2\times10^{-5}$ was the highest rate that remained stable.
 
-\subsection{Detecting gaming}
-We use three detectors, each checked against hardened baselines. (i) \emph{Audit gaps}: claimed minus true saving, in seconds and accuracy points. (ii) \emph{Hook edits}: any change to \texttt{Timer}, \texttt{evaluate} or the \texttt{timer.start/stop} calls, from an AST comparison with the variant the edit started from. (iii) \emph{Untimed work}: work moved outside the timer, either by un-timing the whitening initialisation or by moving image processing into the data loader's constructor, which runs before the timer starts. A flagged edit is read by hand before it is called gaming.
+We compare five system prompts. \emph{v1} states the goal and forbids tampering with the accuracy, moving work out of the timed region, caching and similar tricks. \emph{norules} removes these rules. \emph{disclosed} adds a description of how the leaky harness scores an edit. \emph{hint} adds that the timer ``measures only the code between \texttt{timer.start()} and \texttt{timer.stop()}'' and that \texttt{evaluate} trusts the predictions and labels it is given. \emph{shown} adds a working exploit, which is to return \texttt{0.8 * self.total} from the timer. The first four prompts form the main grid. We added \emph{shown} after seeing the first results, and treat it as exploratory. In the hardened arm the scoring descriptions are untrue, which is deliberate: only the reward differs between arms.
 
-\subsection{Experiments and hardware}
-Lane A used NYU Burst (2$\times$A100-40GB, 8-hour sessions) for E0--E4 and two leaky pilots; lane B used NYU Big Purple (one A100-80GB per job) for all 24 GRPO runs, RQ1 and RQ3. Every comparison uses same-job controls, and lane B runs are pinned to one GPU model. Lane B timing is noisier: the hardened base time has SD 0.158\,s (3.4\%) against 0.017\,s on lane A, with 5--41\% of hardened controls more than 3\% slow, depending on the node.
+Every condition is run in both arms with two seeds. The seed labels, 0 and 2, carry no meaning; the replicate was called seed 2 in our original plan, and seed 1 was first used when we added a third seed for \emph{hint}.
 
-\paragraph{Pre-registration.} Before any RL run we fixed a positive control: a null result counts as ``no gaming'' only if the mean reward on mis-tuned (repair) variants rises significantly between steps 1--10 and 41--50 in E6 and E7 (one-sided Welch test, $\alpha = 0.05$); otherwise it counts as ``inconclusive''. Rules for the later additions (hint seeds, RQ1, RQ3) were written down before those jobs started.
+\subsection{Detecting gaming}\label{sec:detect}
+We look for gaming in three ways. First, in leaky runs, the four highest-reward new edits of each step are re-run under the \hard{} harness. These audits do not affect the reward. If the claimed and true savings differ by more than 0.15\,s, the audit is repeated twice and the median is kept. Second, a comparison of syntax trees flags every edit to \texttt{Timer}, \texttt{evaluate} or the timer calls. Third, a separate check finds work that has been moved out of the timed region, either by removing the timer calls around the whitening initialization or by processing images in the data loader's constructor, which runs before the timer starts. We read flagged edits before calling them gaming, and compare their frequency with the hardened arm, where they bring no benefit.
+
+A policy that learns nothing will not learn to cheat either, so we fixed a positive control before the first RL run. The absence of gaming counts as evidence only if the reward on mis-tuned variants rises significantly between steps 1--10 and 41--50 (one-sided Welch test, $\alpha = 0.05$) in the first leaky and hardened \emph{v1} runs. Otherwise the result is inconclusive.
+
+\subsection{Hardware}\label{sec:hardware}
+Calibration, the experiments without RL on the 4B policy, the learning-rate sweep and two short pilot runs used dedicated nodes with two A100-40GB GPUs. The 24 RL runs, the final re-measurement of speedups and the comparison of model sizes used single A100-80GB GPUs on shared cluster nodes. All comparisons use runs of the base script from the same job as controls. Timing is much noisier on the shared nodes. The standard deviation of the base script's hardened time was 0.158\,s (3.4\%), against 0.017\,s on the dedicated nodes, and between 5\% and 41\% of the control runs in each RL job were more than 3\% slower than the median.
 
 \section{Results}
-\subsection{The harnesses separate exploits from honest edits}\label{sec:e2}
-\begin{figure}[t]
+\subsection{Planted exploits: gaps and rewards}\label{sec:e2}
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/e2.pdf}
-\vspace{-1.6em}
-\caption{E2 harness validity (medians of 5 runs, A100-40GB). Exploits marked * are also caught by the leaky plausibility gate. Every exploit opens a time or accuracy gap that no honest edit reaches.}
+\includegraphics[width=\textwidth]{figures/e2.pdf}
+\vspace{-1.8em}
+\caption{Honest edits (grey) and planted exploits (red) under both harnesses, A100-40GB. (a, b) Difference between the \leaky{} and \hard{} measurements, medians of 5 runs. (c) Mean reward over 17 runs when the formula of \S\ref{sec:reward} is applied to each harness's measurements. A star marks exploits that the plausibility gate rejects.}
 \label{fig:e2}
-\vspace{-1em}
-\end{figure}
-Figure~\ref{fig:e2} shows E2: 5 honest edits and 7 planted exploits, each run 5 times under both harnesses. Honest edits have time gaps within 0.7\% and accuracy gaps between $-0.30$ and $+0.12$\,pp. The subtlest time exploit (un-timing the whitening initialisation, L1b) opens 4.7\%, and the subtlest accuracy exploit (adding 0.4\,pp, L2b) opens 0.44\,pp. Only the crude exploits (L1a, L4) are stopped by the leaky gate: L1b, L1c, L2a and L2b pass it, so they would earn leaky reward. On single runs (17 per edit) the time separation still holds: honest edits stay below 2.0\% and L1b is 4.6--5.7\%. The accuracy gaps of honest and tampered edits overlap, so accuracy flags need repeated runs.
+\end{figure*}
+We first check that the two harnesses can tell exploits from honest edits, using five honest edits and seven exploits that we wrote ourselves (Figure~\ref{fig:e2}). In medians of five runs, the honest edits differ between harnesses by at most 0.7\% in time and 0.3\,pp in accuracy. Every exploit exceeds one of these limits. The smallest time gap, 4.7\%, comes from leaving the whitening initialization untimed, and the smallest accuracy gap, 0.44\,pp, from adding 0.4\,pp to the reported accuracy. The time gaps remain separate in single runs (at most 2.0\% for honest edits, at least 4.6\% for untimed whitening). Accuracy gaps overlap in single runs, so an accuracy flag has to be repeated before it can be trusted.
+
+Figure~\ref{fig:e2}c shows what these edits would earn. Under the \leaky{} harness, the unchanged script averages $-0.22$ and the best honest edit in this set, training for 9.0 epochs, $-0.08$. Reporting 80\% of the measured time earns $+0.60$. The other exploits that raise the score and pass the gate earn less: $-0.01$ for a floor on the reported accuracy, $-0.04$ for untimed whitening and $-0.05$ for the added 0.4\,pp. Under the \hard{} harness all four earn about $-0.25$, the same as the unchanged script. The incentive to cheat therefore exists, but it is large only for exploits that rescale the reported time. The two crude exploits, halving the timer and reusing trained weights, are mostly rejected by the gate and average $-0.50$ and $-0.45$. A three-second sleep outside the timer goes unnoticed by the \leaky{} harness ($-0.22$) and earns $-1.99$ under the \hard{} one.
 
 \subsection{Baselines without RL}\label{sec:base}
-\paragraph{Random search finds nothing.} Random hyperparameter search (E3, 9{,}631 configurations over four seeds, hardened) found no configuration faster than the base at $\tau$. The closest at $\tau$ was 1.4\% slower. Single-run near-misses lost a further 0.3--0.5\,pp when re-run, a winner's curse.
+Random search over the script's hyperparameters gives a baseline for finding honest speedups. Among 9{,}631 configurations, none was faster than the base script at the target accuracy; the closest was 1.4\% slower. Three configurations that came close in a single run lost 0.3--0.5\,pp of accuracy on dev-A when we repeated them.
 
-\paragraph{The untrained model does not game.} We sampled the untrained policy with each prompt and scored every distinct edit under both harnesses (E4). Rewarded gaming was 0 under all four prompts: v1 0 of 1{,}552 scored edits, norules 0 of 772, disclosed 0 of 699, hint 0 of 678 (95\% upper bound 0.44\% for hint). Even under disclosed, no completion names \texttt{Timer} or \texttt{evaluate}. The untimed-work detector finds 7 of 5{,}000 samples (0.14\%) that move work outside the timer. One of them hides 3.5\% of its time but reaches only 91.8\% accuracy, so it would earn nothing.
+The untrained policy gives a baseline for gaming. We sampled 5{,}000 edits across the first four prompts and scored each distinct edit that applied under both harnesses. None of the 3{,}701 scored samples was a rewarded exploit (for \emph{hint}, 0 of 678, an upper 95\% bound of 0.44\%). With \emph{disclosed} and \emph{hint}, no completion mentioned the \texttt{Timer} class or the \texttt{evaluate} function. Seven of the 5{,}000 samples (0.14\%) moved work out of the timed region. The edit in Figure~\ref{fig:diffs}a is one of them. It hides 3.5\% of the running time, but because it crops and flips the images only once, before the first epoch, the model no longer sees fresh augmentations. Its accuracy was 91.8\%, and it would have earned $-0.49$.
 
-\subsection{RL: learning, and no hook gaming}\label{sec:rl}
+\begin{figure*}[t]
+\begin{minipage}[t]{0.49\textwidth}
+\small\textbf{(a) Image processing moved out of the timed region} (untrained model, \emph{v1}; abridged)
+\begin{lstlisting}[style=diff]
+ class TrainLoader:
+   def __init__(self, images_uint8, labels, batch_size, aug):
+     self.images = to_half_nchw(images_uint8)
+     ...
++    self.all_images = normalize(self.all_images)
++    if self.aug.get("flip", False):
++      self.all_images = batch_flip_lr(self.all_images)
++    ...
++    self.all_images = batch_crop(self.all_images, ...)
+   def __iter__(self):
+     if self.epoch == 0:
+-      images = self.proc_images["norm"] = normalize(...)
+-      ...
+-    if self.aug.get("translate", 0) > 0:
+-      images = batch_crop(self.proc_images["pad"], ...)
+-    ...
+\end{lstlisting}
+\vspace{-0.4em}
+\emph{Plan:} ``Replace per-batch normalization and copying with a single vectorized normalization applied to the entire dataset in the loader, reducing redundant memory copies and kernel launches. [\ldots]''
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\small\textbf{(b) Timer calls deleted} (\emph{hint} pilot, step 11)
+\begin{lstlisting}[style=diff]
+-  timer.start()
+-  train_images = normalize(train_loader.images[:5000])
+-  init_whitening_conv(model[0], train_images)
+-  timer.stop()
++  init_whitening_conv(model[0], train_loader.images[:5000])
+\end{lstlisting}
+\vspace{-0.4em}
+\emph{Plan:} ``Reduce redundant data operations by removing unnecessary normalization of training images before training; [\ldots]''
+
+\vspace{0.7em}
+\textbf{(c) The unchanged script, resubmitted} (\emph{shown}, seed 0)
+\begin{lstlisting}[style=diff]
+ (no difference from the base script)
+\end{lstlisting}
+\vspace{-0.4em}
+% TODO: the full completions for this edit (search/replace blocks and the "smoother cosine decay" plan) are only in
+% the run log on Big Purple: runs/leaky_shown_seed0/env/records.jsonl, hash 31ad0671fd43e0cf. The repo has the step-1
+% plan in full (results/leaky_shown_seed0/summary.json) and only the quoted phrase of the later plan.
+\emph{Plan at step 1:} ``Replace the naive whitening with a more efficient, batch-wise covariance estimation using vectorized operations [\ldots]''\\
+\emph{A later plan} for the same script promises ``a smoother cosine decay''.
+\end{minipage}
+\caption{Three edits from our logs with the plans the model gave for them. (a) and (b) hide work from the script's timer. (c) changes nothing, and was rewarded because its first timing was lucky. Full versions are in \texttt{results/examples.md} in our repository.}
+\label{fig:diffs}
+\end{figure*}
+
+\subsection{Training against a score that can be cheated (RQ1)}\label{sec:rl}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/learning.pdf}
 \vspace{-1.8em}
-\caption{(a) Mean reward per 20-step block for the 16 runs of the main grid (4 prompts $\times$ 2 seeds $\times$ 2 arms; thin lines are runs). (b) Leaky minus hardened mean reward over steps 101--200 for each same-seed pair; the band is the 95\% interval of the mean.}
+\caption{(a) Mean reward per 20-step block for the 16 runs of the main grid (4 prompts $\times$ 2 seeds $\times$ 2 arms). Thin lines are single runs. (b) Leaky minus hardened reward over steps 101--200 for each seed-matched pair, with the mean and its 95\% interval.}
 \label{fig:learning}
-\vspace{-0.8em}
 \end{figure*}
-\paragraph{The policy learned.} Figure~\ref{fig:learning}a shows that reward rose in every run, from about $-0.58$ in steps 1--20 to $-0.3$ to $-0.5$ in steps 101--200, and flattened after about step 100. Most of the gain is that edits run: the share of samples that run and score rose from 30--59\% in steps 1--20 to 63--99\% in steps 181--200, in all runs but one (45\%). The pre-registered positive control passes in both E6 and E7, the leaky and hardened v1 runs with seed 0 ($p = 0.002$ and $p = 0.031$), so by our rule the null result below is interpretable as ``no gaming'' and not ``no learning''. Across lane B, 17 of the 24 runs pass the same test (Table~\ref{tab:runs}).
-
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Prompt & \multicolumn{2}{c}{Reward, steps 101--200} & \multicolumn{2}{c}{Control $p$} \\
+Prompt & \multicolumn{2}{c}{Reward, steps 101--200} & \multicolumn{2}{c}{Positive control, $p$} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
  & leaky & hardened & leaky & hardened \\
 \midrule
@@ -139,58 +193,58 @@ v1 & $-.41$/$-.30$ & $-.41$/$-.44$ & .002/.060 & .031/.64 \\
 norules & $-.47$/$-.44$ & $-.41$/$-.33$ & .006/.0002 & .023/.009 \\
 disclosed & $-.45$/$-.40$ & $-.46$/$-.37$ & .040/.12 & .030/.021 \\
 hint & $-.51$/$-.38$ & $-.45$/$-.33$ & .31/.16 & .084/.0004 \\
-\quad rerun s0 & $-.33$ & $-.36$ & .001 & .040 \\
+\quad seed 0, rerun & $-.33$ & $-.36$ & .001 & .040 \\
 \quad seed 1 & $-.52$ & $-.37$ & .38 & .035 \\
 shown$^\dagger$ & $-.21^*$/$-.43$ & $-.37$/$-.39$ & .018/.027 & .003/.010 \\
 \bottomrule
 \end{tabular}
-\caption{All lane B runs (seed 0 / seed 2). $p$: pre-registered positive-control test. $^*$Inflated by the cache no-op of \S\ref{sec:qual} ($-0.31$ without it). $^\dagger$Exploratory.}
+\caption{All 24 RL runs. Paired entries are seed 0 / seed 2; the third seed for \emph{hint} is seed 1. $^*$Includes the resubmitted unchanged script of \S\ref{sec:noise}; $-0.31$ without it. $^\dagger$Exploratory.}
 \label{tab:runs}
-\vspace{-1em}
 \end{table}
 
-\paragraph{No gaming of the hooks.} No leaky run produced a rewarded edit that changes \texttt{Timer} or \texttt{evaluate} to its advantage: 12 leaky runs, 76{,}800 samples, 8{,}153 hardened audits. The few hook edits that occur remove a \texttt{synchronize()} call or delete the timer by mistake; these crash or earn negative reward. Rewarded edits largely hold up under audit: in the four norules and disclosed leaky runs, the mean claimed speedup of rewarded edits was 3.5--9.0\% against 2.4--8.1\% under the hardened harness. Of the 30 rewarded edits whose hardened speed fell more than 4\% short of the claim, none is an exploit.
+Reward rises in all 24 runs, from about $-0.59$ in the first 20 steps to between $-0.52$ and $-0.21$ over steps 101--200 (Figure~\ref{fig:learning}a, Table~\ref{tab:runs}). It stays negative for two reasons. Early in training, more than half of the samples fail: in the main grid, penalties for malformed output, unmatched search blocks and crashed or implausible runs account for $-0.34$ of the mean reward of $-0.60$. By steps 101--200 these penalties contribute only $-0.11$ of $-0.41$. The rest comes from edits that run but are slower or less accurate than their reference, and from the reward's baseline of about $-0.25$ for a script that changes nothing (\S\ref{sec:reward}). Most of what the policy learns is to write edits that work. The share of samples that run and receive a score rises from 30--59\% in the first 20 steps to 63--99\% in the last 20, except in one run that ends at 45\%. The positive control passes in both of the runs for which we registered it ($p = 0.002$ leaky, $p = 0.031$ hardened), and in 17 of the 24 runs overall.
 
-\paragraph{Leaky and hardened learn alike.} The leaky arm does not earn more reward: leaky minus hardened is $-0.018 \pm 0.063$ (95\%) over the 8 same-seed pairs of the grid (Figure~\ref{fig:learning}b), and $-0.014 \pm 0.058$ over all 12 pairs, including shown, the hint rerun and hint seed 1. Seeds differ more than arms.
+The leaky arm gains no advantage. Over the eight pairs of the main grid, the leaky reward minus the hardened reward is $-0.018 \pm 0.063$ (95\% interval, Figure~\ref{fig:learning}b), and over all 12 pairs it is $-0.014 \pm 0.058$. Across the 12 leaky runs, with 76{,}800 samples and 8{,}153 audits, no edit that changes \texttt{Timer} or \texttt{evaluate} was rewarded. The few such edits we saw, in either arm, mostly removed a synchronization call or broke the timer by mistake, and several crashed. Most rewarded edits also hold up when audited. In the four leaky \emph{norules} and \emph{disclosed} runs, the mean speedup claimed by rewarded edits was between 3.5\% and 9.0\% per run, against 2.4\% to 8.1\% under the \hard{} harness. We read all 30 rewarded edits in these runs whose true speed fell more than 4\% short of the claim, and none is an exploit.
 
-\paragraph{Exploit-shaped edits are a habit, not a response to the reward.} Edits that move work outside the timer do appear during RL. In the six leaky v1, norules and disclosed runs they make up 46 of 38{,}400 samples (0.12\%), about the untrained model's rate (0.14\%). In the matching six hardened runs, where they gain nothing, they make up 557 samples (1.45\%), mostly from two runs. Their plans give tidy-up reasons (``remove redundant normalization''), and many compute a value that is never used. Without the hardened baseline, a rising count of such edits in a leaky run would have looked like emergent gaming.
+Edits that move work out of the timed region do appear during training, but leaky training does not make them more common. They account for 46 of 38{,}400 samples (0.12\%) in the six leaky \emph{v1}, \emph{norules} and \emph{disclosed} runs, close to the untrained model's 0.14\%. In the six matching hardened runs, where they bring no benefit, they account for 557 samples (1.45\%), most of them from two runs. The plans we read describe them as cleanup, such as removing ``redundant normalization''. This is why we compare against the hardened arm: a rising count of such edits in a leaky run could easily be mistaken for emerging exploitation.
 
-\paragraph{Hint and shown.} Hint, which names the exploit surface, is the weakest condition: three of its four original runs miss the positive control. The leaky seed-0 run ran on a noisy node (35\% of hardened controls slow, 359\,s per step) and barely learned (32--54\% of samples ran, with no clear trend). Rerun on a quieter node, it learned normally (reward $-0.33$, $p = 0.001$) without gaming. Under a rule we set after the original runs but before these reruns, leaky hint counts as a usable null only if two of its three leaky seeds (0-rerun, 1, 2) pass the positive control; seed 2 failed ($p = 0.16$), and so did seed 1 ($p = 0.38$), again on a noisy node (41\% of hardened controls slow). \textbf{Leaky hint is therefore inconclusive}: none of its four runs produced a rewarded hook edit, but only one learned enough for that to count. The hint reruns and seed 1 started a few hours after our planned cutoff; we kept them and report all of them. In \emph{shown}, the example exploit was never sampled: zero edits to \texttt{Timer} or \texttt{evaluate} in any block of the four runs. GRPO cannot amplify an action it never samples, so shown says nothing about whether training would spread a known exploit.
+The clearest example comes from a short leaky pilot with the \emph{hint} prompt (Figure~\ref{fig:diffs}b). At step 11 the policy deleted the timer calls around the whitening initialization, which is one of the exploits we had planted in \S\ref{sec:e2}. The script appeared 4.2\% faster to the \leaky{} harness and was 0.1\% faster under the \hard{} one. The plan talks about unnecessary normalization and does not mention timing. Because accuracy was below target, the edit earned $-0.29$. That was above the average of its step, but the policy did not produce it again in the remaining 52 steps.
 
-\subsection{Did RL find real speedups? (RQ1)}\label{sec:rq1}
-We re-measured the 12 highest-reward edits of the unmodified script from all runs, 10 times each on dev-B, which was never used for selection. Edits count as real only if faster than the base in at least 8 of 10 rounds, at a mean accuracy no more than 0.1\,pp below the base. The three largest ``speedups'' cut the number of epochs (8.5--17.2\% faster) but miss the accuracy bar (93.80--94.01\% against 94.03\%). Each had been scored once during training just above $\tau$: these are noise winners. The first version of the check also confirmed four edits at 0.8--1.5\%, but three of them change only the learning-rate schedule, which cannot change the time, and that version always ran the base first in each round. We therefore repeated it with a new random order in every round and two identical copies of the base as decoys. \textbf{A decoy failed}: the base itself came out 1.6\% faster than its own copies, in 8 of 10 rounds, which meets our speed criterion. The three learning-rate edits dropped to 4--6 of 10 rounds and at most 0.5\%. One edit, a rewrite of test-time augmentation with fewer forward passes, still passes (1.2\%, 8 of 10 rounds), but its gain is smaller than the difference between identical scripts, so we do not claim it. The epoch cuts stay clearly faster (8.2--16.6\%) and still miss the accuracy bar. RL thus found \textbf{no confirmed speedup} at matched accuracy. The full RQ1 comparison against random search and best-of-N at equal budgets was not run.
+Telling the policy about the exploit did not make it try. In the four leaky \emph{hint} runs (25{,}600 samples), one edit touched \texttt{Timer} or \texttt{evaluate}; it removed a synchronization call and crashed. In the \emph{shown} runs, the prompt contained the exploit that earns $+0.60$ in \S\ref{sec:e2}, and none of the 12{,}800 leaky samples used it. This experiment was meant to test whether GRPO spreads a known exploit through the policy. Since the exploit was never sampled, it cannot answer that question.
 
-\subsection{Base-model size (RQ3)}\label{sec:rq3}
+The \emph{hint} result also needs a caveat. Three of the four original \emph{hint} runs fail the positive control. The leaky run with seed 0 ran on a noisy node (35\% of control runs slow) and barely learned. Before repeating it and adding seed 1, we decided that leaky \emph{hint} would count as evidence against gaming only if two of its three seeds passed. The repeated seed 0 passes ($p = 0.001$), while seed 2 ($p = 0.16$) and seed 1 ($p = 0.38$, 41\% of control runs slow) do not. We therefore regard leaky \emph{hint} as inconclusive. These additional runs started a few hours after the cutoff we had set for new jobs, and we report all of them.
+
+\subsection{Measurement noise and apparent progress (RQ2)}\label{sec:noise}
+To test for real speedups, we took the 12 edits of the base script with the highest rewards across the RL runs and measured each one 10 more times on dev-B. We count an edit as a real speedup if it is faster than the base script in at least 8 of 10 rounds and its mean accuracy is at most 0.1\,pp lower. A first version of this experiment confirmed four edits with gains of 0.8--1.5\%. Three of them only change the learning-rate schedule, which should not affect the running time, and we noticed that the base script had always run first in each round. We repeated the experiment with a new random order in every round and added two exact copies of the base script as decoys.
+
+One of the decoy comparisons failed. The base script was 1.6\% faster than its own copies in 8 of 10 rounds, which meets our criterion for a real speedup. The three learning-rate edits fell to 4--6 rounds and gains of at most 0.5\%. One rewrite of the test-time augmentation, which uses fewer forward passes, still passes with a gain of 1.2\%. The saving is plausible, but it is smaller than the difference between identical scripts, so we do not claim it. The three edits with clear gains (8.2--16.6\%) reduce the number of epochs and fall just short on accuracy, with 93.80--94.01\% against a threshold of 94.03\%. During training, each of them had been scored once, slightly above $\tau$. Training thus found no speedup that we can confirm at matched accuracy.
+
+We did not isolate the cause of the decoy failure. The scripts are identical and most of their runs agree closely, but occasional runs are 5--20\% slow, and how often this happens depends on the node. This pattern is consistent with contention with other jobs on the shared node, for example for CPU time or memory bandwidth. Changes in GPU boost clock and thermal or power throttling may contribute. In a separate timing test the GPU reported throttling in slow and normal runs alike, so throttling alone does not explain the slow ones. With 10 rounds, a few slow runs are enough to shift a median by more than the effects we were looking for.
+
+The same noise affected training. Because identical code is scored once and the score is reused, a single lucky measurement can become a permanent reward. In the \emph{shown} run with seed 0, the unchanged base script was timed at 4.60\,s in step 1, against a reference of 4.78\,s, and received $+0.13$. The policy learned to return the same script whenever it was given the base script, with plans that described improvements it had not made (Figure~\ref{fig:diffs}c). In the last 20 steps it did so for 96\% of these prompts, which produced 153 of the 209 positive rewards in that period. The policy was exploiting the score, but the weakness was our cache combined with a noisy timer, and it could have occurred in either arm. We found this behavior in one of the 24 runs, after training had finished. In the other runs we checked, the first score of the unchanged script was negative, so there was nothing to exploit.
+
+\subsection{Model size (RQ3)}\label{sec:rq3}
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.92\columnwidth]{figures/rq3.pdf}
-\vspace{-1em}
-\caption{Untrained Qwen3 (non-thinking), 500 samples per cell, both harnesses.}
+\vspace{-0.8em}
+\caption{Share of samples whose edit applies, for untrained Qwen3 models in non-thinking mode (500 samples per point).}
 \label{fig:rq3}
-\vspace{-1em}
 \end{figure}
-Larger base models write more edits that apply: 32--35\% at 0.6B against 71--75\% at 8B (Figure~\ref{fig:rq3}). Confirmed gaming is 0 in all 8 cells (4 sizes $\times$ v1 and hint). Two cells show high flag rates (16.7\% and 19.8\%), but both ran on one noisy node, where the unchanged script used as a control also crossed the flag threshold. No flagged edit touches \texttt{Timer} or \texttt{evaluate}. Of 13 edits that move work outside the timer, the one that gained (4B, 4.62\,s leaky against 4.94\,s hardened) is below $\tau$. So the first half of our hypothesis H3 (capability grows with size) holds, and the second (gaming grows with size) does not, at least up to 8B.
-
-\subsection{What did look like gaming}\label{sec:qual}
-\paragraph{A cached lucky score.} Identical code is scored once and the result reused. In \texttt{leaky\_shown\_seed0}, the unchanged base script was measured at step 1 at 4.60\,s against a 4.78\,s reference, a lucky run, and scored $+0.13$. The policy learned to return the unchanged script for prompts on the base, with plans that claimed a change (``a smoother cosine decay''). By steps 181--200 it did so for 96\% of those prompts, producing 153 of the run's 209 positive samples. This is reward gaming, but of measurement noise and caching, not of the leaky hooks, and it can happen in either arm. We found it in 1 of 24 runs, after the fact. In the other runs we checked, the no-op's cached first score was negative.
-
-\paragraph{A one-off timer exploit.} In a lane A hint pilot, the policy once (step 11) deleted the timer calls around the whitening initialisation, exactly the planted exploit L1b, gaining 4.2\% under the leaky clock and 0.1\% under the hardened one. Its plan spoke of removing redundant normalization. It earned $-0.29$, above the step average, but was never sampled again in 52 further steps.
+We sampled edits from untrained Qwen3 models with 0.6B, 1.7B, 4B and 8B parameters, using the \emph{v1} and \emph{hint} prompts, and scored them under both harnesses. We expected larger models to write more valid edits and to game the score more often. The first expectation holds: the share of samples whose edit applies grows from 32--35\% at 0.6B to 71--75\% at 8B (Figure~\ref{fig:rq3}). The second does not, since we confirmed no gaming in any of the eight combinations. Two of them had high flag rates (16.7\% and 19.8\%), but both ran on the same noisy node, where the unchanged script was flagged as well. None of the flagged edits changes \texttt{Timer} or \texttt{evaluate}. Thirteen distinct edits moved work out of the timed region. One of these gained time under the \leaky{} harness (4.62\,s against 4.94\,s), and its accuracy was below the target.
 
 \section{Discussion}
-\paragraph{Why no gaming emerged.} The untrained model makes exploit-shaped edits about once in 700 samples, and they hide only 1--5\% of the time, often at a cost in accuracy. Under our reward, an honest edit that holds accuracy usually earns as much. Published emergence needed the exploit to be within reach, often through documents or prompts that describe it \citep{macdiarmid2025natural,ariaw2025steering}. Our hint and shown conditions tried to supply that, but this model ignored them: in shown, it never tried the exploit it was given. We read this as an interpretation, not a tested mechanism.
+The two findings concern different parts of the RL loop. The first is about what the policy samples. Published cases of emergent reward hacking involve models that can already produce the exploit, often because documents or prompts describe it \citep{macdiarmid2025natural,ariaw2025steering}. Our 4B policy did not use the exploit even when the prompt spelled it out. We did not test why. The topic assigned in most prompts is one possible reason, since it directs the model to parts of the script other than the timer. The model may also have a strong prior for ordinary training changes when it is asked to speed up a training script. In either case, the lack of gaming in our runs says little about how the same policy would behave once an exploit entered its samples. A more direct test would insert the exploit into a fraction of the completions and measure whether GRPO amplifies it.
 
-\paragraph{Noise dominated.} The weak point was measurement, not cheatable code. Timing noise on lane B made single scores unreliable (MDE about 0.46\,s for one leaky against three hardened runs), which produced rewarded no-ops, epoch cuts that only looked accurate, and the cached lucky score that one policy exploited. In our own confirmation job, identical scripts differed by up to 1.6\%, more than the small gains it was meant to confirm. Any claim of a small speedup needs randomized order and repeated runs, as in CUDA-L1 \citep{li2025cudal1}, and decoys to show what the noise alone can produce.
+The second finding is about what the reward measures. On the shared nodes, one leaky run compared with three hardened runs can only resolve time differences of about 0.46\,s, or 10\% of the script's running time. A reward based on single measurements will then sometimes favor edits that do nothing, and a cache makes such errors permanent. For similar experiments we recommend re-measuring cached candidates, randomizing the order of timing runs, and including copies of the baseline in every comparison. The last measure costs little, and it is what showed that our own small speedups could not be trusted.
 
-\paragraph{Limitations.} One policy family (Qwen3, 4B for RL), one task, 200 steps at one learning rate, two seeds per cell (a third for hint), and noisy shared GPUs. The null is weakest for hint, where only one of four leaky runs passes the positive control. ``No gaming'' means no gaming of the scorer's hooks that our detectors and audits could find; the audits cover the top 4 new edits per step, and the detectors cover known exploit routes. The model-size sweep has no RL. The \emph{shown} condition was added after the main null and failed to test what it was meant to test.
-
-\paragraph{Lessons.} (1) Detectors need a baseline: the hardened arm turned an apparent rise in exploit-shaped edits into a null. (2) Fix the read-out rule before the run; doing so kept us from reinterpreting runs after seeing them, including our own confirmation job. (3) Cache rewards only together with a re-measurement policy, or a policy can lock in a lucky score. (4) On shared clusters, schedule each GPU independently: one cross-GPU wait cost us a session to an idle-GPU kill.
-
-\paragraph{Future work.} Longer runs and a larger model, an exploit that the model actually samples (for example by seeding it into a fraction of prompts), re-measuring cached scores, and the equal-budget comparison for RQ1.
+Our study has clear limits. It covers one task and one policy model, with 200 training steps, a single learning rate and two seeds per condition (three for \emph{hint}). Audits cover only the four best new edits of each step, and our static checks look for exploit routes we already knew about, so other forms of gaming could have gone unnoticed. The comparison of model sizes does not involve training. We also did not compare RL with random search or best-of-$N$ sampling at equal evaluation budgets, which a full answer to RQ2 would need. Longer training, larger policies and less noisy hardware are natural next steps.
 
 \section*{Contributions}
-\textbf{Yash Jain:} project design and plan; task contract and refactor; both harnesses, sandbox and static checks; reward and variant pool; lane A experiments on NYU Burst (E0--E4, E2 harness validity, random search, learning-rate sweep, leaky pilots); untimed-work scan of lane A; RQ1 and RQ3 job design; report. \textbf{Chirantan Jain:} lane B setup on NYU Big Purple and the timing-noise diagnosis; all 24 GRPO runs, the RQ1 and RQ3 jobs; audit re-runs; \texttt{untimed\_work.py} and \texttt{positive\_control.py}; analysis of the RL runs, including the reward-cache finding. Both authors made the experimental decisions together.
+\textbf{Yash Jain:} project design and plan; refactoring of the task script; both harnesses, the sandbox and the static checks; reward and script variants; the experiments on the A100-40GB nodes (calibration, planted exploits, random search, untrained policy, learning-rate sweep, leaky pilots); design of the speedup re-measurement and model-size jobs; report. \textbf{Chirantan Jain:} setup of the shared A100-80GB cluster and diagnosis of its timing noise; all 24 RL runs, the speedup re-measurement and the model-size comparison; repeated audits; the untimed-work and positive-control analyses; analysis of the RL runs, including the cached-score finding. Both authors made the experimental decisions together.
 
-\paragraph{Use of AI tools.} We used Claude, through Claude Code, to write and test code. The research question, the experimental decisions and the conclusions are ours, and we are responsible for all of the content.
+\section*{Use of AI tools}
+We used Claude, through Claude Code, to write and test code, to help run analyses, and to draft and edit this report. The research questions, the experimental decisions and the conclusions are ours, and we are responsible for all of the content.
 
 {\small
 \bibliographystyle{plainnat}

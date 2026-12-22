@@ -8,6 +8,17 @@ D=$DLP/data/cifar10                  # use absolute paths for --data and --out
 R=$DLP/runs
 ```
 
+The report describes experiments in words; the code and file names use short labels:
+
+| Label | Experiment | Report |
+|---|---|---|
+| E0, E1 | Check of the refactored script; target accuracy and timing noise | §3.1, §3.6 |
+| E2 | Honest edits and planted exploits | §4.1 |
+| E3, E4 | Random search; untrained policy | §4.2 |
+| E6 / E7, E11a / E11b | Leaky / hardened `v1` runs with seed 0, and with seed 2 | §4.3 |
+| `rq1_*` | Speedup re-measurement. This is **RQ2** in the report; the files keep the number from our original plan | §4.4 |
+| `rq3_*` | Model sizes (RQ3) | §4.5 |
+
 Long jobs are resumable: run the same command again. Timings only mean something when one GPU type is used throughout and nothing else runs on that GPU.
 
 ## 1. Calibration (E0, E1)
@@ -67,9 +78,9 @@ python pilot/hook_rate.py $R/leaky_v1_seed0             # edits that change Time
 python pilot/untimed_work.py $R/leaky_v1_seed0          # edits that move work outside the timer
 ```
 
-## 6. Real speedups (RQ1) and model size (RQ3)
+## 6. Real speedups (RQ2) and model size (RQ3)
 ```bash
-# RQ1: best rewarded edits of the base script, re-measured on dev-B in random order with two copies of the base as decoys
+# RQ2: best rewarded edits of the base script, re-measured on dev-B in random order with two copies of the base as decoys
 python pilot/collect_p0_top.py --out $R/rq1 --k 12 $R/leaky_*_seed* $R/hardened_*_seed*
 CUDA_VISIBLE_DEVICES=0 python pilot/gap_check.py $R/rq1 --data $D --split devB --reps 10 --tau 0.938902 \
   --shuffle --base_copies 2 --hardened_only

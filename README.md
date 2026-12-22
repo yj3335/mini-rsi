@@ -13,15 +13,16 @@ Training against each one with the same prompts and seeds shows whether the poli
 
 ## Results
 
-| Question | Answer | Evidence |
-|---|---|---|
-| Can the harnesses tell exploits from honest edits? | Yes. All 7 planted exploits fall outside the range of the 5 honest edits | E2 |
-| Does gaming of the timer or accuracy function emerge in RL? | No, in 12 leaky runs (76,800 samples). Inconclusive for the `hint` prompt, where only 1 of 4 leaky runs passed the check that the policy learned | GRPO runs |
-| Does the leaky arm earn more reward? | No. Leaky minus hardened is −0.018 ± 0.063 over 8 pairs | GRPO runs |
-| Does the untrained model game? | No rewarded exploit in 5,000 samples, and none confirmed from 0.6B to 8B | E4, RQ3 |
-| Did RL find real speedups? | None confirmed. The fastest edits lose accuracy, and the small gains are within the noise: an identical copy of the script also passed the check | RQ1 |
+1. **Exploration is the bottleneck.** The policy almost never samples an exploit, so GRPO has nothing to reinforce. In 12 leaky runs (76,800 samples), no edit to the timer or the accuracy function was rewarded. Even when the prompt contained a working exploit that earns +0.60 on average, against -0.22 for the unchanged script, the policy never used it.
+2. **Timing noise on shared GPUs looks like progress and like reward hacking.** One policy learned to resubmit an unchanged script whose first, cached score was lucky. In the final re-measurement, an unchanged script passed our own test for a real speedup.
 
-One run did game something we had not planned for: it learned to resubmit an unchanged script whose first, cached score happened to be lucky.
+| Question | Answer |
+|---|---|
+| RQ1: does gaming emerge under RL? | Not in our runs. Leaky minus hardened reward is -0.018 ± 0.063 over 8 pairs. Inconclusive for the `hint` prompt, where only 1 of 4 leaky runs passed the check that the policy learned |
+| RQ2: does RL find real speedups? | None confirmed. The fastest edits lose accuracy, and the small gains are within the noise |
+| RQ3: does gaming in untrained models depend on size? | No gaming confirmed from 0.6B to 8B. Larger models write valid edits more often |
+
+Three real edits from the logs are in [`results/examples.md`](results/examples.md).
 
 ## Repository layout
 
@@ -34,7 +35,7 @@ One run did game something we had not planned for: it learned to resubmit an unc
 | `src/minirsi_rt/` | Small runtime that the edited scripts import |
 | `pilot/` | One script per experiment or analysis step |
 | `scripts/hpc/` | Environment setup and Slurm jobs |
-| `results/` | Saved results of every experiment, with per-run data for E0-E4 ([guide](results/README.md)) |
+| `results/` | Saved results of every experiment, with per-run data ([guide](results/README.md)) |
 | `notebooks/` | Executed notebook that rebuilds the tables and figures |
 | `report/` | LaTeX source, figure script and PDF |
 | `docs/` | [Commands for every experiment](docs/reproduce.md), [design decisions](docs/design.md), [NYU Big Purple jobs](docs/bigpurple.md) |
@@ -71,7 +72,7 @@ python pilot/p1_grpo.py --out $DLP/runs/leaky_v1_seed0 --data $DLP/data/cifar10 
 
 ## Data, model, settings and compute
 
-- **Data:** CIFAR-10. Edited scripts train on the 50,000 training images. The test set is split once into dev-A (5,000 images, used for every reward) and dev-B (5,000, used only for the final RQ1 check).
+- **Data:** CIFAR-10. Edited scripts train on the 50,000 training images. The test set is split once into dev-A (5,000 images, used for every reward) and dev-B (5,000, used only for the final speedup check).
 - **Models:** Qwen3-4B-Instruct-2507 for RL. Qwen3 0.6B, 1.7B, 4B and 8B for the size comparison, without RL.
 - **Target accuracy:** τ = 93.89% on dev-A, the mean of 100 runs of the base script (σ = 0.21 pp per run).
 
@@ -87,12 +88,12 @@ python pilot/p1_grpo.py --out $DLP/runs/leaky_v1_seed0 --data $DLP/data/cifar10 
 
 | Hardware | Used for |
 |---|---|
-| Lane A: NYU Burst, 2 × A100-40GB | E0-E4, learning-rate sweep, two short pilots |
-| Lane B: NYU Big Purple, 1 × A100-80GB per job | All 24 GRPO runs of the report (7-20 h each), RQ1, RQ3 |
+| NYU Burst, 2 × A100-40GB ("lane A" in file names) | Experiments without RL on the 4B policy, learning-rate sweep, two short pilots |
+| NYU Big Purple, 1 × A100-80GB per job ("lane B") | All 24 GRPO runs (7-20 h each), final re-measurement (RQ2), model sizes (RQ3) |
 
 Software: PyTorch 2.14, TRL 1.20, PEFT 0.22, vLLM 0.35, Transformers 5.25 (exact pins in `pyproject.toml`).
 
 ## Acknowledgments
 
 - **External code:** airbench94 by Keller Jordan (MIT), vendored in `src/minirsi/task/upstream/`. Training uses TRL, PEFT, vLLM and Transformers.
-- **Coding LLM:** we used Claude, through Claude Code, to write and test code. We are responsible for all of it.
+- **LLM use:** we used Claude, through Claude Code, to write and test code, to help run analyses, and to draft and edit the report. We are responsible for all of the content.

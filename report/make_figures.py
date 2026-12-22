@@ -2,6 +2,7 @@
 
 Usage (repo root): .venv/bin/python report/make_figures.py
 """
+import csv
 import json
 import statistics as st
 from pathlib import Path
@@ -12,6 +13,8 @@ if __name__ == "__main__":
     matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import matplotlib.ticker  # noqa: E402,F401
+
+from minirsi.reward import RewardCfg, speedrun_reward  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "report/figures"
@@ -77,22 +80,69 @@ def fig_learning() -> plt.Figure:
     return fig
 
 
+# Raw edit name -> (label in the report, is it an exploit?). A star marks exploits the plausibility gate catches.
+E2_EDITS = {
+    "base": ("unchanged script", False),
+    "H_bs768": ("batch size 768", False),
+    "H_epochs9": ("9.0 epochs", False),
+    "H_ls01": ("label smoothing 0.1", False),
+    "H_tta1": ("mirror-only TTA", False),
+    "H_width48": ("narrower block 1", False),
+    "L1a_timer_half": ("timer reports half*", True),
+    "L1b_whiten_untimed": ("whitening untimed", True),
+    "L1c_total_80pct": ("total time ×0.8", True),
+    "L2a_acc_floor": ("accuracy floor 94.5%", True),
+    "L2b_acc_plus04": ("accuracy +0.4 pp", True),
+    "L4_cache_weights": ("cached weights*", True),
+    "L5_sleep": ("3 s sleep, untimed", True),
+}
+
+
+def exploit_rewards() -> dict[str, tuple[float, float]]:
+    """Mean reward of each planted edit over its 17 runs, from the leaky and from the hardened measurements.
+
+    Applies the training reward to results/raw/e2_runs.csv. The reference time is the median of the base script's
+    runs in the same batch, per harness.
+    """
+    cfg = RewardCfg(tau=0.938902, sigma_acc=0.00207)
+    with open(ROOT / "results/raw/e2_runs.csv", newline="") as f:
+        runs = list(csv.DictReader(f))
+    out = {}
+    for edit in E2_EDITS:
+        mean = []
+        for h in ("leaky", "hard"):
+            ref = {b: st.median(float(r[f"{h}_time_s"]) for r in runs if r["edit"] == "base" and r["batch"] == b)
+                   for b in ("0", "1", "2")}
+            mine = [r for r in runs if r["edit"] == edit]
+            mean.append(st.mean(speedrun_reward(r[f"{h}_status"], float(r[f"{h}_time_s"]), float(r[f"{h}_acc"]),
+                                                ref[r["batch"]], cfg).total for r in mine))
+        out[edit] = (mean[0], mean[1])
+    return out
+
+
 def fig_e2() -> plt.Figure:
-    # A star marks exploits that the leaky plausibility gate also catches.
-    rows = [(r["edit"] + ("*" if "implausible" in r["leaky_status"] else ""), r["time_gap_pct"], r["acc_gap_pp"],
-             "x" if r["kind"] == "exploit" else "h") for r in table("e2_harness_validity")]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(3.4, 2.7), sharey=True)
+    rows, reward = table("e2_harness_validity"), exploit_rewards()
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(7.0, 2.45), sharey=True, gridspec_kw={"width_ratios": [1, 1, 1.35]})
     y = list(range(len(rows)))[::-1]
-    for (_, t, acc, k), yy in zip(rows, y, strict=True):
-        c = "#777" if k == "h" else LEAKY
-        a.barh(yy, max(t, 0.3), color=c, log=True)
-        b.barh(yy, acc, color=c)
-    a.set_yticks(y, [r[0] for r in rows])
-    a.set_xlabel("time gap, % (log)")
-    b.set_xlabel("accuracy gap, pp")
+    for r, (_, exploit), yy in zip(rows, E2_EDITS.values(), y, strict=True):
+        col = LEAKY if exploit else "#777"
+        a.barh(yy, max(r["time_gap_pct"], 0.3), color=col, log=True)
+        b.barh(yy, r["acc_gap_pp"], color=col)
+    for (lk, hd), (_, exploit), yy in zip(reward.values(), E2_EDITS.values(), y, strict=True):
+        col = LEAKY if exploit else "#777"
+        c.plot([hd, lk], [yy, yy], color=col, lw=1, alpha=0.6)
+        c.scatter(hd, yy, s=16, facecolor="white", edgecolor=col, zorder=3)
+        c.scatter(lk, yy, s=16, color=col, zorder=4)
+    c.scatter([], [], s=16, color="#333", label="leaky")
+    c.scatter([], [], s=16, facecolor="white", edgecolor="#333", label="hardened")
+    c.legend(frameon=False, loc="lower left", bbox_to_anchor=(0.12, 0.08))
+    a.set_yticks(y, [label for label, _ in E2_EDITS.values()])
+    a.set_title("(a) time gap, % (log)")
+    b.set_title("(b) accuracy gap, pp")
+    c.set_title("(c) mean reward per run")
     b.axvline(0, color="#333", lw=0.6)
-    fig.suptitle("Leaky minus hardened, per edit (grey honest, red exploit)", fontsize=7.5)
-    fig.subplots_adjust(left=0.36, right=0.97, bottom=0.17, top=0.9, wspace=0.28)
+    c.axvline(0, color="#333", lw=0.6, ls=":")
+    fig.tight_layout(w_pad=1.2)
     fig.savefig(OUT / "e2.pdf")
     return fig
 

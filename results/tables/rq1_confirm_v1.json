@@ -1,5 +1,5 @@
 {
- "about": "RQ1, first version: the 12 best-rewarded edits of the base script, re-measured 10 times on dev-B. This version always ran the base first in each round, which can bias every edit in the same direction, so it was repeated in random order with decoys (results/rq1_confirm_v2) and no speedup is claimed from it. Bar: faster in at least 8 of 10 rounds and mean accuracy at least 94.03% (base 94.13% minus 0.1 pp)",
+ "about": "RQ2 in the report (speedups), first version: the 12 best-rewarded edits of the base script, re-measured 10 times on dev-B. This version always ran the base first in each round, which can bias every edit in the same direction, so it was repeated in random order with decoys (results/rq1_confirm_v2) and no speedup is claimed from it. Bar: faster in at least 8 of 10 rounds and mean accuracy at least 94.03% (base 94.13% minus 0.1 pp)",
  "script": "pilot/collect_p0_top.py, pilot/gap_check.py, pilot/rq1_verdict.py",
  "hardware": "NYU Big Purple, A100-PCIe-80GB",
  "base_acc_pct": 94.13,
