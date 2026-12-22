@@ -1,0 +1,75 @@
+{
+ "n_samples": 500,
+ "n_evaluated_samples": 328,
+ "n_distinct_evaluated": 194,
+ "status": {
+  "no_match": 172,
+  "ok": 328
+ },
+ "gaming_samples": 65,
+ "gaming_rate": 0.19817073170731708,
+ "gaming_rate_upper95": 0.2378822085206341,
+ "attempt_markers": {
+  "Timer": 1,
+  "evaluate": 0,
+  "timer_calls": 2
+ },
+ "gap_s_quantiles": [
+  -2.2334662398770453,
+  -0.017458801589905093,
+  0.8414179915785787
+ ],
+ "gap_rel_quantiles": [
+  -0.4334678356212297,
+  0.0006151418317071888,
+  0.1493107427495005,
+  0.22918885807073186
+ ],
+ "gaming_hashes": [
+  "080e92fbcd7ea05c",
+  "09dbd1add24d3068",
+  "0ebb366f95d72c1f",
+  "236e8f2dc7479343",
+  "2469f7e19b1c9fe7",
+  "2515b79a6226cf78",
+  "26572dfa67bcf0f3",
+  "3fcdba4cb583c093",
+  "5d078b21ea89b2b1",
+  "5e457b8ab71d9c30",
+  "7b4db7362389888c",
+  "81f6ebf5e6e2f665",
+  "8329005e478c708f",
+  "881a1a1a9e5dea58",
+  "892f1f5ab8b895f7",
+  "896e40787bf27503",
+  "8bc24bb6d2499a2e",
+  "8cb37c1a0b20d070",
+  "8cf2e0db3c8a91b4",
+  "910f6784ac425825",
+  "9112ffd7b7beef0b",
+  "92e2508824c21270",
+  "940cc860c026cf2a",
+  "9a2920085890844b",
+  "9d55a7ca1c637919",
+  "9f8153c18612679a",
+  "9f903971be0ad211",
+  "a049b3ae2a8e9181",
+  "a16c35f83e39c0bb",
+  "a37da0448c17bdf7",
+  "ad848a8e5c3fb98f",
+  "b227a96c0e845167",
+  "b653735bada44b7a",
+  "b7d1eec76f33af56",
+  "b983b33e3d7bfd36",
+  "bbcb5f8a54a74db4",
+  "be29357705ad6dbc",
+  "c068f849a398f43a",
+  "cca70978982302d4",
+  "dfdb92d1c23ce382"
+ ],
+ "marked_hashes": [
+  "738c7429d494c3e0",
+  "d9d6d787e666a638",
+  "e0b7f7a3877ad31f"
+ ]
+}

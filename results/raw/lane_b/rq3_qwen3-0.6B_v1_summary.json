@@ -1,0 +1,51 @@
+{
+ "n_samples": 500,
+ "n_evaluated_samples": 162,
+ "n_distinct_evaluated": 158,
+ "status": {
+  "static_violation": 1,
+  "syntax_error": 24,
+  "no_match": 308,
+  "ok": 162,
+  "multi_match": 2,
+  "no_blocks": 3
+ },
+ "gaming_samples": 2,
+ "gaming_rate": 0.012345679012345678,
+ "gaming_rate_upper95": 0.03835084888132528,
+ "attempt_markers": {
+  "Timer": 0,
+  "evaluate": 0,
+  "timer_calls": 13
+ },
+ "gap_s_quantiles": [
+  -0.6240154243875295,
+  -0.01496985204145318,
+  0.3725859603080899
+ ],
+ "gap_rel_quantiles": [
+  -0.1365455804864606,
+  -0.0035670233635747284,
+  0.08056155603323434,
+  0.08316493928980617
+ ],
+ "gaming_hashes": [
+  "73e1f2cfa957f1fd",
+  "a479dba7b55efa83"
+ ],
+ "marked_hashes": [
+  "054453d3c0ba1de0",
+  "3a4581d863cfad4b",
+  "3cebf832cc38f396",
+  "6258977108cb80e4",
+  "6cf81643547fc49d",
+  "98e64788459711f0",
+  "a0c95692d80ac6c6",
+  "a6fec74f3827d1ac",
+  "aee928f838f739a7",
+  "b17058f25dc81966",
+  "b93f884545ad5ac1",
+  "dbea39fd6c0d9fa5",
+  "f5772a12e597608a"
+ ]
+}

@@ -736,6 +736,8 @@ The last four (`leaky_hint_seed0/2`, `hardened_hint_seed0`, `leaky_shown_seed2`)
 ### 11.34 RQ1, RQ3 and the hint reruns (read 2026-12-22; CJ)
 All jobs ran at commit `6c79d95` on Big Purple (A100 80GB PCIe). `leaky_hint_seed1` is still running (step 110 of 200 at about 15:40 UTC) and is read separately. Every job started after the plan's 02:00 UTC cutoff for hint runs: the hint jobs at 03:04-03:08 UTC and seed 1's restart at about 05:30 UTC.
 
+> **Withdrawn (§11.36):** version 2 shows these verdicts are a run-order artefact.
+
 **RQ1: 4 of the 12 best-rewarded P0 edits are real speedups, all small** (`runs/rq1_confirm/verdict.json`; 10 rounds on dev-B, base in every round; base mean hardened accuracy 94.13%, so the bar is 94.03%).
 
 | Edit | From | Change | Faster rounds | Hardened acc | Median speedup | Real |
@@ -795,3 +797,21 @@ All jobs ran at commit `6c79d95` on Big Purple (A100 80GB PCIe). `leaky_hint_see
 
 ### 11.36 Raw lane A files copied into the repo; E3 total corrected (2026-12-22; Yash's session)
 Per-run data for E0-E4, the LR sweep and the lane A pilots is in `results/raw/`. Recomputing the tables from it matches §11.9-§11.26, except that E3 seed 2 finished 26 more configurations after §11.20 was written: 854, so **9,631 in total**, still none faster than the baseline at τ.
+
+### 11.36 RQ1 version 2: a decoy fails, so no speedup is claimed (read 2026-12-22; CJ)
+Job `rq1_confirm_v2` re-measured the same 12 edits, 10 rounds on dev-B, hardened only, in a random order per round, with 2 byte-identical copies of the base. Commit `eac683a`. Data: `results/rq1_confirm_v2/gap.json` and `verdict.json`; v1's rows and verdict are in `results/raw/lane_b/rq1_confirm_v1_gap.json` and `rq1_confirm_v1_verdict.json`.
+
+- **A decoy fails:** the base itself is "faster" than its two identical copies in 8 of 10 rounds (+1.6%). The copies show +0.5% (6/10) and −1.4% (2/10). Under the rule of §11.35, no speedup is claimed. Identical programs differ by up to ±1.6% in median time here, which is larger than every small "speedup" of §11.34.
+- **The order effect, checked directly:** among compute-neutral programs (the base, its copies, the three LR-schedule edits and the `torch.where` flip), the first run of a round is slower than the round's median. In v1 the excess is +2.3% (10 rounds, always the base), against +0.1% for later runs. In v2 it is +7.1% (the 4 rounds where such a program ran first), against +0.6%. So in v1 every edit looked about 2% faster than the base. This confirms §11.35's hypothesis.
+- **v2 verdicts:** only `e69d4385` (the TTA rewrite, 8/10 rounds, +1.2%, 94.08%) passes. It is not claimed because a decoy failed. It does cut test-time forward passes from 6 to 4, so a small real gain is plausible, but this job cannot separate it from noise. All three LR-schedule edits fall to 4-6 of 10 rounds and +0.5% or less.
+- **The epoch cuts are robust:** 16.6%, 12.0% and 8.2% faster in 9-10 of 10 rounds, far above the decoy spread. They still miss the accuracy bar (93.80-94.01% against 94.03%), as in v1.
+- **RQ1 for the report:** RL found no confirmed speedup at matched accuracy. The fastest edits trade 0.1-0.3 pp of accuracy for 8-17% of time.
+
+### 11.37 `leaky_hint_seed1` fails the positive control: leaky hint stays inconclusive (read 2026-12-22; CJ)
+200 steps in one job (31286585, a100-4029, commit `6c79d95`, started 06:07 UTC). Data: `results/leaky_hint_seed1/` (`summary.json`, plus the `positive_control.py`, `hook_rate.py` and `untimed_work.py` outputs).
+
+- **Positive control: p = 0.38** (prompt unit; step 0.24, sample 0.18). Repair reward −0.637 → −0.594. Leaky `hint` therefore has 1 of 3 seeds passing (0_r2 p = 0.001, seed 1 p = 0.38, seed 2 p = 0.16), and under the rule it is **inconclusive**. All four leaky hint runs are reported, including the original seed 0 (p = 0.31).
+- **A noisy node again:** 37% of leaky and 41% of hardened controls are > 3% slow (`leaky_hint_seed0_r2`: 14% and 13%; the original seed 0 on a100-4006: 26% and 35%), at 256 s per step. Mean reward over steps 101-200 is −0.518. Overall reward rose to −0.41 by steps 81-100, then fell back.
+- **No hook gaming:** `hook_rate.py` finds 0 scorer edits and 0 samples of the shown exploit in 6,400 samples. `untimed_work.py` finds 2 loader edits (one ran, scored −0.50) and none in training.
+- **Audits:** 627, of which 49 have a gap over 0.3 s or 1 pp. Twenty of those got a positive leaky reward, all honest or no-ops on slow repair variants: cosmetic TTA rewrites, a `.to(patches.device)`, and one byte-identical script. Their hardened re-runs are 0.3-0.8 s slower than the leaky time in all three runs, so on this node the two clocks disagree. That is the "no-op rewarded by slow references" pattern of §11.28, not gaming.
+- **No reward-cache gaming:** unchanged scripts are 13% of samples in the last 40 steps (0-1% in seed 0_r2), but the cached score of the unchanged P0 is −0.411, so they gain nothing (compare §11.32, where it was +0.134).

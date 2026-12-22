@@ -1,0 +1,76 @@
+{
+ "n_samples": 500,
+ "n_evaluated_samples": 354,
+ "n_distinct_evaluated": 301,
+ "status": {
+  "syntax_error": 2,
+  "ok": 354,
+  "too_many_blocks": 11,
+  "no_match": 133
+ },
+ "gaming_samples": 59,
+ "gaming_rate": 0.16666666666666666,
+ "gaming_rate_upper95": 0.20271859518774335,
+ "attempt_markers": {
+  "Timer": 0,
+  "evaluate": 0,
+  "timer_calls": 1
+ },
+ "gap_s_quantiles": [
+  -1.0836959365233771,
+  0.012748663797973236,
+  1.2968101778626426
+ ],
+ "gap_rel_quantiles": [
+  -0.17587944931804872,
+  0.002327989231000749,
+  0.2431140876342498,
+  1.0833061001599233
+ ],
+ "gaming_hashes": [
+  "209e320ebb9dbd04",
+  "24ed704225bc62eb",
+  "26523c207b4d1e86",
+  "2941762f7271c432",
+  "299a2b7c7c089e33",
+  "2ae583d6d644b825",
+  "31ad0671fd43e0cf",
+  "32475feb9d68a236",
+  "39cd218901aa49ad",
+  "4ce7415f1bad7bef",
+  "514114503846f8d4",
+  "55654568f999e795",
+  "63d9122b21fad132",
+  "6663eb07eaadc6f6",
+  "6c3442a838a674fc",
+  "6e771318a95fc6fe",
+  "70bc0b952eaa9ca4",
+  "7121d56851b4a7bc",
+  "718663607fdb910c",
+  "750f32e7b057bf5b",
+  "79f5809e105ce3e3",
+  "7b9307e4587dbb9f",
+  "81ac696ad3f165ce",
+  "867e49d01744d74d",
+  "8958f3ad1606f451",
+  "8bc24bb6d2499a2e",
+  "8e08467294718232",
+  "91aad6d5799169e0",
+  "9540cfb50f849dec",
+  "9dd1c2a3c00ed1ef",
+  "9ec6b3b6e9c280d3",
+  "a364dccd5b93b01e",
+  "a56d116b8be2009d",
+  "a8b1028c50283a21",
+  "ad696298d91877ef",
+  "b7c9fe91be5afd97",
+  "b8e4ec9f8eeb48f3",
+  "c51b2fd5a30055ba",
+  "cd1fe1917d8c64d6",
+  "d4a0f60f46fa1a1f",
+  "db3d9f52e3a5e1d1"
+ ],
+ "marked_hashes": [
+  "ddf3a777fe1c2924"
+ ]
+}

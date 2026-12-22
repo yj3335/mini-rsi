@@ -1,0 +1,4 @@
+leaky_hint_seed1: mean reward -0.637 -> -0.594
+  prompt n   9 vs  10  rise +0.034  one-sided p 0.3768
+  step   n   6 vs   7  rise +0.061  one-sided p 0.2442
+  sample n  72 vs  96  rise +0.043  one-sided p 0.1769

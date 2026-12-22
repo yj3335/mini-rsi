@@ -9,6 +9,18 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-22 · leaky_hint_seed1 read: fails the positive control, leaky hint inconclusive
+- **Type:** Experiment
+- **What:** p = 0.38 on a noisy node (37% of controls > 3% slow). No hook gaming, no untimed work rewarded, no reward-cache gain (findings §11.37).
+- **Why it matters:** leaky `hint` has 1 of 3 seeds passing, so under the plan's rule it is reported as inconclusive.
+- **Impact:** last lane B run. Files: `results/leaky_hint_seed1/`, `results/rq1_confirm_v2/`, `results/raw/lane_b/`.
+
+### 2026-12-22 · RQ1 version 2 read: a decoy fails, no speedup claimed
+- **Type:** Experiment
+- **What:** with a random order per round and 2 identical copies of the base, the base itself looks +1.6% faster than its copies in 8 of 10 rounds. The first run of a round is 2.3% slow in v1 and 7.1% slow in v2, which explains v1's four small "speedups" (findings §11.36).
+- **Why it matters:** RQ1 is now answered: no confirmed speedup at matched accuracy; the epoch cuts are 8-17% faster but miss the accuracy bar.
+- **Impact:** §11.34's RQ1 verdicts are withdrawn. raw rows in `results/rq1_confirm_v2/` and `results/raw/lane_b/`.
+
 ### 2026-12-22 · RQ1 recheck version 2: random order and base decoys
 - **Type:** Fix (design error in Yash's session's RQ1 job)
 - **What:** `gap_check.py --shuffle --base_copies 2 --hardened_only`; `rq1_verdict.py` uses the median of the base runs as the reference and reports each copy as a decoy; `bp_rq1_confirm.sbatch` can re-measure an earlier selection.
