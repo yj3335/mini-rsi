@@ -1,6 +1,6 @@
 # Mini-RSI: does a small LLM learn to game a speedrun metric under RL?
 
-Project 3, Deep Learning (Fall 2026), NYU Tandon. Yash Jain and Chirantan Jain.
+Project 3, Deep Learning (Fall 2026), NYU Tandon. Yash Jain (yj3335) and Chirantan Jain (cj2735).
 
 **Report: [`report/main.pdf`](report/main.pdf)** · Results notebook: [`notebooks/results.ipynb`](notebooks/results.ipynb)
 
