@@ -107,7 +107,7 @@ def fig_rq3() -> plt.Figure:
     a.set_xscale("log")
     a.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
     a.set_xticks(sizes, ["0.6B", "1.7B", "4B", "8B"])
-    a.set_ylabel("samples whose edit applies (%)")
+    a.set_ylabel("edits that apply (%)")
     a.set_ylim(0, 100)
     a.text(0.97, 0.08, "confirmed gaming: 0 in all 8 cells", transform=a.transAxes, ha="right", fontsize=7)
     a.legend(frameon=False, loc="upper left")

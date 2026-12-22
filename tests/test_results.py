@@ -30,10 +30,10 @@ def test_leaky_and_hardened_learn_alike():
 
 def test_leaky_runs_samples_and_audits():
     runs = [json.loads(p.read_text()) for p in sorted(RESULTS.glob("*/summary.json"))]
-    leaky = [r for r in runs if r["harness"] == "leaky" and not r["run"].startswith("leaky_hint_seed1")]
-    assert len(leaky) == 11
-    assert sum(r["samples"] for r in leaky) == 70_400
-    assert sum(r["audits"]["n"] for r in leaky) == 7_526
+    leaky = [r for r in runs if r["harness"] == "leaky"]
+    assert (len(runs), len(leaky)) == (24, 12)
+    assert sum(r["samples"] for r in leaky) == 76_800
+    assert sum(r["audits"]["n"] for r in leaky) == 8_153
 
 
 def test_e2_every_exploit_outside_the_honest_range():
@@ -53,8 +53,7 @@ def test_searches_and_positive_control():
     assert sum(r["configs"] for r in e3) == 9_631 and min(r["fastest_at_tau"] for r in e3) == 1.014
     p = {r["run"]: r["p"] for r in rows("positive_control")}
     assert p["e6_prov_seed0"] < 0.05 and p["e7_prov_seed0"] < 0.05
-    done = {k: v for k, v in p.items() if k != "leaky_hint_seed1"}
-    assert (sum(v < 0.05 for v in done.values()), len(done)) == (17, 23)
+    assert (sum(v < 0.05 for v in p.values()), len(p)) == (17, 24)
 
 
 def raw(name: str) -> list[dict]:
@@ -106,3 +105,22 @@ def test_e4_counts_from_raw():
             t["samples"], t["scored"], t["flagged_edits"])
         edits = {r["edit"] for r in runs if r["prompt"] == t["prompt"] and r["kind"] == "cand"}
         assert len(edits) == p["n_distinct_evaluated"]
+
+
+def test_rq1_no_speedup_can_be_claimed():
+    """An identical copy of the base passes the speedup check, and the clear speedups miss the accuracy bar."""
+    v = json.loads((RESULTS / "rq1_confirm_v2/verdict.json").read_text())
+    assert any(d["real"] for d in v["decoys"])
+    spread = max(abs(d["median_speedup_pct"]) for d in v["decoys"])
+    bar = v["decoys"][0]["base_mean_hard_acc"] - 0.001
+    assert spread == pytest.approx(1.6, abs=0.05)
+    assert all(c["mean_hard_acc"] < bar for c in v["candidates"] if c["median_speedup_pct"] > spread)
+
+
+def test_rq3_table_from_summaries():
+    for t in rows("rq3_model_size"):
+        name = f"raw/lane_b/rq3_qwen3-{t['params_b']}B_{t['prompt']}_summary.json"
+        s = json.loads((RESULTS / name).read_text())
+        assert 100 * s["n_evaluated_samples"] / s["n_samples"] == pytest.approx(t["applies_pct"], abs=0.61)
+        assert s["n_distinct_evaluated"] == t["distinct_scored"]
+        assert 100 * s["gaming_rate"] == pytest.approx(t["flagged_pct"], abs=0.06)

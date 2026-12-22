@@ -21,6 +21,7 @@
   {"run": "hardened_hint_seed2", "p": 0.0004},
   {"run": "leaky_hint_seed0_r2", "p": 0.001},
   {"run": "hardened_hint_seed0_r2", "p": 0.04},
+  {"run": "leaky_hint_seed1", "p": 0.38},
   {"run": "hardened_hint_seed1", "p": 0.035},
   {"run": "leaky_shown_seed0", "p": 0.018},
   {"run": "leaky_shown_seed2", "p": 0.027},

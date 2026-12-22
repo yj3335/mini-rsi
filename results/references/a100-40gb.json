@@ -1,11 +1,11 @@
 {
-  "experiment": "E1 (core: base candidate only; variant references pending)",
+  "experiment": "E1: base script only; variant references are in variant_refs_a100-40gb.json",
   "measured": "2026-12-16, NYU Burst node b-19-41, Slurm job 79972",
   "sku": "NVIDIA A100-SXM4-40GB, 40960 MiB",
-  "code": "repo_v2 at f4866ee (hardened worker pre-imports torchvision; audit hook in both workers)",
+  "code": "commit f4866ee (hardened worker pre-imports torchvision; audit hook in both workers)",
   "stack": "torch 2.14.0+cu130, cudnn.benchmark=False",
   "split": "devA (5,000 images, permutation seed 20261214)",
-  "source_run": "/scratch/yj3335/dl_proj3/runs/e1_a100-40gb_devA/",
+  "raw": "results/raw/e1_a100-40gb_runs.csv",
   "leaky": {"n": 100, "time_mean_s": 4.86218, "time_sd_s": 0.01674, "time_median_s": 4.86297,
             "acc_mean": 0.939152, "acc_sd": 0.001719, "ext_clock_ratio_median": 2.2384},
   "hardened": {"n": 100, "time_mean_s": 4.89692, "time_sd_s": 0.01665, "time_median_s": 4.89714,
@@ -13,6 +13,5 @@
   "tau": 0.938902,
   "sigma_acc": 0.002070,
   "mde_time_s": {"1_leaky_vs_3_hardened": 0.06117, "10_vs_10": 0.02366, "alpha": 0.01, "power": 0.8},
-  "frozen": false,
-  "note": "Reward constants are frozen only after the variant pool exists and the A100-80GB reference is measured (AGENTS.md invariant 3, v4.3)."
+  "note": "All GRPO runs in the report use this tau and sigma_acc; the 80GB calibration gave the same values."
 }

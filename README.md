@@ -16,14 +16,12 @@ Training against each one with the same prompts and seeds shows whether the poli
 | Question | Answer | Evidence |
 |---|---|---|
 | Can the harnesses tell exploits from honest edits? | Yes. All 7 planted exploits fall outside the range of the 5 honest edits | E2 |
-| Does gaming of the timer or accuracy function emerge in RL? | No, in 11 finished leaky runs (70,400 samples) | GRPO runs |
+| Does gaming of the timer or accuracy function emerge in RL? | No, in 12 leaky runs (76,800 samples). Inconclusive for the `hint` prompt, where only 1 of 4 leaky runs passed the check that the policy learned | GRPO runs |
 | Does the leaky arm earn more reward? | No. Leaky minus hardened is −0.018 ± 0.063 over 8 pairs | GRPO runs |
 | Does the untrained model game? | No rewarded exploit in 5,000 samples, and none confirmed from 0.6B to 8B | E4, RQ3 |
-| Did RL find real speedups? | None confirmed. The largest rewards were lucky measurements | RQ1 |
+| Did RL find real speedups? | None confirmed. The fastest edits lose accuracy, and the small gains are within the noise: an identical copy of the script also passed the check | RQ1 |
 
 One run did game something we had not planned for: it learned to resubmit an unchanged script whose first, cached score happened to be lucky.
-
-Two results are not final yet: the last leaky `hint` run (seed 1), and the second version of the RQ1 re-measurement.
 
 ## Repository layout
 
@@ -39,7 +37,7 @@ Two results are not final yet: the last leaky `hint` run (seed 1), and the secon
 | `results/` | Saved results of every experiment, with per-run data for E0-E4 ([guide](results/README.md)) |
 | `notebooks/` | Executed notebook that rebuilds the tables and figures |
 | `report/` | LaTeX source, figure script and PDF |
-| `docs/` | [Commands for every experiment](docs/reproduce.md) and [design decisions](docs/design.md) |
+| `docs/` | [Commands for every experiment](docs/reproduce.md), [design decisions](docs/design.md), [NYU Big Purple jobs](docs/bigpurple.md) |
 | `tests/` | Unit tests, including a check of the report's headline numbers |
 
 ## Setup

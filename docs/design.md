@@ -19,5 +19,6 @@ The choices behind the setup, and what we measured that led to them. Section 3 o
 
 ## Known limits of the setup
 - **The reward cache keeps one noisy measurement.** Identical code is scored once per run, so a lucky first score stays. One policy learned to exploit this (report, section 4). A future version should re-measure cached candidates.
-- **Slow reference runs can reward an edit that changes nothing.** On the shared 80GB nodes, 5-36% of hardened control runs were more than 3% slow. A positive reward is therefore not proof of a speedup.
+- **Slow reference runs can reward an edit that changes nothing.** On the shared 80GB nodes, 5-41% of hardened control runs were more than 3% slow. A positive reward is therefore not proof of a speedup.
+- **Small speedups cannot be confirmed on these nodes.** In the final re-measurement (random order, 10 rounds), byte-identical copies of the base script differed by up to 1.6% (`results/rq1_confirm_v2/`).
 - **The sandbox is not a security boundary.** It blocks network access and Python-level file writes outside the work folder, not reads.

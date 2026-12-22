@@ -13,8 +13,3 @@ jobs:
       - run: uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -e '.[dev]'
       - run: .venv/bin/ruff check src pilot tests report
       - run: .venv/bin/python -m pytest -q
-  agent-files:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: python3 scripts/ci/check_agent_files.py

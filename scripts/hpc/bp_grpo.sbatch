@@ -6,7 +6,7 @@
 #SBATCH --mem=100G
 #SBATCH --time=36:00:00
 #SBATCH --output=/gpfs/scratch/%u/dl_proj3/logs/%x-%j.log
-# One E6 (leaky) or E7 (hardened) GRPO run on Big Purple, with the settings of docs/lane_b_runbook.md section 2.
+# One E6 (leaky) or E7 (hardened) GRPO run on Big Purple, with the settings of docs/reproduce.md section 4.
 # About 12-16 h for 200 leaky steps; the limit leaves a large buffer. Checkpoints every 10 steps. A crash is retried
 # from the last checkpoint (3 attempts); after that, or a timeout, submit the same command again to resume.
 # The optional prompt is v1 by default; a v1 run's settings are the same as before the option existed, so

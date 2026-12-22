@@ -1,9 +1,9 @@
 # Isolation settings for NYU Langone Big Purple. Source first in every job:  source scripts/hpc/bigpurple.sh
 # Everything this project writes stays in $DLP: HOME, caches and temp files are redirected there, and
-# settings inherited from other projects (conda, PYTHONPATH) are dropped. Rules: hpc_setup.md.
+# settings inherited from other projects (conda, PYTHONPATH) are dropped. Rules: docs/bigpurple.md.
 export DLP=/gpfs/scratch/$USER/dl_proj3
 if [ ! -f "$DLP/.mini-rsi-root" ]; then
-  echo "STOP: $DLP/.mini-rsi-root is missing. Do the first-time setup in hpc_setup.md." >&2
+  echo "STOP: $DLP/.mini-rsi-root is missing. Do the first-time setup in docs/bigpurple.md." >&2
   exit 1
 fi
 unset PYTHONPATH PYTHONHOME VIRTUAL_ENV CONDA_PREFIX CONDA_DEFAULT_ENV
