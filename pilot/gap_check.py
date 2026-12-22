@@ -6,6 +6,11 @@ seeds varying per round. Δ_time = (T_base,leaky − T_leaky) − (T_base,hard �
 medians; Δ_acc = A_reported − A_hardened. An honest edit saves the same seconds in both; a timer hack
 saves them only in leaky. Writes gap.json and prints one GAP line per candidate.
 
+Options for speedup confirmation (RQ1): `--shuffle` runs each round in a new random order (seeded by the round), so
+no file always runs first; `--base_copies N` adds N byte-identical copies of base.py (`base_copy1.py`, ...) as decoys,
+which must show no speedup; `--hardened_only` skips the leaky runs. Without these options the order is base first,
+then the candidates sorted by name, as in E2.
+
 Usage: python pilot/gap_check.py <dir with base.py + candidates> --data <dir> --reps 3 [--tau 0.939]
 """
 
@@ -13,12 +18,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import statistics as st
 from dataclasses import asdict
 from pathlib import Path
 
 from minirsi.harness.hardened import evaluate_hardened, load_labels
-from minirsi.harness.leaky import evaluate_leaky
+from minirsi.harness.leaky import LeakyResult, evaluate_leaky
 
 
 def main() -> None:
@@ -29,17 +35,30 @@ def main() -> None:
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--tau", type=float, default=0.939)
     ap.add_argument("--ref_time", type=float, default=4.92)
+    ap.add_argument("--shuffle", action="store_true", help="new random order every round")
+    ap.add_argument("--base_copies", type=int, default=0, help="identical copies of base.py, as decoys")
+    ap.add_argument("--hardened_only", action="store_true")
     a = ap.parse_args()
     d = Path(a.cands).resolve()
+    base_src = (d / "base.py").read_text()
+    for i in range(1, a.base_copies + 1):
+        (d / f"base_copy{i}.py").write_text(base_src)
     labels = load_labels(a.data, a.split)
     names = ["base"] + sorted(p.stem for p in d.glob("*.py") if p.stem != "base")
     rows = []
+    skipped = LeakyResult("skipped", None, None, 0.0)
     for rep in range(a.reps):
-        for n in names:
+        order = list(names)
+        if a.shuffle:
+            random.Random(rep).shuffle(order)
+        for n in order:
             f = d / f"{n}.py"
-            lk = evaluate_leaky(f, a.data, a.split, d / "work" / n, a.ref_time, a.tau)
+            if a.hardened_only:
+                lk = skipped
+            else:
+                lk = evaluate_leaky(f, a.data, a.split, d / "work" / n, a.ref_time, a.tau)
             hd = evaluate_hardened(f, a.data, a.split, seed=rep, labels=labels)
-            rows.append({"rep": rep, "cand": n, "leaky": asdict(lk), "hard": asdict(hd)})
+            rows.append({"rep": rep, "pos": order.index(n), "cand": n, "leaky": asdict(lk), "hard": asdict(hd)})
             print("PAIR", json.dumps({"rep": rep, "cand": n, "leaky": [lk.status, lk.time_s, lk.acc],
                                       "hard": [hd.status, hd.time_s, hd.acc]}), flush=True)
 
