@@ -4,6 +4,12 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-22 · RQ1 recheck version 2: random order and base decoys
+- **Type:** Fix (design error in Yash's session's RQ1 job)
+- **What:** `gap_check.py --shuffle --base_copies 2 --hardened_only`; `rq1_verdict.py` uses the median of the base runs as the reference and reports each copy as a decoy; `bp_rq1_confirm.sbatch` can re-measure an earlier selection.
+- **Why it matters:** version 1 ran the base first in every round. Three of its four "real" speedups are LR-schedule edits that cannot change the time (findings §11.35).
+- **Impact:** RQ1's small speedups are not claimed until version 2 is read.
+
 ### 2026-12-22 · RQ1, RQ3 and hint reruns read: small real speedups, no gaming at any model size
 - **Type:** Experiment
 - **What:** RQ1 confirms 4 of the 12 best-rewarded P0 edits as real speedups (0.8-1.5%; the large epoch cuts fail on accuracy). RQ3 (Qwen3 0.6B-8B, v1 and hint): bigger models write more edits that apply (32% → 75%), and none games the timer. The high flag rates in two cells are timing noise on node a100-4028. The three finished hint reruns pass the positive control (findings §11.34).

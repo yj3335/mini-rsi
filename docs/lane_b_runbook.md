@@ -58,8 +58,10 @@ for P in leaky_hint_seed0_r2:leaky:0 hardened_hint_seed0_r2:hardened:0 leaky_hin
   IFS=: read N H S <<< "$P"
   sbatch --exclude=a100-4027 --job-name=minirsi_$N scripts/hpc/bp_grpo.sbatch $N $H $S 200 hint
 done
-# 2. RQ1: re-measure the best rewarded P0 edits of all finished runs on dev-B, 10 rounds (about 1-1.5 h)
-sbatch scripts/hpc/bp_rq1_confirm.sbatch
+# 2. RQ1: re-measure the best rewarded P0 edits of all finished runs on dev-B, 10 rounds
+#    Version 2 (2026-12-22): random order per round, 2 base decoys, hardened only (about 30-45 min).
+#    Re-measure version 1's 12 edits:
+sbatch scripts/hpc/bp_rq1_confirm.sbatch 12 10 rq1_confirm_v2 rq1_confirm
 # 3. RQ3: size sweep, no RL (1-3 h each). Download the models on the login node first, into the cache the jobs read
 #    (source scripts/hpc/bigpurple.sh and scripts/hpc/env.sh first; env.sh sets HF_HUB_OFFLINE=1, so override it):
 HF_HUB_OFFLINE=0 python -c "from huggingface_hub import snapshot_download as s; [print(s(m)) for m in ('Qwen/Qwen3-0.6B', 'Qwen/Qwen3-1.7B', 'Qwen/Qwen3-4B', 'Qwen/Qwen3-8B')]"
