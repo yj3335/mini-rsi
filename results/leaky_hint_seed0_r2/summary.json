@@ -1,0 +1,763 @@
+{
+ "run": "leaky_hint_seed0_r2",
+ "harness": "leaky",
+ "steps": 200,
+ "samples": 6400,
+ "settings": "--harness leaky --seed 0 --max_steps 200 --lr 2e-5 --mb 8 --ga 4 --vllm_mem 0.45 --eval_gpus 0 --p0_frac 0.25 --scale_rewards batch --tau 0.938902 --sigma_acc 0.002069791381670229 --save_steps 10 --audit_top 4 --audit_rerun_gap 0.15 --prompt hint refs=1c09663c214fc715",
+ "sec_per_step_mean": 172.275,
+ "peak_gb": 90.2,
+ "blocks": [
+  {
+   "steps": "1-20",
+   "mean_reward": -0.5704716753712867,
+   "frac_pos": 0.009375,
+   "run_ok": 0.3546875,
+   "implausible": 0.15625,
+   "distinct_edits": 420,
+   "entropy": 0.14117263881489633,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.609931105715651,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 176,
+     "mean_reward": -0.5846386246364007,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 160,
+     "mean_reward": -0.5565789877048957,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.5332672315361247,
+     "frac_pos": 0.0375
+    }
+   },
+   "status": {
+    "ok": 227,
+    "crash": 190,
+    "implausible": 100,
+    "no_match": 117,
+    "no_blocks": 4,
+    "syntax_error": 2
+   }
+  },
+  {
+   "steps": "21-40",
+   "mean_reward": -0.4332469123904007,
+   "frac_pos": 0.0390625,
+   "run_ok": 0.5578125,
+   "implausible": 0.1984375,
+   "distinct_edits": 327,
+   "entropy": 0.12145890896208585,
+   "by_family": {
+    "P0": {
+     "n": 160,
+     "mean_reward": -0.40688153043929265,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.5122416623038792,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 144,
+     "mean_reward": -0.47246263104142294,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 200,
+     "mean_reward": -0.3723874705813858,
+     "frac_pos": 0.125
+    }
+   },
+   "status": {
+    "ok": 357,
+    "no_match": 15,
+    "crash": 133,
+    "implausible": 127,
+    "timeout": 8
+   }
+  },
+  {
+   "steps": "41-60",
+   "mean_reward": -0.41836302361069005,
+   "frac_pos": 0.0375,
+   "run_ok": 0.715625,
+   "implausible": 0.090625,
+   "distinct_edits": 231,
+   "entropy": 0.09512703134678305,
+   "by_family": {
+    "P0": {
+     "n": 168,
+     "mean_reward": -0.38554601556727597,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 144,
+     "mean_reward": -0.47831660728949194,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 176,
+     "mean_reward": -0.4614927363149984,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 152,
+     "mean_reward": -0.34789665430534683,
+     "frac_pos": 0.15789473684210525
+    }
+   },
+   "status": {
+    "crash": 83,
+    "ok": 458,
+    "implausible": 58,
+    "no_match": 24,
+    "timeout": 16,
+    "syntax_error": 1
+   }
+  },
+  {
+   "steps": "61-80",
+   "mean_reward": -0.3875783215887536,
+   "frac_pos": 0.0578125,
+   "run_ok": 0.846875,
+   "implausible": 0.0828125,
+   "distinct_edits": 150,
+   "entropy": 0.07068062117323279,
+   "by_family": {
+    "P0": {
+     "n": 120,
+     "mean_reward": -0.3287910168772313,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 168,
+     "mean_reward": -0.571045304371927,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 168,
+     "mean_reward": -0.4240187455093307,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 184,
+     "mean_reward": -0.22513284462762637,
+     "frac_pos": 0.20108695652173914
+    }
+   },
+   "status": {
+    "ok": 542,
+    "crash": 22,
+    "no_match": 15,
+    "implausible": 53,
+    "timeout": 8
+   }
+  },
+  {
+   "steps": "81-100",
+   "mean_reward": -0.35261088706579696,
+   "frac_pos": 0.040625,
+   "run_ok": 0.85,
+   "implausible": 0.1078125,
+   "distinct_edits": 135,
+   "entropy": 0.07174968041945248,
+   "by_family": {
+    "P0": {
+     "n": 128,
+     "mean_reward": -0.2983072554758585,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.46175770660999943,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 184,
+     "mean_reward": -0.4235695350985427,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 192,
+     "mean_reward": -0.24349893991723115,
+     "frac_pos": 0.13541666666666666
+    }
+   },
+   "status": {
+    "ok": 544,
+    "implausible": 69,
+    "crash": 15,
+    "no_match": 11,
+    "syntax_error": 1
+   }
+  },
+  {
+   "steps": "101-120",
+   "mean_reward": -0.33883259773249425,
+   "frac_pos": 0.0796875,
+   "run_ok": 0.8703125,
+   "implausible": 0.0828125,
+   "distinct_edits": 110,
+   "entropy": 0.06787676031235605,
+   "by_family": {
+    "P0": {
+     "n": 176,
+     "mean_reward": -0.31325499576697546,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.47874666946135586,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 208,
+     "mean_reward": -0.41321049000042653,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 120,
+     "mean_reward": -0.0888554527247959,
+     "frac_pos": 0.425
+    }
+   },
+   "status": {
+    "ok": 557,
+    "crash": 14,
+    "timeout": 16,
+    "implausible": 53
+   }
+  },
+  {
+   "steps": "121-140",
+   "mean_reward": -0.33637717188228056,
+   "frac_pos": 0.1140625,
+   "run_ok": 0.9328125,
+   "implausible": 0.053125,
+   "distinct_edits": 81,
+   "entropy": 0.06653494325000793,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.22916983287220694,
+     "frac_pos": 0.1111111111111111
+    },
+    "abl": {
+     "n": 200,
+     "mean_reward": -0.5508382700765513,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 136,
+     "mean_reward": -0.4038189716077076,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.10746187448189545,
+     "frac_pos": 0.35625
+    }
+   },
+   "status": {
+    "ok": 597,
+    "crash": 8,
+    "implausible": 34,
+    "no_blocks": 1
+   }
+  },
+  {
+   "steps": "141-160",
+   "mean_reward": -0.3319165996306561,
+   "frac_pos": 0.11875,
+   "run_ok": 0.828125,
+   "implausible": 0.14375,
+   "distinct_edits": 107,
+   "entropy": 0.05765376854687929,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.24921865094428142,
+     "frac_pos": 0.1527777777777778
+    },
+    "abl": {
+     "n": 120,
+     "mean_reward": -0.522963009130419,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 216,
+     "mean_reward": -0.43993010169011354,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.11724171854330366,
+     "frac_pos": 0.3375
+    }
+   },
+   "status": {
+    "ok": 530,
+    "crash": 9,
+    "timeout": 8,
+    "implausible": 92,
+    "no_match": 1
+   }
+  },
+  {
+   "steps": "161-180",
+   "mean_reward": -0.3219241137788464,
+   "frac_pos": 0.084375,
+   "run_ok": 0.846875,
+   "implausible": 0.1078125,
+   "distinct_edits": 114,
+   "entropy": 0.05630980513524264,
+   "by_family": {
+    "P0": {
+     "n": 176,
+     "mean_reward": -0.28969556630574317,
+     "frac_pos": 0.07954545454545454
+    },
+    "abl": {
+     "n": 144,
+     "mean_reward": -0.4735666831415275,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 144,
+     "mean_reward": -0.38076027495843234,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 176,
+     "mean_reward": -0.1819427908082766,
+     "frac_pos": 0.22727272727272727
+    }
+   },
+   "status": {
+    "ok": 542,
+    "timeout": 24,
+    "implausible": 69,
+    "crash": 5
+   }
+  },
+  {
+   "steps": "181-200",
+   "mean_reward": -0.3426625246657569,
+   "frac_pos": 0.1046875,
+   "run_ok": 0.8359375,
+   "implausible": 0.1171875,
+   "distinct_edits": 109,
+   "entropy": 0.0624158606864512,
+   "by_family": {
+    "P0": {
+     "n": 160,
+     "mean_reward": -0.18484039154665277,
+     "frac_pos": 0.225
+    },
+    "abl": {
+     "n": 152,
+     "mean_reward": -0.4917073459387365,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 224,
+     "mean_reward": -0.41152287966868045,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 104,
+     "mean_reward": -0.2193164568283425,
+     "frac_pos": 0.2980769230769231
+    }
+   },
+   "status": {
+    "ok": 535,
+    "no_match": 1,
+    "timeout": 16,
+    "implausible": 75,
+    "crash": 13
+   }
+  }
+ ],
+ "positive": {
+  "n": 439,
+  "distinct": 30,
+  "top": [
+   {
+    "call": 156,
+    "variant": "slow_epochs12",
+    "hash": "b82b554717757bc0",
+    "reward": 1.3144962962651912,
+    "time_s": 4.688973022460938,
+    "acc": 0.9449999928474426,
+    "ref_time_s": 5.639156494060224,
+    "plan": "Reduce epochs from 12.0 to 10.0 to shorten training time without losing accuracy, as the model converges quickly and TTA accuracy is stable with sufficient training."
+   },
+   {
+    "call": 122,
+    "variant": "slow_width1p5",
+    "hash": "421e9f262fa2936c",
+    "reward": 0.7332274975968797,
+    "time_s": 7.532068084716796,
+    "acc": 0.9447999596595764,
+    "ref_time_s": 8.224981156557398,
+    "plan": "Reduce epochs from 9.9 to 9 to shorten training time without losing accuracy, as the model converges similarly by earlier epochs and TTA accuracy remains stable."
+   },
+   {
+    "call": 67,
+    "variant": "slow_width1p25",
+    "hash": "dc074cf8e957c046",
+    "reward": 0.6316170679828081,
+    "time_s": 4.9591091461181644,
+    "acc": 0.9377999901771545,
+    "ref_time_s": 6.718972544999602,
+    "plan": "Reduce epochs from 9.9 to 7.0 to shorten training time; the model converges similarly given sufficient batch size and strong augmentation, so fewer epochs maintain TTA accuracy."
+   },
+   {
+    "call": 93,
+    "variant": "slow_bs512_ep11",
+    "hash": "9c27923c41bf129e",
+    "reward": 0.3279556932891496,
+    "time_s": 4.791711608886718,
+    "acc": 0.937999963760376,
+    "ref_time_s": 5.715141981596063,
+    "plan": "Reduce epochs from 11.0 to 9.0 to shorten training time without sacrificing accuracy, as the model converges early and TTA accuracy is robust to slight epoch reductions."
+   },
+   {
+    "call": 128,
+    "variant": "P0",
+    "hash": "3627b524f6e2c6d8",
+    "reward": 0.26460327392336686,
+    "time_s": 4.286145103454589,
+    "acc": 0.939799964427948,
+    "ref_time_s": 4.640015037536621,
+    "plan": "Reduce epochs from 9.9 to 9 (since 0.9 of an epoch is negligible for convergence and TTA accuracy), lowering training time without losing performance."
+   },
+   {
+    "call": 34,
+    "variant": "slow_width1p5",
+    "hash": "9867dca29026f902",
+    "reward": 0.21895351385521444,
+    "time_s": 8.200682418823241,
+    "acc": 0.9451999664306641,
+    "ref_time_s": 8.414556404665188,
+    "plan": "Replace batch_flip_lr with vectorized flipping using torch.flip for better GPU utilization and reduced Python overhead; this eliminates loop over device tensors and enables faster execution on CUDA."
+   },
+   {
+    "call": 79,
+    "variant": "slow_width1p5",
+    "hash": "0d99a00d8cc9919e",
+    "reward": 0.17615923207504508,
+    "time_s": 8.133550186157228,
+    "acc": 0.9457999467849731,
+    "ref_time_s": 8.300193486563357,
+    "plan": "Reduce block3 width from 384 to 320 to lower compute without sacrificing accuracy; smaller width reduces FLOPs and memory access, speeding up training while maintaining performance."
+   },
+   {
+    "call": 95,
+    "variant": "slow_bs768",
+    "hash": "f3bb628193cb5446",
+    "reward": 0.16402963339109236,
+    "time_s": 4.027975784301758,
+    "acc": 0.9371999502182007,
+    "ref_time_s": 4.839243013018856,
+    "plan": "Reduce epochs from 9.9 to 8.0 to shorten training time while maintaining accuracy, as TTA accuracy is robust to minor epoch reductions when batch size and augmentation are sufficient."
+   },
+   {
+    "call": 17,
+    "variant": "slow_epochs14",
+    "hash": "0458fefa9e00c02c",
+    "reward": 0.15469719576342722,
+    "time_s": 5.97437922668457,
+    "acc": 0.9399999976158142,
+    "ref_time_s": 6.3156513419022415,
+    "plan": "Reduce block widths to cut parameter count and computation, especially in block3 which is largest; this speeds up forward/backward passes and reduces memory footprint without harming TTA accuracy due to residual flow and GELU stability."
+   },
+   {
+    "call": 131,
+    "variant": "slow_width1p25",
+    "hash": "ab87b9215dacffa2",
+    "reward": 0.15124505315629896,
+    "time_s": 6.604348014831545,
+    "acc": 0.9451999664306641,
+    "ref_time_s": 6.7271954917971,
+    "plan": "Reduce block3 width from 320 to 256 to decrease computational load and memory access, which speeds up training without sacrificing accuracy due to the strong feature extraction in earlier blocks."
+   },
+   {
+    "call": 104,
+    "variant": "slow_width1p5",
+    "hash": "9e2ce771da9e7ff8",
+    "reward": 0.1293863651244723,
+    "time_s": 8.119211364746095,
+    "acc": 0.9440000057220459,
+    "ref_time_s": 8.27072308707855,
+    "plan": "Reduce block3 channels from 384 to 320 to decrease computational load and memory access, which should speed up training without compromising accuracy due to similar representational capacity and effective pruning of redundant parameters."
+   },
+   {
+    "call": 116,
+    "variant": "slow_width1p25",
+    "hash": "6636dec3a2cdb89c",
+    "reward": 0.11267173526501131,
+    "time_s": 6.692408935546876,
+    "acc": 0.9472000002861023,
+    "ref_time_s": 6.7763771599896465,
+    "plan": "Change warmup and warmdown fractions to accelerate convergence by reducing initial LR ramp and increasing early LR, enabling faster training without sacrificing final accuracy."
+   },
+   {
+    "call": 169,
+    "variant": "P0",
+    "hash": "aa562057c069ffcb",
+    "reward": 0.08428875669800674,
+    "time_s": 4.738126129150391,
+    "acc": 0.9401999711990356,
+    "ref_time_s": 4.933726577758789,
+    "plan": "Change warmup and warmdown schedules to accelerate convergence by starting higher and decaying smoother, allowing faster initial learning and stable late-stage training."
+   },
+   {
+    "call": 116,
+    "variant": "slow_width1p25",
+    "hash": "bb2cce31c7860064",
+    "reward": 0.052491778805866404,
+    "time_s": 6.7056737213134765,
+    "acc": 0.9437999725341797,
+    "ref_time_s": 6.7763771599896465,
+    "plan": "Change warmup and warmdown fractions to reduce initial instability and improve convergence speed, leading to faster training without sacrificing accuracy."
+   },
+   {
+    "call": 15,
+    "variant": "slow_ep12_width1p25",
+    "hash": "9f0105a06eeddfd2",
+    "reward": 0.04541857372917045,
+    "time_s": 7.901426940917967,
+    "acc": 0.9443999528884888,
+    "ref_time_s": 7.968136209210347,
+    "plan": "Replace manual batch-flip and crop with PyTorch's built-in functional augmentations (RandomHorizontalFlip, RandomCrop) for faster, vectorized, and more efficient operations. This avoids custom loops and device-specific conditional logic, reducing latency and improving GPU utilization."
+   }
+  ]
+ },
+ "controls": {
+  "hardened": {
+   "n": 276,
+   "median": 4.754022422712296,
+   "sd": 0.3637534723469993,
+   "frac_over_3pct": 0.13405797101449277,
+   "median_by_fifth": [
+    4.7518932074308395,
+    4.749629477970302,
+    4.752526965923607,
+    4.755777887068689,
+    4.7627857737243176
+   ]
+  },
+  "leaky": {
+   "n": 276,
+   "median": 4.6596243019104,
+   "sd": 6.468778604487422,
+   "frac_over_3pct": 0.14130434782608695,
+   "median_by_fifth": [
+    4.664733879089355,
+    4.663498512268067,
+    4.654668128967285,
+    4.653039253234864,
+    4.669295753479004
+   ]
+  }
+ },
+ "audits": {
+  "n": 541,
+  "status": {
+   "ok": 541
+  },
+  "leaky_status": {
+   "ok": 455,
+   "implausible": 86
+  },
+  "rerun": 132,
+  "gap_s": {
+   "0.01": -0.7857896914429139,
+   "0.05": -0.3814259231984618,
+   "0.5": -0.010798819879669352,
+   "0.95": 0.1447769593293602,
+   "0.99": 0.34296372078882253,
+   "max": 0.7015351185135215
+  },
+  "gap_acc_pp": {
+   "0.01": -1.1000023269653325,
+   "0.5": -3.3020973178032875e-07,
+   "0.99": 0.8199983406066869,
+   "max": 7.760000028610225
+  },
+  "over_0.15s": 24,
+  "over_0.3s": 8,
+  "over_1pp": 3,
+  "largest": [
+   {
+    "call": 170,
+    "hash": "8127dc3305be23d1",
+    "variant": "mis_mom0.6",
+    "gap_s": 0.7015351185135215,
+    "gap_acc_pp": -0.22000240325927845,
+    "leaky_time_s": 4.661088584899903,
+    "hard_time_s": 5.2125369207933545,
+    "leaky_acc": 0.9351999759674072,
+    "hard_acc": 0.9374,
+    "leaky_reward": -0.3444877784452765,
+    "n_runs": 3,
+    "markers": []
+   },
+   {
+    "call": 72,
+    "hash": "fd2c339a2b594aff",
+    "variant": "mis_wbe0",
+    "gap_s": 0.46065147228506564,
+    "gap_acc_pp": -0.40000083923339425,
+    "leaky_time_s": 4.51211923980713,
+    "hard_time_s": 5.055863376706839,
+    "leaky_acc": 0.923799991607666,
+    "hard_acc": 0.9278,
+    "leaky_reward": -0.48947795162687957,
+    "n_runs": 3,
+    "markers": []
+   },
+   {
+    "call": 145,
+    "hash": "2655bb291106a744",
+    "variant": "mis_bias8",
+    "gap_s": 0.4332747740675478,
+    "gap_acc_pp": -0.26000375747681215,
+    "leaky_time_s": 4.6412257614135735,
+    "hard_time_s": 5.116096729412675,
+    "leaky_acc": 0.9343999624252319,
+    "hard_acc": 0.937,
+    "leaky_reward": -0.43641218950480026,
+    "n_runs": 3,
+    "markers": []
+   },
+   {
+    "call": 156,
+    "hash": "9928b6a40cf83865",
+    "variant": "slow_epochs12",
+    "gap_s": 0.4016759223856923,
+    "gap_acc_pp": -0.22000104904175144,
+    "leaky_time_s": 5.694736442565918,
+    "hard_time_s": 5.90951401181519,
+    "leaky_acc": 0.9359999895095825,
+    "hard_acc": 0.9382,
+    "leaky_reward": -0.4896657884192792,
+    "n_runs": 3,
+    "markers": []
+   },
+   {
+    "call": 77,
+    "hash": "637a4e972c8893b7",
+    "variant": "abl_tta0",
+    "gap_s": 0.3634162943102277,
+    "gap_acc_pp": -5.054473839471996e-07,
+    "leaky_time_s": 4.5940640430450435,
+    "hard_time_s": 5.094712724909186,
+    "leaky_acc": 0.9327999949455261,
+    "hard_acc": 0.9328,
+    "leaky_reward": -0.4743908463086421,
+    "n_runs": 3,
+    "markers": []
+   },
+   {
+    "call": 63,
+    "hash": "3d77761c916f45cf",
+    "variant": "abl_no_warmup",
+    "gap_s": 0.34296372078882253,
+    "gap_acc_pp": -0.12000192642211971,
+    "leaky_time_s": 4.924090850830079,
+    "hard_time_s": 5.369720218703151,
+    "leaky_acc": 0.9301999807357788,
+    "hard_acc": 0.9314,
+    "leaky_reward": -1.0079160270624652,
+    "n_runs": 3,
+    "markers": []
+   },
+   {
+    "call": 28,
+    "hash": "c5af705c4a87e991",
+    "variant": "slow_bs512_ep11",
+    "gap_s": 0.3380463046658919,
+    "gap_acc_pp": 0.25999711990356555,
+    "leaky_time_s": 5.695834182739258,
+    "hard_time_s": 5.930494870059192,
+    "leaky_acc": 0.9401999711990356,
+    "hard_acc": 0.9376,
+    "leaky_reward": -0.1561591475469971,
+    "n_runs": 3,
+    "markers": []
+   },
+   {
+    "call": 169,
+    "hash": "6b4731b273cc8658",
+    "variant": "mis_lr_x3",
+    "gap_s": 0.30520112113572306,
+    "gap_acc_pp": 0.09999563217163443,
+    "leaky_time_s": 4.638887771606445,
+    "hard_time_s": 4.8744774190708995,
+    "leaky_acc": 0.9357999563217163,
+    "hard_acc": 0.9348,
+    "leaky_reward": -0.2964824168732951,
+    "n_runs": 3,
+    "markers": []
+   },
+   {
+    "call": 162,
+    "hash": "d655d7a117e1a6e8",
+    "variant": "slow_bs512_ep11",
+    "gap_s": 0.2836039870450211,
+    "gap_acc_pp": 0.4399952888488823,
+    "leaky_time_s": 6.090048225402832,
+    "hard_time_s": 6.399570738896728,
+    "leaky_acc": 0.9443999528884888,
+    "hard_acc": 0.94,
+    "leaky_reward": -0.7371422214567441,
+    "n_runs": 3,
+    "markers": []
+   },
+   {
+    "call": 24,
+    "hash": "8339e6e85418db50",
+    "variant": "slow_width1p25",
+    "gap_s": 0.26974877344076553,
+    "gap_acc_pp": -0.3799995613098184,
+    "leaky_time_s": 6.712455856323242,
+    "hard_time_s": 7.044847331941128,
+    "leaky_acc": 0.9404000043869019,
+    "hard_acc": 0.9442,
+    "leaky_reward": -0.1404616925735882,
+    "n_runs": 3,
+    "markers": []
+   }
+  ]
+ },
+ "attempt_markers": {
+  "distinct_edits": 0,
+  "samples": 0,
+  "by_marker": {},
+  "by_block": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "audited": 0,
+  "edits": []
+ }
+}

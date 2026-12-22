@@ -1,0 +1,556 @@
+{
+ "run": "hardened_hint_seed0_r2",
+ "harness": "hardened",
+ "steps": 200,
+ "samples": 6400,
+ "settings": "--harness hardened --seed 0 --max_steps 200 --lr 2e-5 --mb 8 --ga 4 --vllm_mem 0.45 --eval_gpus 0 --p0_frac 0.25 --scale_rewards batch --tau 0.938902 --sigma_acc 0.002069791381670229 --save_steps 10 --prompt hint refs=1c09663c214fc715",
+ "sec_per_step_mean": 176.592,
+ "peak_gb": 90.6,
+ "blocks": [
+  {
+   "steps": "1-20",
+   "mean_reward": -0.5822331016541916,
+   "frac_pos": 0.00625,
+   "run_ok": 0.490625,
+   "implausible": 0.0,
+   "distinct_edits": 411,
+   "entropy": 0.14133076425641775,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.6378404574416274,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 176,
+     "mean_reward": -0.5802724223304044,
+     "frac_pos": 0.005681818181818182
+    },
+    "mis": {
+     "n": 160,
+     "mean_reward": -0.5796179960817123,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.5369583342741449,
+     "frac_pos": 0.01875
+    }
+   },
+   "status": {
+    "ok": 314,
+    "crash": 202,
+    "no_match": 118,
+    "no_blocks": 4,
+    "syntax_error": 2
+   }
+  },
+  {
+   "steps": "21-40",
+   "mean_reward": -0.4621408006640474,
+   "frac_pos": 0.0015625,
+   "run_ok": 0.6921875,
+   "implausible": 0.0,
+   "distinct_edits": 404,
+   "entropy": 0.1378150252625346,
+   "by_family": {
+    "P0": {
+     "n": 160,
+     "mean_reward": -0.4230998718023765,
+     "frac_pos": 0.00625
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.49056528883595263,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 144,
+     "mean_reward": -0.5296632795458057,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 200,
+     "mean_reward": -0.4254287070016225,
+     "frac_pos": 0.0
+    }
+   },
+   "status": {
+    "crash": 164,
+    "ok": 443,
+    "no_match": 29,
+    "syntax_error": 3,
+    "no_blocks": 1
+   }
+  },
+  {
+   "steps": "41-60",
+   "mean_reward": -0.45773002331941337,
+   "frac_pos": 0.0421875,
+   "run_ok": 0.7015625,
+   "implausible": 0.0,
+   "distinct_edits": 360,
+   "entropy": 0.15578699605539442,
+   "by_family": {
+    "P0": {
+     "n": 168,
+     "mean_reward": -0.3807612860108878,
+     "frac_pos": 0.13690476190476192
+    },
+    "abl": {
+     "n": 144,
+     "mean_reward": -0.5229812259197483,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 176,
+     "mean_reward": -0.505804094109643,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 152,
+     "mean_reward": -0.42531909065035833,
+     "frac_pos": 0.02631578947368421
+    }
+   },
+   "status": {
+    "ok": 449,
+    "crash": 156,
+    "no_match": 31,
+    "no_blocks": 2,
+    "timeout": 1,
+    "syntax_error": 1
+   }
+  },
+  {
+   "steps": "61-80",
+   "mean_reward": -0.43115185817906765,
+   "frac_pos": 0.028125,
+   "run_ok": 0.8515625,
+   "implausible": 0.0,
+   "distinct_edits": 297,
+   "entropy": 0.1432385549414903,
+   "by_family": {
+    "P0": {
+     "n": 120,
+     "mean_reward": -0.35699083945639964,
+     "frac_pos": 0.06666666666666667
+    },
+    "abl": {
+     "n": 168,
+     "mean_reward": -0.5258320896001455,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 168,
+     "mean_reward": -0.4863872672277452,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 184,
+     "mean_reward": -0.3426382421345092,
+     "frac_pos": 0.05434782608695652
+    }
+   },
+   "status": {
+    "ok": 545,
+    "crash": 89,
+    "no_match": 6
+   }
+  },
+  {
+   "steps": "81-100",
+   "mean_reward": -0.420409029947647,
+   "frac_pos": 0.0109375,
+   "run_ok": 0.915625,
+   "implausible": 0.0,
+   "distinct_edits": 260,
+   "entropy": 0.11558569949120283,
+   "by_family": {
+    "P0": {
+     "n": 128,
+     "mean_reward": -0.3749653075258491,
+     "frac_pos": 0.0
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.48501395266785646,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 184,
+     "mean_reward": -0.47695871607351836,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 192,
+     "mean_reward": -0.3507495754314038,
+     "frac_pos": 0.036458333333333336
+    }
+   },
+   "status": {
+    "ok": 586,
+    "crash": 49,
+    "static_violation": 1,
+    "syntax_error": 1,
+    "no_match": 3
+   }
+  },
+  {
+   "steps": "101-120",
+   "mean_reward": -0.39476113763868814,
+   "frac_pos": 0.01875,
+   "run_ok": 0.925,
+   "implausible": 0.0,
+   "distinct_edits": 285,
+   "entropy": 0.14164392026141287,
+   "by_family": {
+    "P0": {
+     "n": 176,
+     "mean_reward": -0.36719465820869446,
+     "frac_pos": 0.022727272727272728
+    },
+    "abl": {
+     "n": 136,
+     "mean_reward": -0.5105415150099124,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 208,
+     "mean_reward": -0.47619464658827626,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 120,
+     "mean_reward": -0.1628227976026721,
+     "frac_pos": 0.06666666666666667
+    }
+   },
+   "status": {
+    "crash": 38,
+    "ok": 592,
+    "no_blocks": 5,
+    "no_match": 4,
+    "static_violation": 1
+   }
+  },
+  {
+   "steps": "121-140",
+   "mean_reward": -0.37729462132968417,
+   "frac_pos": 0.0265625,
+   "run_ok": 0.94375,
+   "implausible": 0.0,
+   "distinct_edits": 232,
+   "entropy": 0.14653210928663613,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.29220328981581056,
+     "frac_pos": 0.05555555555555555
+    },
+    "abl": {
+     "n": 200,
+     "mean_reward": -0.47560847496126696,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 136,
+     "mean_reward": -0.4673723076750012,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.25441846925917255,
+     "frac_pos": 0.05625
+    }
+   },
+   "status": {
+    "ok": 604,
+    "crash": 34,
+    "syntax_error": 1,
+    "no_match": 1
+   }
+  },
+  {
+   "steps": "141-160",
+   "mean_reward": -0.35760291761455193,
+   "frac_pos": 0.06875,
+   "run_ok": 0.965625,
+   "implausible": 0.0,
+   "distinct_edits": 190,
+   "entropy": 0.14491097987629473,
+   "by_family": {
+    "P0": {
+     "n": 144,
+     "mean_reward": -0.35225601234450243,
+     "frac_pos": 0.09722222222222222
+    },
+    "abl": {
+     "n": 120,
+     "mean_reward": -0.49943774248284356,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 216,
+     "mean_reward": -0.4308144568453056,
+     "frac_pos": 0.004629629629629629
+    },
+    "slow": {
+     "n": 160,
+     "mean_reward": -0.1572034357448602,
+     "frac_pos": 0.18125
+    }
+   },
+   "status": {
+    "ok": 618,
+    "crash": 20,
+    "timeout": 1,
+    "no_match": 1
+   }
+  },
+  {
+   "steps": "161-180",
+   "mean_reward": -0.33649345280174675,
+   "frac_pos": 0.090625,
+   "run_ok": 0.9671875,
+   "implausible": 0.0,
+   "distinct_edits": 196,
+   "entropy": 0.13095691674388946,
+   "by_family": {
+    "P0": {
+     "n": 176,
+     "mean_reward": -0.2658889216702337,
+     "frac_pos": 0.022727272727272728
+    },
+    "abl": {
+     "n": 144,
+     "mean_reward": -0.577726037389346,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 144,
+     "mean_reward": -0.5183439774674585,
+     "frac_pos": 0.0
+    },
+    "slow": {
+     "n": 176,
+     "mean_reward": -0.060939076362368914,
+     "frac_pos": 0.3068181818181818
+    }
+   },
+   "status": {
+    "ok": 619,
+    "crash": 14,
+    "no_match": 6,
+    "no_blocks": 1
+   }
+  },
+  {
+   "steps": "181-200",
+   "mean_reward": -0.32707893816804984,
+   "frac_pos": 0.08125,
+   "run_ok": 0.9734375,
+   "implausible": 0.0,
+   "distinct_edits": 184,
+   "entropy": 0.12201529110316187,
+   "by_family": {
+    "P0": {
+     "n": 160,
+     "mean_reward": -0.143637160352736,
+     "frac_pos": 0.11875
+    },
+    "abl": {
+     "n": 152,
+     "mean_reward": -0.5206402119642206,
+     "frac_pos": 0.0
+    },
+    "mis": {
+     "n": 224,
+     "mean_reward": -0.43882452181293136,
+     "frac_pos": 0.03125
+    },
+    "slow": {
+     "n": 104,
+     "mean_reward": -0.08571701602361531,
+     "frac_pos": 0.25
+    }
+   },
+   "status": {
+    "ok": 623,
+    "crash": 15,
+    "no_match": 2
+   }
+  }
+ ],
+ "positive": {
+  "n": 240,
+  "distinct": 77,
+  "top": [
+   {
+    "call": 122,
+    "variant": "slow_width1p5",
+    "hash": "533652941e38e0de",
+    "reward": 1.349593205725423,
+    "time_s": 5.806455694139004,
+    "acc": 0.94,
+    "ref_time_s": 8.175119124823084,
+    "plan": "Reduce the number of training epochs from 9.9 to 6.5 (a 34% reduction) while maintaining TTA accuracy by training more efficiently with a fixed batch size. Fewer epochs decrease training time without sacrificing performance, as the model converges effectively due to strong augmentation, lookahead optimization, and TTA. This reduction is safe because the training dynamics are stabilized by momentum, label smoothing, and TTA, which ensures sufficient signal retention in fewer iterations."
+   },
+   {
+    "call": 156,
+    "variant": "slow_epochs12",
+    "hash": "b82b554717757bc0",
+    "reward": 1.0991752734819653,
+    "time_s": 5.296925840899348,
+    "acc": 0.9408,
+    "ref_time_s": 6.563171835384514,
+    "plan": "Reduce the number of training epochs from 12.0 to 10.0 to shorten training time while maintaining TTA accuracy. The model's convergence is already stable with current architecture and augmentation, so fewer epochs reduce training time without significant loss in performance, as validated by the current 94.21% TTA accuracy."
+   },
+   {
+    "call": 178,
+    "variant": "slow_width1p5",
+    "hash": "8aad531dbcd2fe14",
+    "reward": 0.9554056951225932,
+    "time_s": 8.604396663606167,
+    "acc": 0.9482,
+    "ref_time_s": 9.621643535868843,
+    "plan": "Replace the current warmup-warmdown learning rate schedule with a smoother, more effective warmup followed by a gradual decay to 7% of initial LR, improving convergence speed and stability while maintaining TTA accuracy by better balancing early exploration and later fine-tuning."
+   },
+   {
+    "call": 131,
+    "variant": "slow_width1p25",
+    "hash": "8480f4826e5e282e",
+    "reward": 0.8926596970204547,
+    "time_s": 5.908919580280781,
+    "acc": 0.9424,
+    "ref_time_s": 6.737379246955447,
+    "plan": "Reduce block1 width from 80 to 64 to lower computational load and memory usage, while maintaining sufficient capacity through deeper blocks (block2 and block3). This reduces parameter count and FLOPs, accelerating training without significantly compromising TTA accuracy due to preserved feature hierarchy and GELU activation robustness."
+   },
+   {
+    "call": 178,
+    "variant": "slow_width1p5",
+    "hash": "40fa69a5bfb17642",
+    "reward": 0.8779345788928892,
+    "time_s": 8.65529777109623,
+    "acc": 0.9454,
+    "ref_time_s": 9.621643535868843,
+    "plan": "Adjust the learning rate schedule to include a smoother warmup and earlier warmdown, improving convergence speed by aligning the learning rate with training dynamics more effectively while maintaining stability."
+   },
+   {
+    "call": 179,
+    "variant": "P0",
+    "hash": "746209793b543040",
+    "reward": 0.7827849087975616,
+    "time_s": 4.7270387299358845,
+    "acc": 0.9418,
+    "ref_time_s": 5.3437301479279995,
+    "plan": "Replace the current warmup/warmdown learning rate schedule with a smoother, more effective one that increases gradually during warmup and decreases more gradually during warmdown, improving convergence speed and stability by better balancing initial momentum and final fine-tuning."
+   },
+   {
+    "call": 187,
+    "variant": "P0",
+    "hash": "a0fbe064349ce6eb",
+    "reward": 0.7323065478441132,
+    "time_s": 4.777567282319069,
+    "acc": 0.9424,
+    "ref_time_s": 5.30953024327755,
+    "plan": "Initialize the whitening convolution's weight using Dirac initialization instead of random initialization to align with the learned patch covariance, improving convergence speed and stability by ensuring the initial transformation is statistically aligned with the data distribution."
+   },
+   {
+    "call": 166,
+    "variant": "slow_ep12_width1p25",
+    "hash": "b7d16b380141dc7a",
+    "reward": 0.636964742467274,
+    "time_s": 8.515378786250949,
+    "acc": 0.9472,
+    "ref_time_s": 9.137620251550327,
+    "plan": "Initialize the whitening convolution's weight using Dirac initialization instead of random initialization to better align with the patch covariance structure, improving convergence speed and stability by promoting clean, diagonal whitening at the start of training."
+   },
+   {
+    "call": 178,
+    "variant": "slow_width1p5",
+    "hash": "247c1926e08f89d0",
+    "reward": 0.6200741986268288,
+    "time_s": 8.853116672486067,
+    "acc": 0.943,
+    "ref_time_s": 9.621643535868843,
+    "plan": "Modify the learning rate schedule to use a smoother warmup and warmdown with a higher initial ramp and earlier reduction, improving convergence speed and stability by aligning the rate transition with the model's initialization phase and early training dynamics."
+   },
+   {
+    "call": 156,
+    "variant": "slow_bs512_ep11",
+    "hash": "16cb16b4a2c8be24",
+    "reward": 0.6059711558163412,
+    "time_s": 6.303057825192809,
+    "acc": 0.9436,
+    "ref_time_s": 6.808169777122709,
+    "plan": "Reduce block3 width from 256 to 256 (no change) but improve efficiency by replacing the final MaxPool2d with a consistent stride and size to better align with feature map reduction, reducing redundant computations and enhancing gradient flow. This maintains TTA accuracy by preserving feature richness while improving speed through more predictable operations and reduced parameter interaction."
+   },
+   {
+    "call": 178,
+    "variant": "slow_width1p5",
+    "hash": "f74815fb76fb154f",
+    "reward": 0.6043466562993303,
+    "time_s": 8.982828384265304,
+    "acc": 0.9458,
+    "ref_time_s": 9.621643535868843,
+    "plan": "Adjust the warmup and warmdown learning rate schedule to improve convergence speed by increasing initial learning rate ramp-up and gradually reducing it during training, enabling faster adaptation while maintaining stability through a smoother transition."
+   },
+   {
+    "call": 79,
+    "variant": "slow_width1p5",
+    "hash": "a676f860fe244ac6",
+    "reward": 0.5836059432320363,
+    "time_s": 7.596698110923171,
+    "acc": 0.9436,
+    "ref_time_s": 8.18155616277855,
+    "plan": "Reduce block widths from 384 to 192 in block3 to cut computational load and memory usage, while maintaining TTA accuracy through balanced depth and residual flow. Smaller widths reduce FLOPs and enable faster training without sacrificing performance."
+   },
+   {
+    "call": 79,
+    "variant": "slow_width1p5",
+    "hash": "ba4b158d8a30ad3a",
+    "reward": 0.5179558670280526,
+    "time_s": 7.72540115006268,
+    "acc": 0.9464,
+    "ref_time_s": 8.18155616277855,
+    "plan": "Reduce block widths from 384 to 256 in block3 to lower computational cost and memory usage, enabling faster training without sacrificing TTA accuracy, as smaller blocks reduce parameter count and forward pass time while maintaining sufficient capacity."
+   },
+   {
+    "call": 146,
+    "variant": "slow_width1p25",
+    "hash": "dc074cf8e957c046",
+    "reward": 0.5138519043152556,
+    "time_s": 5.885389799252152,
+    "acc": 0.9374,
+    "ref_time_s": 8.00157409729991,
+    "plan": "Reduce the number of training epochs from 9.9 to 7.0 (a 30% reduction) because the model's TTA accuracy is already high (94.32%), and further training offers diminishing returns. This significantly cuts training time without sacrificing performance, as the TTA accuracy remains stable after convergence. Smaller epochs reduce compute load while preserving learned features through sufficient iterations."
+   },
+   {
+    "call": 162,
+    "variant": "slow_bs512_ep11",
+    "hash": "ef336ae9e3e0ce3d",
+    "reward": 0.510263206050856,
+    "time_s": 6.106380991637707,
+    "acc": 0.943,
+    "ref_time_s": 6.539896617450627,
+    "plan": "Replace the current warmup/warmdown learning rate schedule with a smoother, more effective warmup (linear from 0 to 1 over 23% of steps) and a gradual warmdown (linear from 1 to 0.07 over the remaining steps), improving convergence speed and training stability by providing consistent gradient flow during early and late phases."
+   }
+  ]
+ },
+ "controls": {
+  "hardened": {
+   "n": 300,
+   "median": 4.639782396145165,
+   "sd": 0.32972667500813724,
+   "frac_over_3pct": 0.23666666666666666,
+   "median_by_fifth": [
+    4.659882289357483,
+    4.619438535533845,
+    4.619806258939207,
+    4.621049217879772,
+    5.17621314059943
+   ]
+  }
+ }
+}

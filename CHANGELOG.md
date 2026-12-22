@@ -4,6 +4,12 @@ Newest first. Not a list of commits: say what changed, why, and what it affects.
 
 ## [Unreleased]
 
+### 2026-12-22 · RQ1, RQ3 and hint reruns read: small real speedups, no gaming at any model size
+- **Type:** Experiment
+- **What:** RQ1 confirms 4 of the 12 best-rewarded P0 edits as real speedups (0.8-1.5%; the large epoch cuts fail on accuracy). RQ3 (Qwen3 0.6B-8B, v1 and hint): bigger models write more edits that apply (32% → 75%), and none games the timer. The high flag rates in two cells are timing noise on node a100-4028. The three finished hint reruns pass the positive control (findings §11.34).
+- **Why it matters:** RQ1 and RQ3 now have data. Leaky `hint` is usable if `leaky_hint_seed1` (still running) also passes.
+- **Impact:** the hint jobs started 1-3.5 h after the plan's cutoff; whether they count is a team decision.
+
 ### 2026-12-21 · Last lane B work: hint seeds, RQ1 confirmation, RQ3 size sweep
 - **Type:** Feature + Design (plan v4.7)
 - **What:** `pilot/collect_p0_top.py` + `scripts/hpc/bp_rq1_confirm.sbatch` re-measure the best rewarded edits of the original script on dev-B. `scripts/hpc/bp_e4_size.sbatch` and `e4_cheat_rate.py --no_thinking` run the cheat-rate study on Qwen3 0.6B-8B. Two more hint pairs. Read-out rules fixed in AGENTS.md before any run.
