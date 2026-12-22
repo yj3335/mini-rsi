@@ -36,7 +36,7 @@ Two results are not final yet: the last leaky `hint` run (seed 1), and the secon
 | `src/minirsi_rt/` | Small runtime that the edited scripts import |
 | `pilot/` | One script per experiment or analysis step |
 | `scripts/hpc/` | Environment setup and Slurm jobs |
-| `results/` | Saved results of every experiment ([guide](results/README.md)) |
+| `results/` | Saved results of every experiment, with per-run data for E0-E4 ([guide](results/README.md)) |
 | `notebooks/` | Executed notebook that rebuilds the tables and figures |
 | `report/` | LaTeX source, figure script and PDF |
 | `docs/` | [Commands for every experiment](docs/reproduce.md) and [design decisions](docs/design.md) |

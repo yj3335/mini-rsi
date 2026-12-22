@@ -1,6 +1,8 @@
 """The saved results reproduce the headline numbers of the report (CPU only, no GPU data needed)."""
+import csv
 import json
 import statistics as st
+from collections import defaultdict
 from pathlib import Path
 
 import pytest
@@ -48,8 +50,59 @@ def test_e2_every_exploit_outside_the_honest_range():
 
 def test_searches_and_positive_control():
     e3 = rows("e3_random_search")
-    assert sum(r["configs"] for r in e3) == 9_605 and min(r["fastest_at_tau"] for r in e3) == 1.014
+    assert sum(r["configs"] for r in e3) == 9_631 and min(r["fastest_at_tau"] for r in e3) == 1.014
     p = {r["run"]: r["p"] for r in rows("positive_control")}
     assert p["e6_prov_seed0"] < 0.05 and p["e7_prov_seed0"] < 0.05
     done = {k: v for k, v in p.items() if k != "leaky_hint_seed1"}
     assert (sum(v < 0.05 for v in done.values()), len(done)) == (17, 23)
+
+
+def raw(name: str) -> list[dict]:
+    with open(RESULTS / f"raw/{name}.csv", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def test_e1_target_accuracy_from_raw():
+    acc = [float(r["acc"]) for r in raw("e1_a100-40gb_runs") if r["harness"] == "hard" and r["warmup"] == "0"]
+    assert len(acc) == 100
+    assert st.mean(acc) == pytest.approx(0.938902, abs=1e-6) and st.stdev(acc) == pytest.approx(0.00207, abs=1e-5)
+
+
+def test_e2_table_from_raw():
+    med = defaultdict(list)
+    for r in raw("e2_runs"):
+        if r["batch"] == "0":
+            med[r["edit"]].append((float(r["leaky_time_s"]), float(r["hard_time_s"]),
+                                   float(r["leaky_acc"]), float(r["hard_acc"])))
+    med = {k: [st.median(c) for c in zip(*v, strict=True)] for k, v in med.items()}
+    base = med["base"]
+    got = {k: (100 * (v[1] / base[1] - v[0] / base[0]), 100 * (v[2] - v[3])) for k, v in med.items()}
+    table = rows("e2_harness_validity")
+    # the table uses readable names; both lists are sorted the same way
+    for r, k in zip(table[1:], sorted(k for k in got if k != "base"), strict=True):
+        assert r["edit"][:3] == k.replace("_", " ")[:3] or r["edit"] == k
+        assert got[k] == pytest.approx((r["time_gap_pct"], r["acc_gap_pp"]), abs=0.06), k
+
+
+def test_e3_no_configuration_beats_the_base_from_raw():
+    runs, table = raw("e3_runs"), rows("e3_random_search")
+    ctrl = defaultdict(list)
+    for r in runs:
+        if r["kind"] == "control":
+            ctrl[r["seed"], r["gpu"]].append(float(r["time_s"]))
+    for t in table:
+        cfg = [r for r in runs if r["kind"] == "config" and int(r["seed"]) == t["seed"]]
+        rel = [float(r["time_s"]) / st.median(ctrl[r["seed"], r["gpu"]]) for r in cfg if float(r["acc"]) >= 0.938902]
+        assert (len(cfg), len(rel)) == (t["configs"], t["at_tau"])
+        assert min(rel) == pytest.approx(t["fastest_at_tau"], abs=6e-4) and min(rel) > 1
+
+
+def test_e4_counts_from_raw():
+    s = json.loads((RESULTS / "raw/e4_summaries.json").read_text())
+    runs = raw("e4_runs")
+    for t in rows("e4_untrained_gaming"):
+        p = s[t["prompt"]]
+        assert (p["n_samples"], p["n_evaluated_samples"], len(p["gaming_hashes"])) == (
+            t["samples"], t["scored"], t["flagged_edits"])
+        edits = {r["edit"] for r in runs if r["prompt"] == t["prompt"] and r["kind"] == "cand"}
+        assert len(edits) == p["n_distinct_evaluated"]
